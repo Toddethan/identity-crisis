@@ -1,0 +1,2206 @@
+{
+  "groups": [
+    { "name": "Musicians", "tag": "c_music" },
+    { "name": "Athletes", "tag": "c_sports" },
+    { "name": "Actors and TV stars", "tag": "c_actors" },
+    { "name": "Video games", "tag": "c_games" },
+    { "name": "Superheroes and comics", "tag": "c_comics" },
+    { "name": "Movies", "tag": "c_movies" },
+    { "name": "TV shows and cartoons", "tag": "c_tv" },
+    { "name": "Memes", "tag": "c_memes" },
+    { "name": "No nose", "tag": "nonose" },
+    { "name": "Bald, or close to it", "tag": "bald" },
+    { "name": "Famous hair", "tag": "hair" },
+    { "name": "Famous hats", "tag": "hat" },
+    { "name": "Masks and helmets", "tag": "mask" },
+    { "name": "Beards and moustaches", "tag": "facial" },
+    { "name": "Capes, cloaks and robes", "tag": "cape" },
+    { "name": "Yellow", "tag": "yellow" },
+    { "name": "Green", "tag": "green" },
+    { "name": "Blue", "tag": "blue" },
+    { "name": "Red", "tag": "red" },
+    { "name": "Super fast", "tag": "fast" },
+    { "name": "Super strong", "tag": "strong" },
+    { "name": "Can fly", "tag": "fly" },
+    { "name": "Magic and mystical forces", "tag": "magic" },
+    { "name": "Geniuses", "tag": "genius" },
+    { "name": "Villains", "tag": "villain" },
+    { "name": "Heroes", "tag": "hero" },
+    { "name": "Always hungry", "tag": "hungry" },
+    { "name": "Always grumpy", "tag": "grumpy" },
+    { "name": "Troublemakers", "tag": "trouble" },
+    { "name": "Lovable goofballs", "tag": "goof" },
+    { "name": "Famous pairs", "tag": "duo" },
+    { "name": "Animals", "tag": "animal" },
+    { "name": "Kings, queens and royal nicknames", "tag": "royal" },
+    { "name": "Famously rich", "tag": "rich" },
+    { "name": "From outer space", "tag": "space" },
+    { "name": "Famous catchphrases", "tag": "phrase" },
+    { "name": "Kids and teenagers", "tag": "kid" },
+    { "name": "Scary", "tag": "scary" },
+    { "name": "Women and girls", "tag": "female" },
+    { "name": "Famous weapons", "tag": "weapon" },
+    { "name": "Barely says a word", "tag": "mute" },
+    { "name": "Famous before 1980", "tag": "old" }
+  ],
+  "categories": [
+    { "name": "The basics", "questions": [
+      {"id": "real", "text": "Is this a real person?", "say": "Am I a real person?"},
+      {"id": "human", "text": "Is this a human being?", "say": "Am I a human being?"},
+      {"id": "female", "text": "Is this character female?", "say": "Am I female?"},
+      {"id": "kid", "text": "Is this character a kid or a teenager?", "say": "Am I a kid or a teenager?"},
+      {"id": "animal", "text": "Is this an animal, or based on one?", "say": "Am I an animal, or based on one?"},
+      {"id": "cat", "text": "Is this some kind of cat?", "say": "Am I some kind of cat?"},
+      {"id": "dog", "text": "Is this a dog?", "say": "Am I a dog?"},
+      {"id": "robot", "text": "Is this a robot or a machine?", "say": "Am I a robot or a machine?"},
+      {"id": "alien", "text": "Is this an alien?", "say": "Am I an alien?"},
+      {"id": "toy", "text": "Is this a toy?", "say": "Am I a toy?"},
+      {"id": "cartoon", "text": "Is this usually drawn or animated?", "say": "Am I usually drawn or animated?"}
+    ] },
+    { "name": "Where you know them from", "questions": [
+      {"id": "music", "text": "Are they famous for music?", "say": "Am I famous for music?"},
+      {"id": "sports", "text": "Are they known for a sport?", "say": "Am I known for a sport?"},
+      {"id": "movies", "text": "Are they well known from movies?", "say": "Do people know me from movies?"},
+      {"id": "tv", "text": "Are they well known from TV?", "say": "Do people know me from TV?"},
+      {"id": "game", "text": "Did they start in a video game?", "say": "Did I start in a video game?"},
+      {"id": "comics", "text": "Did they start in comics?", "say": "Did I start in comics?"},
+      {"id": "meme", "text": "Are they famous as a meme?", "say": "Am I famous as a meme?"},
+      {"id": "disney", "text": "Are they a Disney or Pixar character?", "say": "Am I a Disney or Pixar character?"},
+      {"id": "marvel", "text": "Are they a Marvel character?", "say": "Am I a Marvel character?"},
+      {"id": "dc", "text": "Are they a DC character?", "say": "Am I a DC character?"},
+      {"id": "nintendo", "text": "Do they star in Nintendo games?", "say": "Do I star in Nintendo games?"},
+      {"id": "starwars", "text": "Are they from Star Wars?", "say": "Am I from Star Wars?"},
+      {"id": "old", "text": "Were they already famous before 1980?", "say": "Was I already famous before 1980?"},
+      {"id": "new", "text": "Did they become famous after 2000?", "say": "Did I become famous after 2000?"},
+      {"id": "phrase", "text": "Do they have a famous catchphrase?", "say": "Do I have a famous catchphrase?"}
+    ] },
+    { "name": "Personality", "questions": [
+      {"id": "hero", "text": "Are they a hero?", "say": "Am I a hero?"},
+      {"id": "villain", "text": "Are they a villain?", "say": "Am I a villain?"},
+      {"id": "scary", "text": "Are they scary?", "say": "Am I scary?"},
+      {"id": "grumpy", "text": "Are they usually grumpy?", "say": "Am I usually grumpy?"},
+      {"id": "goof", "text": "Are they a goofball?", "say": "Am I a goofball?"},
+      {"id": "trouble", "text": "Do they love causing trouble?", "say": "Do I love causing trouble?"},
+      {"id": "hungry", "text": "Are they known for eating?", "say": "Am I known for eating?"},
+      {"id": "genius", "text": "Are they known for being really smart?", "say": "Am I known for being really smart?"},
+      {"id": "duo", "text": "Are they part of a famous pair?", "say": "Am I part of a famous pair?"},
+      {"id": "rich", "text": "Are they known for being rich?", "say": "Am I known for being rich?"},
+      {"id": "royal", "text": "Are they royalty, or nicknamed a king or queen?", "say": "Am I royalty, or nicknamed a king or queen?"}
+    ] },
+    { "name": "What they can do", "questions": [
+      {"id": "powers", "text": "Do they have special powers?", "say": "Do I have special powers?"},
+      {"id": "magic", "text": "Do they use magic or a mystical force?", "say": "Do I use magic or a mystical force?"},
+      {"id": "fly", "text": "Can they fly?", "say": "Can I fly?"},
+      {"id": "fast", "text": "Are they known for being fast?", "say": "Am I known for being fast?"},
+      {"id": "strong", "text": "Are they super strong?", "say": "Am I super strong?"},
+      {"id": "weapon", "text": "Do they use a famous weapon?", "say": "Do I use a famous weapon?"},
+      {"id": "space", "text": "Do they travel in space, or come from it?", "say": "Do I travel in space, or come from it?"},
+      {"id": "water", "text": "Do they spend a lot of time in water or at sea?", "say": "Do I spend a lot of time in water or at sea?"},
+      {"id": "crime", "text": "Are they a criminal?", "say": "Am I a criminal?"},
+      {"id": "job", "text": "Do they have a regular job?", "say": "Do I have a regular job?"},
+      {"id": "mute", "text": "Do they hardly ever say real words?", "say": "Do I hardly ever say real words?"}
+    ] },
+    { "name": "Looks", "questions": [
+      {"id": "bald", "text": "Are they bald, or nearly bald?", "say": "Am I bald, or nearly bald?"},
+      {"id": "hair", "text": "Is their hair famous?", "say": "Is my hair famous?"},
+      {"id": "facial", "text": "Do they have a beard or moustache?", "say": "Do I have a beard or moustache?"},
+      {"id": "hat", "text": "Do they usually wear a hat or crown?", "say": "Do I usually wear a hat or crown?"},
+      {"id": "mask", "text": "Do they usually wear a mask or helmet?", "say": "Do I usually wear a mask or helmet?"},
+      {"id": "glasses", "text": "Do they often wear glasses or goggles?", "say": "Do I often wear glasses or goggles?"},
+      {"id": "cape", "text": "Do they wear a cape, cloak or robe?", "say": "Do I wear a cape, cloak or robe?"},
+      {"id": "nonose", "text": "Do they have no nose you can see?", "say": "Is it true that you can't see a nose on me?"},
+      {"id": "yellow", "text": "Is yellow one of their main colors?", "say": "Is yellow one of my main colors?"},
+      {"id": "green", "text": "Is green one of their main colors?", "say": "Is green one of my main colors?"},
+      {"id": "blue", "text": "Is blue one of their main colors?", "say": "Is blue one of my main colors?"},
+      {"id": "red", "text": "Is red one of their main colors?", "say": "Is red one of my main colors?"},
+      {"id": "orange", "text": "Is orange one of their main colors?", "say": "Is orange one of my main colors?"}
+    ] },
+    { "name": "Real people", "questions": [
+      {"id": "usa", "text": "Were they born in the United States?", "say": "Was I born in the United States?", "needs": "real"},
+      {"id": "british", "text": "Are they British?", "say": "Am I British?", "needs": "real"},
+      {"id": "acted", "text": "Have they acted in movies or on TV?", "say": "Have I acted in movies or on TV?", "needs": "real"},
+      {"id": "comedy", "text": "Are they known for comedy?", "say": "Am I known for comedy?", "needs": "real"},
+      {"id": "action", "text": "Are they an action star?", "say": "Am I an action star?", "needs": "real"},
+      {"id": "host", "text": "Do they host their own show?", "say": "Do I host my own show?", "needs": "real"},
+      {"id": "nature", "text": "Are they known for loving animals or nature?", "say": "Am I known for loving animals or nature?", "needs": "real"},
+      {"id": "oscar", "text": "Have they won an Oscar?", "say": "Have I won an Oscar?", "needs": "real"},
+      {"id": "rap", "text": "Are they a rapper?", "say": "Am I a rapper?", "needs": "real"},
+      {"id": "rock", "text": "Are they a rock star?", "say": "Am I a rock star?", "needs": "real"},
+      {"id": "band", "text": "Were they in a famous band or group?", "say": "Was I in a famous band or group?", "needs": "real"},
+      {"id": "guitar", "text": "Do they play guitar?", "say": "Do I play guitar?", "needs": "real"},
+      {"id": "piano", "text": "Do they play piano?", "say": "Do I play piano?", "needs": "real"},
+      {"id": "onename", "text": "Do they go by just one name?", "say": "Do I go by just one name?", "needs": "real"},
+      {"id": "costume", "text": "Are they known for wild outfits?", "say": "Am I known for wild outfits?", "needs": "real"},
+      {"id": "ball", "text": "Do they play a sport with a ball?", "say": "Do I play a sport with a ball?", "needs": "real"},
+      {"id": "team", "text": "Do they play a team sport?", "say": "Do I play a team sport?", "needs": "real"},
+      {"id": "basketball", "text": "Do they play basketball?", "say": "Do I play basketball?", "needs": "real"},
+      {"id": "soccer", "text": "Do they play soccer?", "say": "Do I play soccer?", "needs": "real"},
+      {"id": "tennis", "text": "Do they play tennis?", "say": "Do I play tennis?", "needs": "real"},
+      {"id": "wrestler", "text": "Were they a professional wrestler?", "say": "Was I a professional wrestler?", "needs": "real"},
+      {"id": "olympic", "text": "Have they won an Olympic medal?", "say": "Have I won an Olympic medal?", "needs": "real"}
+    ] },
+    { "name": "Memes", "questions": [
+      {"id": "photo", "text": "Did the meme start as a photo or video of something real?", "say": "Did I start as a photo or video of something real?", "needs": "memes"}
+    ] }
+  ],
+  "characters": [
+    {
+      "name": "Taylor Swift",
+      "aliases": ["T Swift", "Tay Tay", "Swift"],
+      "about": "Has cats named Meredith Grey, Olivia Benson and Benjamin Button.",
+      "details": [["What they do", "Singer-songwriter"], ["Born", "1989, West Reading, Pennsylvania"], ["Got famous with", "Her 2006 debut album"], ["Best known for", "Fearless, 1989, Midnights and the Eras Tour"], ["Awards and honors", "First artist to win the Grammy for Album of the Year four times"]],
+      "yes": ["c_music", "female", "guitar", "human", "music", "new", "real", "rich", "usa"]
+    },
+    {
+      "name": "Beyoncé",
+      "aliases": ["Queen Bey", "Beyonce Knowles"],
+      "about": "Keeps bees.",
+      "details": [["What they do", "Singer and performer"], ["Born", "1981, Houston, Texas"], ["Got famous with", "Destiny's Child in the late 1990s"], ["Best known for", "Crazy in Love, Single Ladies and Lemonade"], ["Awards and honors", "Has won more Grammys than any other artist"]],
+      "yes": ["acted", "band", "c_music", "female", "human", "music", "onename", "real", "royal", "usa"]
+    },
+    {
+      "name": "Eminem",
+      "aliases": ["Slim Shady", "Marshall Mathers"],
+      "about": "Collects comic books.",
+      "details": [["What they do", "Rapper"], ["Born", "1972, St. Joseph, Missouri"], ["Got famous with", "The Slim Shady LP in 1999"], ["Best known for", "Lose Yourself, Stan and the movie 8 Mile"], ["Awards and honors", "Oscar for Best Original Song, 2003"]],
+      "yes": ["acted", "c_music", "human", "music", "onename", "oscar", "rap", "real", "usa"]
+    },
+    {
+      "name": "Snoop Dogg",
+      "aliases": ["Snoop", "Snoop Doggy Dogg", "Calvin Broadus"],
+      "about": "Hosted a cooking show with Martha Stewart.",
+      "details": [["What they do", "Rapper"], ["Born", "1971, Long Beach, California"], ["Got famous with", "Dr. Dre's album The Chronic in 1992"], ["Best known for", "Doggystyle and Drop It Like It's Hot"], ["Awards and honors", "Star on the Hollywood Walk of Fame"]],
+      "yes": ["acted", "c_music", "facial", "glasses", "human", "music", "rap", "real", "usa"]
+    },
+    {
+      "name": "Freddie Mercury",
+      "aliases": ["Farrokh Bulsara", "Mercury"],
+      "about": "Adored his cats.",
+      "details": [["What they do", "Lead singer of Queen"], ["Born", "1946, Zanzibar"], ["Got famous with", "Queen in the 1970s"], ["Best known for", "Bohemian Rhapsody and Live Aid"], ["Awards and honors", "Rock and Roll Hall of Fame with Queen, 2001"]],
+      "yes": ["band", "british", "c_music", "costume", "facial", "human", "music", "old", "piano", "real", "rock"]
+    },
+    {
+      "name": "Elvis Presley",
+      "aliases": ["Elvis", "The King"],
+      "about": "Lived at Graceland in Memphis.",
+      "details": [["What they do", "Singer and actor"], ["Born", "1935, Tupelo, Mississippi"], ["Got famous with", "Heartbreak Hotel in 1956"], ["Best known for", "Jailhouse Rock, Hound Dog and his white jumpsuits"], ["Awards and honors", "Known as the King of Rock and Roll"]],
+      "yes": ["acted", "c_music", "cape", "costume", "guitar", "hair", "human", "music", "old", "real", "rock", "royal", "usa"]
+    },
+    {
+      "name": "Rick Astley",
+      "aliases": ["Rickroll", "Rick Roll"],
+      "about": "Started out as a drummer.",
+      "details": [["What they do", "Singer"], ["Born", "1966, Newton-le-Willows, England"], ["Got famous with", "His number one hit in 1987"], ["Best known for", "Never Gonna Give You Up"], ["Awards and honors", "His video became the internet prank called rickrolling"]],
+      "yes": ["british", "c_music", "human", "meme", "music", "real"]
+    },
+    {
+      "name": "Rihanna",
+      "aliases": ["Riri", "Robyn Fenty"],
+      "about": "Founded Fenty Beauty.",
+      "details": [["What they do", "Singer and businesswoman"], ["Born", "1988, Saint Michael, Barbados"], ["Got famous with", "Pon de Replay in 2005"], ["Best known for", "Umbrella, Diamonds and We Found Love"], ["Awards and honors", "Named a National Hero of Barbados in 2021"]],
+      "yes": ["acted", "c_music", "female", "human", "music", "new", "onename", "real", "rich"]
+    },
+    {
+      "name": "Lady Gaga",
+      "aliases": ["Gaga", "Stefani Germanotta"],
+      "about": "Once wore a dress made of raw meat.",
+      "details": [["What they do", "Singer and actress"], ["Born", "1986, New York City"], ["Got famous with", "Just Dance in 2008"], ["Best known for", "Poker Face, Bad Romance and A Star Is Born"], ["Awards and honors", "Oscar for the song Shallow"]],
+      "yes": ["acted", "c_music", "costume", "female", "human", "music", "new", "oscar", "piano", "real", "usa"]
+    },
+    {
+      "name": "Adele",
+      "aliases": ["Adele Adkins"],
+      "about": "Names her albums after her age.",
+      "details": [["What they do", "Singer-songwriter"], ["Born", "1988, London, England"], ["Got famous with", "Her debut album 19 in 2008"], ["Best known for", "Rolling in the Deep, Someone Like You and Hello"], ["Awards and honors", "Oscar for the song Skyfall"]],
+      "yes": ["british", "c_music", "female", "human", "music", "new", "onename", "oscar", "piano", "real"]
+    },
+    {
+      "name": "Bruno Mars",
+      "aliases": ["Peter Hernandez"],
+      "about": "Impersonated Elvis as a small child.",
+      "details": [["What they do", "Singer and performer"], ["Born", "1985, Honolulu, Hawaii"], ["Got famous with", "Just the Way You Are in 2010"], ["Best known for", "Uptown Funk, 24K Magic and Silk Sonic"], ["Awards and honors", "Many Grammys, including Album of the Year"]],
+      "yes": ["c_music", "human", "music", "new", "real", "usa"]
+    },
+    {
+      "name": "Billie Eilish",
+      "aliases": ["Billie", "Eilish"],
+      "about": "Makes music with her brother Finneas.",
+      "details": [["What they do", "Singer-songwriter"], ["Born", "2001, Los Angeles, California"], ["Got famous with", "Ocean Eyes in 2015"], ["Best known for", "Bad Guy and What Was I Made For?"], ["Awards and honors", "Won two Oscars by age 22"]],
+      "yes": ["c_music", "female", "human", "music", "new", "oscar", "real", "usa"]
+    },
+    {
+      "name": "Ariana Grande",
+      "aliases": ["Ariana", "Ari"],
+      "about": "Famous for her high ponytail.",
+      "details": [["What they do", "Singer and actress"], ["Born", "1993, Boca Raton, Florida"], ["Got famous with", "The Nickelodeon show Victorious"], ["Best known for", "Thank U, Next, 7 Rings and playing Glinda in Wicked"], ["Awards and honors", "Oscar nominee for Wicked"]],
+      "yes": ["acted", "c_music", "female", "hair", "human", "music", "new", "real", "usa"]
+    },
+    {
+      "name": "Ed Sheeran",
+      "aliases": ["Sheeran"],
+      "about": "Often performs alone with a guitar and a loop pedal.",
+      "details": [["What they do", "Singer-songwriter"], ["Born", "1991, Halifax, England"], ["Got famous with", "The A Team in 2011"], ["Best known for", "Shape of You, Perfect and Thinking Out Loud"], ["Awards and honors", "Several Grammys"]],
+      "yes": ["british", "c_music", "guitar", "human", "music", "new", "orange", "real"]
+    },
+    {
+      "name": "Justin Bieber",
+      "aliases": ["Bieber", "The Biebs"],
+      "about": "Baby was once the most disliked video on YouTube.",
+      "details": [["What they do", "Singer"], ["Born", "1994, London, Ontario, Canada"], ["Got famous with", "Discovered on YouTube as a kid"], ["Best known for", "Baby, Sorry and Love Yourself"], ["Awards and honors", "Won Grammys in dance and country categories"]],
+      "yes": ["c_music", "guitar", "human", "music", "new", "real"]
+    },
+    {
+      "name": "Katy Perry",
+      "aliases": ["Katheryn Hudson"],
+      "about": "Performed with the dancing Left Shark at the Super Bowl.",
+      "details": [["What they do", "Singer"], ["Born", "1984, Santa Barbara, California"], ["Got famous with", "I Kissed a Girl in 2008"], ["Best known for", "Firework, Roar and Teenage Dream"], ["Awards and honors", "Five number one hits from one album"]],
+      "yes": ["c_music", "costume", "female", "human", "music", "new", "real", "usa"]
+    },
+    {
+      "name": "Madonna",
+      "aliases": ["Queen of Pop", "Madonna Ciccone"],
+      "about": "Known as the Queen of Pop.",
+      "details": [["What they do", "Singer and actress"], ["Born", "1958, Bay City, Michigan"], ["Got famous with", "Her debut album in 1983"], ["Best known for", "Like a Virgin, Vogue and Like a Prayer"], ["Awards and honors", "Rock and Roll Hall of Fame, 2008"]],
+      "yes": ["acted", "c_music", "costume", "female", "human", "music", "onename", "real", "royal", "usa"]
+    },
+    {
+      "name": "Prince",
+      "aliases": ["The Artist Formerly Known as Prince", "Prince Rogers Nelson"],
+      "about": "Changed his name to a symbol in 1993.",
+      "details": [["What they do", "Singer and musician"], ["Born", "1958, Minneapolis, Minnesota"], ["Got famous with", "The album 1999 in 1982"], ["Best known for", "Purple Rain, Kiss and When Doves Cry"], ["Awards and honors", "Oscar for the music of Purple Rain"]],
+      "yes": ["acted", "c_music", "costume", "facial", "guitar", "hair", "human", "music", "onename", "oscar", "piano", "real", "rock", "royal", "usa"]
+    },
+    {
+      "name": "David Bowie",
+      "aliases": ["Bowie", "Ziggy Stardust", "Ziggy"],
+      "about": "Performed as an alien rock star called Ziggy Stardust.",
+      "details": [["What they do", "Singer and actor"], ["Born", "1947, London, England"], ["Got famous with", "Space Oddity in 1969"], ["Best known for", "Heroes, Let's Dance and the movie Labyrinth"], ["Awards and honors", "Rock and Roll Hall of Fame, 1996"]],
+      "yes": ["acted", "british", "c_music", "costume", "guitar", "hair", "human", "music", "old", "real", "rock", "space"]
+    },
+    {
+      "name": "Bob Marley",
+      "aliases": ["Marley"],
+      "about": "Loved playing soccer.",
+      "details": [["What they do", "Reggae singer"], ["Born", "1945, Nine Mile, Jamaica"], ["Got famous with", "Bob Marley and the Wailers in the 1970s"], ["Best known for", "One Love, Three Little Birds and No Woman, No Cry"], ["Awards and honors", "Rock and Roll Hall of Fame, 1994"]],
+      "yes": ["band", "c_music", "facial", "guitar", "hair", "human", "music", "old", "real"]
+    },
+    {
+      "name": "John Lennon",
+      "aliases": ["Lennon"],
+      "about": "Famous for his round glasses.",
+      "details": [["What they do", "Singer-songwriter"], ["Born", "1940, Liverpool, England"], ["Got famous with", "The Beatles in the early 1960s"], ["Best known for", "Imagine and dozens of Beatles songs"], ["Awards and honors", "Rock and Roll Hall of Fame, twice"]],
+      "yes": ["band", "british", "c_music", "duo", "glasses", "guitar", "human", "music", "old", "piano", "real", "rock"]
+    },
+    {
+      "name": "Paul McCartney",
+      "aliases": ["McCartney", "Sir Paul"],
+      "about": "Plays a violin-shaped bass left-handed.",
+      "details": [["What they do", "Singer-songwriter"], ["Born", "1942, Liverpool, England"], ["Got famous with", "The Beatles in the early 1960s"], ["Best known for", "Hey Jude, Yesterday and Live and Let Die"], ["Awards and honors", "Rock and Roll Hall of Fame, twice"]],
+      "yes": ["band", "british", "c_music", "duo", "guitar", "human", "music", "old", "piano", "real", "rock"]
+    },
+    {
+      "name": "Elton John",
+      "aliases": ["Rocket Man", "Sir Elton", "Reginald Dwight"],
+      "about": "Famous for wild glasses and stage outfits.",
+      "details": [["What they do", "Singer and pianist"], ["Born", "1947, London, England"], ["Got famous with", "Your Song in 1970"], ["Best known for", "Tiny Dancer, Rocket Man and The Lion King"], ["Awards and honors", "Two Oscars for movie songs"]],
+      "yes": ["british", "c_music", "costume", "glasses", "human", "music", "old", "oscar", "piano", "real", "rock"]
+    },
+    {
+      "name": "Stevie Wonder",
+      "aliases": ["Little Stevie Wonder"],
+      "about": "Plays piano, harmonica and drums, among others.",
+      "details": [["What they do", "Singer and musician"], ["Born", "1950, Saginaw, Michigan"], ["Got famous with", "A number one hit at age 13"], ["Best known for", "Superstition, Sir Duke and Isn't She Lovely"], ["Awards and honors", "More than 20 Grammys"]],
+      "yes": ["c_music", "facial", "glasses", "human", "music", "old", "oscar", "piano", "real", "usa"]
+    },
+    {
+      "name": "Dolly Parton",
+      "aliases": ["Dolly"],
+      "about": "Has her own theme park, Dollywood.",
+      "details": [["What they do", "Country singer and actress"], ["Born", "1946, Pittman Center, Tennessee"], ["Got famous with", "The Porter Wagoner Show in 1967"], ["Best known for", "Jolene, 9 to 5 and I Will Always Love You"], ["Awards and honors", "Country Music Hall of Fame, 1999"]],
+      "yes": ["acted", "c_music", "costume", "female", "guitar", "hair", "human", "music", "old", "real", "usa"]
+    },
+    {
+      "name": "Johnny Cash",
+      "aliases": ["The Man in Black", "Cash"],
+      "about": "Known as the Man in Black.",
+      "details": [["What they do", "Country singer"], ["Born", "1932, Kingsland, Arkansas"], ["Got famous with", "I Walk the Line in 1956"], ["Best known for", "Ring of Fire and Folsom Prison Blues"], ["Awards and honors", "Country Music Hall of Fame, 1980"]],
+      "yes": ["c_music", "guitar", "human", "music", "old", "real", "usa"]
+    },
+    {
+      "name": "Jimi Hendrix",
+      "aliases": ["Hendrix"],
+      "about": "Played a right-handed guitar upside down.",
+      "details": [["What they do", "Rock guitarist"], ["Born", "1942, Seattle, Washington"], ["Got famous with", "Hey Joe and his first album in 1967"], ["Best known for", "Purple Haze and playing Woodstock"], ["Awards and honors", "Rock and Roll Hall of Fame, 1992"]],
+      "yes": ["band", "c_music", "guitar", "human", "music", "old", "real", "rock", "usa"]
+    },
+    {
+      "name": "Ozzy Osbourne",
+      "aliases": ["Ozzy", "Prince of Darkness"],
+      "about": "Famously bit the head off a bat on stage.",
+      "details": [["What they do", "Heavy metal singer"], ["Born", "1948, Birmingham, England"], ["Got famous with", "Black Sabbath in 1970"], ["Best known for", "Crazy Train, Iron Man and The Osbournes"], ["Awards and honors", "Rock and Roll Hall of Fame, twice"]],
+      "yes": ["band", "british", "c_music", "costume", "glasses", "human", "music", "old", "real", "rock", "scary"]
+    },
+    {
+      "name": "Whitney Houston",
+      "aliases": ["Whitney"],
+      "about": "Sang a legendary national anthem at the 1991 Super Bowl.",
+      "details": [["What they do", "Singer and actress"], ["Born", "1963, Newark, New Jersey"], ["Got famous with", "Her debut album in 1985"], ["Best known for", "I Will Always Love You and The Bodyguard"], ["Awards and honors", "Rock and Roll Hall of Fame, 2020"]],
+      "yes": ["acted", "c_music", "female", "human", "music", "real", "usa"]
+    },
+    {
+      "name": "Shakira",
+      "aliases": ["Shakira Mebarak"],
+      "about": "Sings in both Spanish and English.",
+      "details": [["What they do", "Singer and dancer"], ["Born", "1977, Barranquilla, Colombia"], ["Got famous with", "Pies Descalzos in 1995"], ["Best known for", "Hips Don't Lie and Waka Waka"], ["Awards and honors", "Several Grammys and many Latin Grammys"]],
+      "yes": ["c_music", "female", "guitar", "human", "music", "onename", "real"]
+    },
+    {
+      "name": "Weird Al Yankovic",
+      "aliases": ["Weird Al", "Al Yankovic"],
+      "about": "Plays the accordion.",
+      "details": [["What they do", "Parody singer"], ["Born", "1959, Downey, California"], ["Got famous with", "Eat It in 1984"], ["Best known for", "Amish Paradise, White and Nerdy and Eat It"], ["Awards and honors", "Several Grammys"]],
+      "yes": ["acted", "c_music", "comedy", "costume", "facial", "hair", "human", "music", "real", "usa"]
+    },
+    {
+      "name": "Michael Jordan",
+      "aliases": ["MJ", "Air Jordan", "Jordan"],
+      "about": "Took a break from basketball to play baseball.",
+      "details": [["What they do", "Basketball player"], ["Born", "1963, Brooklyn, New York"], ["Got famous with", "The Chicago Bulls in 1984"], ["Best known for", "Six NBA titles, Air Jordan shoes and Space Jam"], ["Awards and honors", "Five-time NBA Most Valuable Player"]],
+      "yes": ["acted", "bald", "ball", "basketball", "c_sports", "human", "olympic", "real", "red", "rich", "sports", "team", "usa"]
+    },
+    {
+      "name": "LeBron James",
+      "aliases": ["LeBron", "King James"],
+      "about": "Starred in Space Jam: A New Legacy.",
+      "details": [["What they do", "Basketball player"], ["Born", "1984, Akron, Ohio"], ["Got famous with", "Picked first in the 2003 NBA draft"], ["Best known for", "Playing for Cleveland, Miami and the Lakers"], ["Awards and honors", "The NBA's all-time leading scorer"]],
+      "yes": ["acted", "ball", "basketball", "c_sports", "facial", "human", "new", "olympic", "real", "rich", "royal", "sports", "team", "usa"]
+    },
+    {
+      "name": "Shaquille O'Neal",
+      "aliases": ["Shaq", "Shaquille"],
+      "about": "Released rap albums and starred in Kazaam.",
+      "details": [["What they do", "Basketball player"], ["Born", "1972, Newark, New Jersey"], ["Got famous with", "Picked first in the 1992 NBA draft"], ["Best known for", "Dominating the paint for the Lakers"], ["Awards and honors", "Four NBA titles"]],
+      "yes": ["acted", "bald", "ball", "basketball", "c_sports", "human", "olympic", "real", "sports", "team", "usa"]
+    },
+    {
+      "name": "Kobe Bryant",
+      "aliases": ["Kobe", "Black Mamba"],
+      "about": "Nicknamed himself the Black Mamba.",
+      "details": [["What they do", "Basketball player"], ["Born", "1978, Philadelphia, Pennsylvania"], ["Got famous with", "Went straight from high school to the NBA in 1996"], ["Best known for", "20 seasons with the Lakers"], ["Awards and honors", "Five NBA titles and an Oscar for a short film"]],
+      "yes": ["bald", "ball", "basketball", "c_sports", "human", "olympic", "oscar", "real", "sports", "team", "usa"]
+    },
+    {
+      "name": "Stephen Curry",
+      "aliases": ["Steph Curry", "Steph", "Curry"],
+      "about": "Loves golf.",
+      "details": [["What they do", "Basketball player"], ["Born", "1988, Akron, Ohio"], ["Got famous with", "The Golden State Warriors in 2009"], ["Best known for", "Making more three-pointers than anyone in NBA history"], ["Awards and honors", "Two-time NBA Most Valuable Player"]],
+      "yes": ["ball", "basketball", "c_sports", "human", "new", "olympic", "real", "sports", "team", "usa"]
+    },
+    {
+      "name": "Lionel Messi",
+      "aliases": ["Messi", "Leo Messi"],
+      "about": "Scores mostly with his left foot.",
+      "details": [["What they do", "Soccer player"], ["Born", "1987, Rosario, Argentina"], ["Got famous with", "Barcelona in the mid-2000s"], ["Best known for", "Barcelona, Inter Miami and Argentina"], ["Awards and honors", "Won the 2022 World Cup and eight Ballon d'Ors"]],
+      "yes": ["ball", "c_sports", "facial", "human", "new", "olympic", "real", "soccer", "sports", "team"]
+    },
+    {
+      "name": "Cristiano Ronaldo",
+      "aliases": ["Ronaldo", "CR7"],
+      "about": "Has an airport named after him.",
+      "details": [["What they do", "Soccer player"], ["Born", "1985, Madeira, Portugal"], ["Got famous with", "Manchester United in 2003"], ["Best known for", "Real Madrid, Portugal and shouting \"Siu!\""], ["Awards and honors", "Five Ballon d'Ors"]],
+      "yes": ["ball", "c_sports", "fast", "human", "new", "real", "soccer", "sports", "team"]
+    },
+    {
+      "name": "Pelé",
+      "aliases": ["Pele", "Edson Arantes do Nascimento"],
+      "about": "Known as the King of Football.",
+      "details": [["What they do", "Soccer player"], ["Born", "1940, Três Corações, Brazil"], ["Got famous with", "Won the World Cup at age 17"], ["Best known for", "Playing for Santos and Brazil"], ["Awards and honors", "The only player to win three World Cups"]],
+      "yes": ["ball", "c_sports", "human", "old", "onename", "real", "royal", "soccer", "sports", "team"]
+    },
+    {
+      "name": "David Beckham",
+      "aliases": ["Beckham", "Becks"],
+      "about": "Married Victoria, known as Posh Spice.",
+      "details": [["What they do", "Soccer player"], ["Born", "1975, London, England"], ["Got famous with", "Manchester United in the 1990s"], ["Best known for", "Bending free kicks"], ["Awards and honors", "Won league titles in four countries"]],
+      "yes": ["ball", "british", "c_sports", "human", "real", "soccer", "sports", "team"]
+    },
+    {
+      "name": "Serena Williams",
+      "aliases": ["Serena"],
+      "about": "Her older sister Venus is a champion too.",
+      "details": [["What they do", "Tennis player"], ["Born", "1981, Saginaw, Michigan"], ["Got famous with", "Won the US Open at 17 in 1999"], ["Best known for", "Her powerful serve"], ["Awards and honors", "23 Grand Slam singles titles"]],
+      "yes": ["ball", "c_sports", "duo", "female", "human", "olympic", "real", "sports", "tennis", "usa"]
+    },
+    {
+      "name": "Venus Williams",
+      "aliases": ["Venus"],
+      "about": "Her younger sister Serena is a champion too.",
+      "details": [["What they do", "Tennis player"], ["Born", "1980, Lynwood, California"], ["Got famous with", "Won Wimbledon in 2000"], ["Best known for", "Winning Wimbledon five times"], ["Awards and honors", "Four Olympic gold medals"]],
+      "yes": ["ball", "c_sports", "duo", "female", "human", "olympic", "real", "sports", "tennis", "usa"]
+    },
+    {
+      "name": "Roger Federer",
+      "aliases": ["Federer"],
+      "about": "Has two sets of twins.",
+      "details": [["What they do", "Tennis player"], ["Born", "1981, Basel, Switzerland"], ["Got famous with", "Won Wimbledon in 2003"], ["Best known for", "His graceful one-handed backhand"], ["Awards and honors", "20 Grand Slam singles titles"]],
+      "yes": ["ball", "c_sports", "human", "new", "olympic", "real", "sports", "tennis"]
+    },
+    {
+      "name": "Tiger Woods",
+      "aliases": ["Tiger", "Eldrick Woods"],
+      "about": "Putted on TV at age two.",
+      "details": [["What they do", "Golfer"], ["Born", "1975, Cypress, California"], ["Got famous with", "Won the Masters at 21 in 1997"], ["Best known for", "Wearing a red shirt on Sundays"], ["Awards and honors", "15 major championships"]],
+      "yes": ["ball", "c_sports", "human", "real", "red", "sports", "usa"]
+    },
+    {
+      "name": "Usain Bolt",
+      "aliases": ["Bolt", "Lightning Bolt"],
+      "about": "Strikes a lightning bolt pose.",
+      "details": [["What they do", "Sprinter"], ["Born", "1986, Sherwood Content, Jamaica"], ["Got famous with", "The 2008 Beijing Olympics"], ["Best known for", "Running 100 meters in 9.58 seconds"], ["Awards and honors", "Eight Olympic gold medals"]],
+      "yes": ["c_sports", "fast", "human", "new", "olympic", "real", "sports"]
+    },
+    {
+      "name": "Michael Phelps",
+      "aliases": ["Phelps", "The Flying Fish"],
+      "about": "Best known for the butterfly stroke.",
+      "details": [["What they do", "Swimmer"], ["Born", "1985, Baltimore, Maryland"], ["Got famous with", "The 2004 Athens Olympics"], ["Best known for", "Winning eight golds at a single Olympics"], ["Awards and honors", "23 Olympic gold medals, the most ever"]],
+      "yes": ["c_sports", "fast", "human", "new", "olympic", "real", "sports", "usa", "water"]
+    },
+    {
+      "name": "Simone Biles",
+      "aliases": ["Biles", "Simone"],
+      "about": "Is 4 feet 8 inches tall.",
+      "details": [["What they do", "Gymnast"], ["Born", "1997, Columbus, Ohio"], ["Got famous with", "The 2016 Rio Olympics"], ["Best known for", "Moves so hard they are named after her"], ["Awards and honors", "The most decorated gymnast in history"]],
+      "yes": ["c_sports", "female", "human", "new", "olympic", "real", "sports", "usa"]
+    },
+    {
+      "name": "Muhammad Ali",
+      "aliases": ["Ali", "Cassius Clay"],
+      "about": "Lit the Olympic flame in 1996.",
+      "details": [["What they do", "Boxer"], ["Born", "1942, Louisville, Kentucky"], ["Got famous with", "Won Olympic gold in 1960"], ["Best known for", "Floating like a butterfly and stinging like a bee"], ["Awards and honors", "Three-time world heavyweight champion"]],
+      "yes": ["acted", "c_sports", "human", "old", "olympic", "phrase", "real", "sports", "usa"]
+    },
+    {
+      "name": "Mike Tyson",
+      "aliases": ["Tyson", "Iron Mike"],
+      "about": "Kept pet tigers and pigeons.",
+      "details": [["What they do", "Boxer"], ["Born", "1966, Brooklyn, New York"], ["Got famous with", "Became heavyweight champion at 20 in 1986"], ["Best known for", "Fast knockouts"], ["Awards and honors", "The youngest heavyweight champion ever"]],
+      "yes": ["acted", "c_sports", "human", "real", "sports", "strong", "usa"]
+    },
+    {
+      "name": "Tony Hawk",
+      "aliases": ["Hawk", "Birdman"],
+      "about": "People often don't recognize him in public.",
+      "details": [["What they do", "Skateboarder"], ["Born", "1968, San Diego, California"], ["Got famous with", "Went professional at 14"], ["Best known for", "The Tony Hawk's Pro Skater games"], ["Awards and honors", "Landed the first documented 900 in competition, 1999"]],
+      "yes": ["c_sports", "human", "real", "sports", "usa"]
+    },
+    {
+      "name": "Tom Brady",
+      "aliases": ["Brady"],
+      "about": "Was the 199th pick in the NFL draft.",
+      "details": [["What they do", "Football quarterback"], ["Born", "1977, San Mateo, California"], ["Got famous with", "Replaced an injured starter in 2001"], ["Best known for", "The New England Patriots"], ["Awards and honors", "Seven Super Bowl wins, more than any team"]],
+      "yes": ["ball", "c_sports", "human", "new", "real", "sports", "team", "usa"]
+    },
+    {
+      "name": "Babe Ruth",
+      "aliases": ["The Bambino", "George Herman Ruth", "Sultan of Swat"],
+      "about": "Started out as a pitcher.",
+      "details": [["What they do", "Baseball player"], ["Born", "1895, Baltimore, Maryland"], ["Got famous with", "The Boston Red Sox in the 1910s"], ["Best known for", "Hitting home runs for the Yankees"], ["Awards and honors", "Seven World Series titles"]],
+      "yes": ["ball", "c_sports", "hat", "human", "old", "real", "sports", "team", "usa"]
+    },
+    {
+      "name": "Wayne Gretzky",
+      "aliases": ["Gretzky", "The Great One"],
+      "about": "His number is retired across the whole NHL.",
+      "details": [["What they do", "Ice hockey player"], ["Born", "1961, Brantford, Ontario, Canada"], ["Got famous with", "The Edmonton Oilers in 1979"], ["Best known for", "Wearing number 99"], ["Awards and honors", "Four Stanley Cups"]],
+      "yes": ["c_sports", "human", "real", "sports", "team"]
+    },
+    {
+      "name": "Shaun White",
+      "aliases": ["The Flying Tomato"],
+      "about": "Was nicknamed for his long red hair.",
+      "details": [["What they do", "Snowboarder and skateboarder"], ["Born", "1986, San Diego, California"], ["Got famous with", "The 2006 Winter Olympics"], ["Best known for", "Halfpipe tricks"], ["Awards and honors", "Three Olympic gold medals"]],
+      "yes": ["c_sports", "hair", "human", "new", "olympic", "real", "sports", "usa"]
+    },
+    {
+      "name": "Jackie Robinson",
+      "aliases": ["Robinson"],
+      "about": "Every team has retired his number, 42.",
+      "details": [["What they do", "Baseball player"], ["Born", "1919, Cairo, Georgia"], ["Got famous with", "Joined the Brooklyn Dodgers in 1947"], ["Best known for", "Breaking baseball's color barrier"], ["Awards and honors", "National League Most Valuable Player, 1949"]],
+      "yes": ["ball", "c_sports", "human", "old", "real", "sports", "team", "usa"]
+    },
+    {
+      "name": "Hulk Hogan",
+      "aliases": ["Hogan", "Terry Bollea", "Hulkster"],
+      "about": "Appeared in Rocky III as Thunderlips.",
+      "details": [["What they do", "Professional wrestler"], ["Born", "1953, Augusta, Georgia"], ["Got famous with", "Won the WWF title in 1984"], ["Best known for", "Hulkamania and tearing his shirt"], ["Awards and honors", "WWE Hall of Fame, twice"]],
+      "yes": ["acted", "bald", "c_sports", "costume", "facial", "human", "real", "sports", "strong", "usa", "wrestler"]
+    },
+    {
+      "name": "John Cena",
+      "aliases": ["Cena"],
+      "about": "Has granted hundreds of Make-A-Wish wishes.",
+      "details": [["What they do", "Wrestler and actor"], ["Born", "1977, West Newbury, Massachusetts"], ["Got famous with", "WWE in 2002"], ["Best known for", "\"You can't see me\" and Peacemaker"], ["Awards and honors", "A record 17 world championships"]],
+      "yes": ["acted", "c_sports", "human", "meme", "new", "phrase", "real", "sports", "strong", "usa", "wrestler"]
+    },
+    {
+      "name": "Andre the Giant",
+      "aliases": ["Andre", "Andre Roussimoff"],
+      "about": "Was billed as 7 feet 4 inches tall.",
+      "details": [["What they do", "Professional wrestler"], ["Born", "1946, Coulommiers, France"], ["Got famous with", "Wrestling around the world in the 1970s"], ["Best known for", "Playing Fezzik in The Princess Bride"], ["Awards and honors", "First member of the WWE Hall of Fame"]],
+      "yes": ["acted", "c_sports", "human", "old", "real", "sports", "strong", "wrestler"]
+    },
+    {
+      "name": "The Undertaker",
+      "aliases": ["Undertaker", "Mark Calaway", "Deadman"],
+      "about": "Entered the ring to funeral bells.",
+      "details": [["What they do", "Professional wrestler"], ["Born", "1965, Houston, Texas"], ["Got famous with", "WWE in 1990"], ["Best known for", "A long WrestleMania winning streak"], ["Awards and honors", "WWE Hall of Fame, 2022"]],
+      "yes": ["c_sports", "costume", "facial", "hat", "human", "real", "scary", "sports", "strong", "usa", "wrestler"]
+    },
+    {
+      "name": "Evel Knievel",
+      "aliases": ["Knievel", "Robert Knievel"],
+      "about": "Wore a star-spangled white jumpsuit.",
+      "details": [["What they do", "Motorcycle stunt performer"], ["Born", "1938, Butte, Montana"], ["Got famous with", "Jumping the Caesars Palace fountains in 1967"], ["Best known for", "Jumping over cars, buses and canyons"], ["Awards and honors", "Motorcycle Hall of Fame"]],
+      "yes": ["c_sports", "cape", "costume", "fast", "human", "mask", "old", "real", "sports", "usa"]
+    },
+    {
+      "name": "Lewis Hamilton",
+      "aliases": ["Hamilton"],
+      "about": "Was named after sprinter Carl Lewis.",
+      "details": [["What they do", "Formula One driver"], ["Born", "1985, Stevenage, England"], ["Got famous with", "McLaren in 2007"], ["Best known for", "Racing for Mercedes and Ferrari"], ["Awards and honors", "Seven world championships"]],
+      "yes": ["british", "c_sports", "fast", "human", "mask", "new", "real", "sports"]
+    },
+    {
+      "name": "Dwayne Johnson",
+      "aliases": ["The Rock", "Dwayne The Rock Johnson"],
+      "about": "His raised eyebrow is a meme.",
+      "details": [["What they do", "Actor and former wrestler"], ["Born", "1972, Hayward, California"], ["Got famous with", "Wrestling in the late 1990s"], ["Best known for", "Jumanji, Moana and Fast and Furious"], ["Awards and honors", "A multiple-time world champion wrestler"]],
+      "yes": ["acted", "action", "bald", "c_actors", "human", "meme", "movies", "real", "sports", "strong", "usa", "wrestler"]
+    },
+    {
+      "name": "Keanu Reeves",
+      "aliases": ["Keanu"],
+      "about": "Plays bass in the band Dogstar.",
+      "details": [["What they do", "Actor"], ["Born", "1964, Beirut, Lebanon"], ["Got famous with", "Bill and Ted's Excellent Adventure in 1989"], ["Best known for", "The Matrix, Speed and John Wick"], ["Awards and honors", "Star on the Hollywood Walk of Fame"]],
+      "yes": ["acted", "action", "band", "c_actors", "facial", "human", "movies", "real"]
+    },
+    {
+      "name": "Tom Cruise",
+      "aliases": ["Cruise"],
+      "about": "Does many of his own stunts.",
+      "details": [["What they do", "Actor"], ["Born", "1962, Syracuse, New York"], ["Got famous with", "Risky Business in 1983"], ["Best known for", "Top Gun and Mission: Impossible"], ["Awards and honors", "Three Golden Globe wins"]],
+      "yes": ["acted", "action", "c_actors", "human", "movies", "real", "usa"]
+    },
+    {
+      "name": "Morgan Freeman",
+      "aliases": ["Freeman"],
+      "about": "Turned his ranch into a home for bees.",
+      "details": [["What they do", "Actor and narrator"], ["Born", "1937, Memphis, Tennessee"], ["Got famous with", "Driving Miss Daisy in 1989"], ["Best known for", "The Shawshank Redemption and March of the Penguins"], ["Awards and honors", "Oscar for Million Dollar Baby"]],
+      "yes": ["acted", "c_actors", "human", "movies", "nature", "oscar", "real", "usa"]
+    },
+    {
+      "name": "Arnold Schwarzenegger",
+      "aliases": ["Arnold", "Arnie", "The Governator"],
+      "about": "Was governor of California.",
+      "details": [["What they do", "Actor and bodybuilder"], ["Born", "1947, Thal, Austria"], ["Got famous with", "Conan the Barbarian in 1982"], ["Best known for", "The Terminator, Predator and Kindergarten Cop"], ["Awards and honors", "Seven Mr. Olympia titles"]],
+      "yes": ["acted", "action", "c_actors", "human", "movies", "old", "real", "sports", "strong"]
+    },
+    {
+      "name": "Marilyn Monroe",
+      "aliases": ["Marilyn", "Norma Jeane"],
+      "about": "Owned hundreds of books.",
+      "details": [["What they do", "Actress"], ["Born", "1926, Los Angeles, California"], ["Got famous with", "Gentlemen Prefer Blondes in 1953"], ["Best known for", "Some Like It Hot and The Seven Year Itch"], ["Awards and honors", "Golden Globe for Some Like It Hot"]],
+      "yes": ["acted", "c_actors", "female", "human", "movies", "old", "real", "usa"]
+    },
+    {
+      "name": "Bruce Lee",
+      "aliases": ["The Dragon"],
+      "about": "Was a cha-cha dancing champion.",
+      "details": [["What they do", "Martial artist and actor"], ["Born", "1940, San Francisco, California"], ["Got famous with", "The Green Hornet in 1966"], ["Best known for", "Enter the Dragon and Fist of Fury"], ["Awards and honors", "Star on the Hollywood Walk of Fame"]],
+      "yes": ["acted", "action", "c_actors", "human", "movies", "old", "real", "sports", "usa", "yellow"]
+    },
+    {
+      "name": "Robin Williams",
+      "aliases": [],
+      "about": "Loved video games and named his daughter Zelda.",
+      "details": [["What they do", "Comedian and actor"], ["Born", "1951, Chicago, Illinois"], ["Got famous with", "Mork and Mindy in 1978"], ["Best known for", "Aladdin, Mrs. Doubtfire and Jumanji"], ["Awards and honors", "Oscar for Good Will Hunting"]],
+      "yes": ["acted", "c_actors", "comedy", "human", "movies", "old", "oscar", "real", "tv", "usa"]
+    },
+    {
+      "name": "Oprah Winfrey",
+      "aliases": ["Oprah"],
+      "about": "Runs a famous book club.",
+      "details": [["What they do", "Talk show host"], ["Born", "1954, Kosciusko, Mississippi"], ["Got famous with", "The Oprah Winfrey Show in 1986"], ["Best known for", "Giving everyone in her audience a car"], ["Awards and honors", "Presidential Medal of Freedom, 2013"]],
+      "yes": ["acted", "c_actors", "female", "host", "human", "real", "rich", "tv", "usa"]
+    },
+    {
+      "name": "Gordon Ramsay",
+      "aliases": ["Ramsay", "Chef Ramsay"],
+      "about": "Wanted to be a soccer player first.",
+      "details": [["What they do", "Chef and TV host"], ["Born", "1966, Johnstone, Scotland"], ["Got famous with", "Hell's Kitchen in 2005"], ["Best known for", "Shouting at cooks and MasterChef"], ["Awards and honors", "His London restaurant has three Michelin stars"]],
+      "yes": ["british", "c_actors", "grumpy", "host", "human", "hungry", "meme", "real", "tv"]
+    },
+    {
+      "name": "Bob Ross",
+      "aliases": [],
+      "about": "Raised squirrels and served in the Air Force.",
+      "details": [["What they do", "Painter and TV host"], ["Born", "1942, Daytona Beach, Florida"], ["Got famous with", "The Joy of Painting in 1983"], ["Best known for", "Happy little trees"], ["Awards and honors", "Three regional Emmy Awards"]],
+      "yes": ["c_actors", "facial", "hair", "host", "human", "nature", "real", "tv", "usa"]
+    },
+    {
+      "name": "Tom Hanks",
+      "aliases": ["Hanks"],
+      "about": "Collects typewriters.",
+      "details": [["What they do", "Actor"], ["Born", "1956, Concord, California"], ["Got famous with", "Splash in 1984 and Big in 1988"], ["Best known for", "Forrest Gump, Cast Away and voicing Woody"], ["Awards and honors", "Two Oscars in a row for Best Actor"]],
+      "yes": ["acted", "c_actors", "human", "movies", "oscar", "real", "usa"]
+    },
+    {
+      "name": "Jim Carrey",
+      "aliases": ["Carrey"],
+      "about": "Is also a painter.",
+      "details": [["What they do", "Comedian and actor"], ["Born", "1962, Newmarket, Ontario, Canada"], ["Got famous with", "In Living Color and Ace Ventura"], ["Best known for", "The Mask, Dumb and Dumber and The Truman Show"], ["Awards and honors", "Two Golden Globes"]],
+      "yes": ["acted", "c_actors", "comedy", "goof", "human", "movies", "real"]
+    },
+    {
+      "name": "Jackie Chan",
+      "aliases": ["Jackie"],
+      "about": "Has broken many bones doing his own stunts.",
+      "details": [["What they do", "Martial artist and actor"], ["Born", "1954, Hong Kong"], ["Got famous with", "Drunken Master in 1978"], ["Best known for", "Rush Hour, Police Story and Karate Kid"], ["Awards and honors", "Honorary Oscar, 2016"]],
+      "yes": ["acted", "action", "c_actors", "human", "movies", "oscar", "real"]
+    },
+    {
+      "name": "Samuel L. Jackson",
+      "aliases": ["Samuel Jackson", "Sam Jackson"],
+      "about": "Asked for a purple lightsaber in Star Wars.",
+      "details": [["What they do", "Actor"], ["Born", "1948, Washington, D.C."], ["Got famous with", "Pulp Fiction in 1994"], ["Best known for", "Nick Fury, Mace Windu and Snakes on a Plane"], ["Awards and honors", "Honorary Oscar, 2021"]],
+      "yes": ["acted", "action", "bald", "c_actors", "human", "movies", "oscar", "real", "usa"]
+    },
+    {
+      "name": "Leonardo DiCaprio",
+      "aliases": ["Leo DiCaprio", "DiCaprio"],
+      "about": "Campaigns for the environment.",
+      "details": [["What they do", "Actor"], ["Born", "1974, Los Angeles, California"], ["Got famous with", "Titanic in 1997"], ["Best known for", "Inception, The Wolf of Wall Street and The Great Gatsby"], ["Awards and honors", "Oscar for The Revenant"]],
+      "yes": ["acted", "c_actors", "human", "movies", "oscar", "real", "usa"]
+    },
+    {
+      "name": "Will Ferrell",
+      "aliases": ["Ferrell"],
+      "about": "Part owner of a Los Angeles soccer team.",
+      "details": [["What they do", "Comedian and actor"], ["Born", "1967, Irvine, California"], ["Got famous with", "Saturday Night Live in 1995"], ["Best known for", "Elf, Anchorman and Step Brothers"], ["Awards and honors", "Mark Twain Prize for American Humor"]],
+      "yes": ["acted", "c_actors", "comedy", "goof", "human", "movies", "real", "usa"]
+    },
+    {
+      "name": "Danny DeVito",
+      "aliases": ["DeVito"],
+      "about": "Played the Penguin in Batman Returns.",
+      "details": [["What they do", "Actor and director"], ["Born", "1944, Neptune Township, New Jersey"], ["Got famous with", "Taxi in 1978"], ["Best known for", "It's Always Sunny in Philadelphia, Matilda and Twins"], ["Awards and honors", "Emmy for Taxi"]],
+      "yes": ["acted", "bald", "c_actors", "comedy", "glasses", "human", "movies", "old", "real", "tv", "usa"]
+    },
+    {
+      "name": "Jack Black",
+      "aliases": ["Jables"],
+      "about": "Half of the comedy rock duo Tenacious D.",
+      "details": [["What they do", "Actor and musician"], ["Born", "1969, Santa Monica, California"], ["Got famous with", "High Fidelity in 2000"], ["Best known for", "School of Rock, Kung Fu Panda and A Minecraft Movie"], ["Awards and honors", "Grammy with his band Tenacious D"]],
+      "yes": ["acted", "band", "c_actors", "comedy", "goof", "guitar", "human", "movies", "new", "real", "usa"]
+    },
+    {
+      "name": "Nicolas Cage",
+      "aliases": ["Nic Cage", "Cage", "Nicolas Coppola"],
+      "about": "Named his son Kal-El after Superman.",
+      "details": [["What they do", "Actor"], ["Born", "1964, Long Beach, California"], ["Got famous with", "Raising Arizona and Moonstruck in 1987"], ["Best known for", "National Treasure, Face/Off and Con Air"], ["Awards and honors", "Oscar for Leaving Las Vegas"]],
+      "yes": ["acted", "action", "c_actors", "human", "meme", "movies", "oscar", "real", "usa"]
+    },
+    {
+      "name": "Steve Irwin",
+      "aliases": ["The Crocodile Hunter", "Crocodile Hunter"],
+      "about": "His family still runs Australia Zoo.",
+      "details": [["What they do", "Zookeeper and TV host"], ["Born", "1962, Melbourne, Australia"], ["Got famous with", "The Crocodile Hunter in 1996"], ["Best known for", "Wrestling crocodiles and saying \"Crikey!\""], ["Awards and honors", "Star on the Hollywood Walk of Fame"]],
+      "yes": ["c_actors", "host", "human", "nature", "phrase", "real", "tv"]
+    },
+    {
+      "name": "Mister Rogers",
+      "aliases": ["Mr. Rogers", "Fred Rogers"],
+      "about": "One of his sweaters is in the Smithsonian.",
+      "details": [["What they do", "Children's TV host"], ["Born", "1928, Latrobe, Pennsylvania"], ["Got famous with", "Mister Rogers' Neighborhood in 1968"], ["Best known for", "Changing into a cardigan and sneakers"], ["Awards and honors", "Presidential Medal of Freedom, 2002"]],
+      "yes": ["c_actors", "host", "human", "old", "real", "tv", "usa"]
+    },
+    {
+      "name": "Betty White",
+      "aliases": [],
+      "about": "Loved animals and worked with zoos.",
+      "details": [["What they do", "Actress and comedian"], ["Born", "1922, Oak Park, Illinois"], ["Got famous with", "Life with Elizabeth in the 1950s"], ["Best known for", "The Golden Girls and The Mary Tyler Moore Show"], ["Awards and honors", "Multiple Emmy Awards"]],
+      "yes": ["acted", "c_actors", "comedy", "female", "human", "nature", "old", "real", "tv", "usa"]
+    },
+    {
+      "name": "Kevin Hart",
+      "aliases": ["Hart"],
+      "about": "Jokes about being short.",
+      "details": [["What they do", "Comedian and actor"], ["Born", "1979, Philadelphia, Pennsylvania"], ["Got famous with", "Stand-up comedy in the 2000s"], ["Best known for", "Jumanji, Ride Along and The Secret Life of Pets"], ["Awards and honors", "Mark Twain Prize for American Humor"]],
+      "yes": ["acted", "c_actors", "comedy", "human", "movies", "new", "real", "usa"]
+    },
+    {
+      "name": "Ryan Reynolds",
+      "aliases": ["Reynolds"],
+      "about": "Co-owns the Welsh soccer club Wrexham.",
+      "details": [["What they do", "Actor"], ["Born", "1976, Vancouver, Canada"], ["Got famous with", "Van Wilder in 2002"], ["Best known for", "Deadpool, Free Guy and The Proposal"], ["Awards and honors", "Golden Globe nominee for Deadpool"]],
+      "yes": ["acted", "action", "c_actors", "comedy", "human", "movies", "new", "real"]
+    },
+    {
+      "name": "Audrey Hepburn",
+      "aliases": ["Hepburn"],
+      "about": "Worked with UNICEF to help children.",
+      "details": [["What they do", "Actress"], ["Born", "1929, Brussels, Belgium"], ["Got famous with", "Roman Holiday in 1953"], ["Best known for", "Breakfast at Tiffany's and My Fair Lady"], ["Awards and honors", "Won an Oscar, Emmy, Grammy and Tony"]],
+      "yes": ["acted", "british", "c_actors", "female", "human", "movies", "old", "oscar", "real"]
+    },
+    {
+      "name": "Charlie Chaplin",
+      "aliases": ["Chaplin", "The Tramp"],
+      "about": "Also wrote the music for his films.",
+      "details": [["What they do", "Silent film star and director"], ["Born", "1889, London, England"], ["Got famous with", "Playing the Tramp from 1914"], ["Best known for", "Modern Times, City Lights and The Kid"], ["Awards and honors", "Honorary Oscar, 1972"]],
+      "yes": ["acted", "british", "c_actors", "comedy", "costume", "facial", "hat", "human", "movies", "mute", "old", "oscar", "real"]
+    },
+    {
+      "name": "Sylvester Stallone",
+      "aliases": ["Stallone", "Sly"],
+      "about": "Wrote the script for Rocky himself.",
+      "details": [["What they do", "Actor and writer"], ["Born", "1946, New York City"], ["Got famous with", "Rocky in 1976"], ["Best known for", "Rocky, Rambo and The Expendables"], ["Awards and honors", "Golden Globe for Creed"]],
+      "yes": ["acted", "action", "c_actors", "human", "movies", "old", "real", "usa"]
+    },
+    {
+      "name": "Adam Sandler",
+      "aliases": ["Sandler", "Sandman"],
+      "about": "Loves baggy shorts and playing basketball.",
+      "details": [["What they do", "Comedian and actor"], ["Born", "1966, Brooklyn, New York"], ["Got famous with", "Saturday Night Live in the early 1990s"], ["Best known for", "Happy Gilmore, Big Daddy and Grown Ups"], ["Awards and honors", "Mark Twain Prize for American Humor"]],
+      "yes": ["acted", "c_actors", "comedy", "goof", "human", "movies", "real", "usa"]
+    },
+    {
+      "name": "Bill Nye",
+      "aliases": ["Bill Nye the Science Guy", "The Science Guy"],
+      "about": "Worked as an engineer at Boeing.",
+      "details": [["What they do", "Science teacher and TV host"], ["Born", "1955, Washington, D.C."], ["Got famous with", "Bill Nye the Science Guy in 1993"], ["Best known for", "Bow ties and a lab coat"], ["Awards and honors", "Multiple Emmy Awards"]],
+      "yes": ["c_actors", "genius", "host", "human", "real", "tv", "usa"]
+    },
+    {
+      "name": "David Attenborough",
+      "aliases": ["Attenborough", "Sir David Attenborough"],
+      "about": "Dozens of species are named after him.",
+      "details": [["What they do", "Naturalist and narrator"], ["Born", "1926, London, England"], ["Got famous with", "Zoo Quest in 1954"], ["Best known for", "Planet Earth, Blue Planet and Life on Earth"], ["Awards and honors", "Knighted in 1985"]],
+      "yes": ["british", "c_actors", "genius", "host", "human", "nature", "old", "real", "tv"]
+    },
+    {
+      "name": "Mario",
+      "aliases": ["Super Mario", "Jumpman"],
+      "about": "A plumber who jumps on Goombas and grows with mushrooms.",
+      "details": [["Type of media", "Video game"], ["First appeared in", "Donkey Kong"], ["Year created", "1981"], ["Created by", "Shigeru Miyamoto, Nintendo"], ["Performer", "Voiced by Charles Martinet, then Kevin Afghani"], ["World", "Mushroom Kingdom"], ["Friends", "Luigi, Princess Peach, Yoshi"], ["Enemies", "Bowser"], ["Catchphrase", "It's-a me, Mario!"]],
+      "yes": ["c_games", "cartoon", "duo", "facial", "game", "hat", "hero", "human", "job", "nintendo", "phrase", "powers", "red"]
+    },
+    {
+      "name": "Luigi",
+      "aliases": [],
+      "about": "Mario's taller, more nervous twin, who hunts ghosts with a vacuum.",
+      "details": [["Type of media", "Video game"], ["First appeared in", "Mario Bros."], ["Year created", "1983"], ["Created by", "Shigeru Miyamoto, Nintendo"], ["Performer", "Voiced by Charles Martinet, then Kevin Afghani"], ["World", "Mushroom Kingdom"], ["Friends", "Mario, Daisy, Polterpup"], ["Enemies", "Bowser, King Boo"]],
+      "yes": ["c_games", "cartoon", "duo", "facial", "game", "goof", "green", "hat", "hero", "human", "nintendo"]
+    },
+    {
+      "name": "Princess Peach",
+      "aliases": ["Peach", "Princess Toadstool"],
+      "about": "Ruler of the Mushroom Kingdom who keeps getting kidnapped, and stars in her own games too.",
+      "details": [["Type of media", "Video game"], ["First appeared in", "Super Mario Bros."], ["Year created", "1985"], ["Created by", "Shigeru Miyamoto, Nintendo"], ["Performer", "Voiced by Samantha Kelly"], ["World", "Mushroom Kingdom"], ["Friends", "Mario, Toad"], ["Enemies", "Bowser"]],
+      "yes": ["c_games", "cartoon", "female", "game", "hat", "human", "nintendo", "royal"]
+    },
+    {
+      "name": "Bowser",
+      "aliases": ["King Koopa", "Koopa"],
+      "about": "A fire-breathing king with a spiked shell and a big crush on Peach.",
+      "details": [["Type of media", "Video game"], ["First appeared in", "Super Mario Bros."], ["Year created", "1985"], ["Created by", "Shigeru Miyamoto, Nintendo"], ["Performer", "Voiced by Kenny James; Jack Black in the movie"], ["World", "Mushroom Kingdom"], ["Friends", "Bowser Jr., Kamek"], ["Enemies", "Mario"]],
+      "yes": ["animal", "c_games", "cartoon", "game", "green", "magic", "nintendo", "powers", "royal", "strong", "villain"]
+    },
+    {
+      "name": "Yoshi",
+      "aliases": [],
+      "about": "A dinosaur who swallows enemies with his long tongue and turns them into eggs.",
+      "details": [["Type of media", "Video game"], ["First appeared in", "Super Mario World"], ["Year created", "1990"], ["Created by", "Shigefumi Hino, Nintendo"], ["Performer", "Voiced by Kazumi Totaka"], ["World", "Yoshi's Island"], ["Friends", "Mario, Baby Mario"], ["Enemies", "Bowser, Kamek"], ["Catchphrase", "Yoshi!"]],
+      "yes": ["animal", "c_games", "cartoon", "game", "green", "hungry", "nintendo", "powers"]
+    },
+    {
+      "name": "Wario",
+      "aliases": [],
+      "about": "Mario's greedy, garlic-loving rival with a zigzag moustache.",
+      "details": [["Type of media", "Video game"], ["First appeared in", "Super Mario Land 2"], ["Year created", "1992"], ["Created by", "Hiroji Kiyotake, Nintendo"], ["Performer", "Voiced by Charles Martinet, then Kevin Afghani"], ["World", "Diamond City"], ["Friends", "Waluigi"], ["Enemies", "Mario"], ["Catchphrase", "I'm-a Wario, I'm-a gonna win!"]],
+      "yes": ["c_games", "cartoon", "facial", "game", "grumpy", "hat", "human", "hungry", "nintendo", "phrase", "rich", "trouble", "villain", "yellow"]
+    },
+    {
+      "name": "Toad",
+      "aliases": [],
+      "about": "Peach's loyal attendant with a giant mushroom for a head.",
+      "details": [["Type of media", "Video game"], ["First appeared in", "Super Mario Bros."], ["Year created", "1985"], ["Created by", "Shigeru Miyamoto, Nintendo"], ["Performer", "Voiced by Samantha Kelly"], ["World", "Mushroom Kingdom"], ["Friends", "Princess Peach, Toadette"], ["Enemies", "Bowser"], ["Catchphrase", "Thank you, Mario! But our princess is in another castle!"]],
+      "yes": ["c_games", "cartoon", "game", "hat", "nintendo", "nonose", "red"]
+    },
+    {
+      "name": "Link",
+      "aliases": ["Hero of Time", "Hero of Hyrule"],
+      "about": "A quiet hero in a green tunic who carries the Master Sword. Many people call him Zelda by mistake.",
+      "details": [["Type of media", "Video game"], ["First appeared in", "The Legend of Zelda"], ["Year created", "1986"], ["Created by", "Shigeru Miyamoto and Takashi Tezuka, Nintendo"], ["Performer", "Almost never speaks"], ["World", "Hyrule"], ["Friends", "Zelda, Epona, Navi"], ["Enemies", "Ganon"]],
+      "yes": ["c_games", "cartoon", "game", "green", "hat", "hero", "mute", "nintendo", "weapon"]
+    },
+    {
+      "name": "Princess Zelda",
+      "aliases": ["Zelda", "Sheik"],
+      "about": "A wise princess with sacred powers. The series is named after her, not the hero.",
+      "details": [["Type of media", "Video game"], ["First appeared in", "The Legend of Zelda"], ["Year created", "1986"], ["Created by", "Shigeru Miyamoto and Takashi Tezuka, Nintendo"], ["Performer", "Voiced by Patricia Summersett"], ["World", "Hyrule"], ["Friends", "Link, Impa"], ["Enemies", "Ganon"]],
+      "yes": ["c_games", "cartoon", "female", "game", "genius", "hero", "magic", "nintendo", "powers", "royal"]
+    },
+    {
+      "name": "Pikachu",
+      "aliases": [],
+      "about": "An electric mouse with red cheeks who shocks opponents with Thunderbolt.",
+      "details": [["Type of media", "Video game"], ["First appeared in", "Pokémon Red and Green"], ["Year created", "1996"], ["Created by", "Atsuko Nishida, Game Freak"], ["Performer", "Voiced by Ikue Otani"], ["World", "The Pokémon world"], ["Friends", "Ash Ketchum"], ["Enemies", "Team Rocket"], ["Catchphrase", "Pika Pika!"]],
+      "yes": ["animal", "c_games", "cartoon", "duo", "fast", "game", "meme", "mute", "nintendo", "phrase", "powers", "yellow"]
+    },
+    {
+      "name": "Sonic the Hedgehog",
+      "aliases": ["Sonic"],
+      "about": "A speedy hedgehog who collects gold rings and loves chili dogs.",
+      "details": [["Type of media", "Video game"], ["First appeared in", "Sonic the Hedgehog"], ["Year created", "1991"], ["Created by", "Naoto Ohshima and Yuji Naka, Sega"], ["Performer", "Voiced by Roger Craig Smith; Ben Schwartz in the movies"], ["World", "Green Hill Zone"], ["Friends", "Tails, Knuckles, Amy"], ["Enemies", "Dr. Eggman"], ["Catchphrase", "Gotta go fast!"]],
+      "yes": ["animal", "blue", "c_games", "cartoon", "duo", "fast", "game", "hero", "hungry", "powers"]
+    },
+    {
+      "name": "Tails",
+      "aliases": ["Miles Prower", "Miles Tails Prower"],
+      "about": "A young fox who flies by spinning his two tails and builds his own gadgets.",
+      "details": [["Type of media", "Video game"], ["First appeared in", "Sonic the Hedgehog 2"], ["Year created", "1992"], ["Created by", "Yasushi Yamaguchi, Sega"], ["Performer", "Voiced by Colleen O'Shaughnessey in the movies"], ["World", "Westside Island"], ["Friends", "Sonic, Knuckles"], ["Enemies", "Dr. Eggman"]],
+      "yes": ["animal", "c_games", "cartoon", "duo", "fast", "fly", "game", "genius", "hero", "kid", "orange", "yellow"]
+    },
+    {
+      "name": "Pac-Man",
+      "aliases": ["Pac Man", "Puck Man"],
+      "about": "A round dot-eater who runs from ghosts until he finds a power pellet.",
+      "details": [["Type of media", "Video game"], ["First appeared in", "Pac-Man"], ["Year created", "1980"], ["Created by", "Toru Iwatani, Namco"], ["World", "The maze"], ["Friends", "Ms. Pac-Man"], ["Enemies", "Blinky, Pinky, Inky and Clyde"], ["Catchphrase", "Waka waka waka"]],
+      "yes": ["c_games", "cartoon", "game", "hungry", "mute", "nonose", "yellow"]
+    },
+    {
+      "name": "Lara Croft",
+      "aliases": ["Tomb Raider"],
+      "about": "A daring archaeologist who explores ancient tombs with two pistols.",
+      "details": [["Type of media", "Video game"], ["First appeared in", "Tomb Raider"], ["Year created", "1996"], ["Created by", "Toby Gard, Core Design"], ["Performer", "Played by Angelina Jolie and Alicia Vikander"], ["World", "Croft Manor, England"], ["Friends", "Winston the butler"], ["Enemies", "Natla"]],
+      "yes": ["c_games", "female", "game", "hero", "human", "job", "rich", "weapon"]
+    },
+    {
+      "name": "Master Chief",
+      "aliases": ["John-117", "Chief", "Halo Guy"],
+      "about": "A super-soldier in green armor who never shows his face in the games.",
+      "details": [["Type of media", "Video game"], ["First appeared in", "Halo: Combat Evolved"], ["Year created", "2001"], ["Created by", "Bungie"], ["Performer", "Voiced by Steve Downes; Pablo Schreiber on TV"], ["World", "The Halo universe"], ["Friends", "Cortana, the Arbiter"], ["Enemies", "The Covenant, the Flood"], ["Catchphrase", "I need a weapon."]],
+      "yes": ["c_games", "game", "green", "hero", "human", "mask", "new", "nonose", "space", "weapon"]
+    },
+    {
+      "name": "Kratos",
+      "aliases": ["God of War", "Ghost of Sparta"],
+      "about": "An angry Spartan with a red tattoo who fights gods while raising his son.",
+      "details": [["Type of media", "Video game"], ["First appeared in", "God of War"], ["Year created", "2005"], ["Created by", "David Jaffe, Santa Monica Studio"], ["Performer", "Voiced by Terrence C. Carson and Christopher Judge"], ["World", "Ancient Greece, then the Norse realms"], ["Friends", "Atreus, Mimir"], ["Enemies", "Zeus, Ares, Thor"], ["Catchphrase", "Boy!"]],
+      "yes": ["bald", "c_games", "facial", "game", "grumpy", "human", "new", "powers", "red", "scary", "strong", "weapon"]
+    },
+    {
+      "name": "Steve",
+      "aliases": ["Minecraft Steve", "Steve from Minecraft"],
+      "about": "A blocky miner who punches trees and builds anything he can imagine.",
+      "details": [["Type of media", "Video game"], ["First appeared in", "Minecraft"], ["Year created", "2009"], ["Created by", "Markus Persson, Mojang"], ["Performer", "Played by Jack Black in the movie"], ["World", "The Overworld"], ["Friends", "Alex"], ["Enemies", "Creepers, the Ender Dragon"]],
+      "yes": ["blue", "c_games", "cartoon", "facial", "game", "human", "mute", "new", "weapon"]
+    },
+    {
+      "name": "Creeper",
+      "aliases": ["Minecraft Creeper"],
+      "about": "A silent green monster that sneaks up on you and explodes. It began as a pig model gone wrong.",
+      "details": [["Type of media", "Video game"], ["First appeared in", "Minecraft"], ["Year created", "2009"], ["Created by", "Markus Persson, Mojang"], ["World", "The Overworld"], ["Enemies", "Cats, Steve"], ["Catchphrase", "Tssss..."]],
+      "yes": ["c_games", "cartoon", "game", "green", "mute", "new", "nonose", "scary", "trouble", "villain"]
+    },
+    {
+      "name": "Kirby",
+      "aliases": [],
+      "about": "A pink puffball who inhales enemies and copies their powers.",
+      "details": [["Type of media", "Video game"], ["First appeared in", "Kirby's Dream Land"], ["Year created", "1992"], ["Created by", "Masahiro Sakurai, HAL Laboratory"], ["Performer", "Voiced by Makiko Ohmoto"], ["World", "Dream Land"], ["Friends", "Bandana Waddle Dee, Meta Knight"], ["Enemies", "King Dedede"], ["Catchphrase", "Poyo!"]],
+      "yes": ["alien", "c_games", "cartoon", "fly", "game", "hero", "hungry", "nintendo", "nonose", "powers", "space"]
+    },
+    {
+      "name": "Donkey Kong",
+      "aliases": ["DK"],
+      "about": "A tie-wearing gorilla who loves bananas and once threw barrels at Mario.",
+      "details": [["Type of media", "Video game"], ["First appeared in", "Donkey Kong"], ["Year created", "1981"], ["Created by", "Shigeru Miyamoto, Nintendo"], ["Performer", "Voiced by Seth Rogen in the movie"], ["World", "Donkey Kong Island"], ["Friends", "Diddy Kong, Dixie Kong"], ["Enemies", "King K. Rool"]],
+      "yes": ["animal", "c_games", "cartoon", "game", "grumpy", "hungry", "nintendo", "red", "strong"]
+    },
+    {
+      "name": "Crash Bandicoot",
+      "aliases": ["Crash"],
+      "about": "A goofy orange marsupial who spins into enemies and eats Wumpa fruit.",
+      "details": [["Type of media", "Video game"], ["First appeared in", "Crash Bandicoot"], ["Year created", "1996"], ["Created by", "Andy Gavin and Jason Rubin, Naughty Dog"], ["World", "Wumpa Islands"], ["Friends", "Coco, Aku Aku"], ["Enemies", "Dr. Neo Cortex"], ["Catchphrase", "Woah!"]],
+      "yes": ["animal", "c_games", "cartoon", "fast", "game", "goof", "hero", "mute", "orange"]
+    },
+    {
+      "name": "Spyro",
+      "aliases": ["Spyro the Dragon"],
+      "about": "A small purple dragon who glides, charges and breathes fire.",
+      "details": [["Type of media", "Video game"], ["First appeared in", "Spyro the Dragon"], ["Year created", "1998"], ["Created by", "Insomniac Games"], ["Performer", "Voiced by Carlos Alazraqui and Tom Kenny"], ["World", "The Dragon Realms"], ["Friends", "Sparx the dragonfly"], ["Enemies", "Gnasty Gnorc, Ripto"]],
+      "yes": ["animal", "c_games", "cartoon", "fly", "game", "hero", "kid", "powers"]
+    },
+    {
+      "name": "Mega Man",
+      "aliases": ["Megaman", "Rockman"],
+      "about": "A blue robot who gains a new weapon from every boss he beats.",
+      "details": [["Type of media", "Video game"], ["First appeared in", "Mega Man"], ["Year created", "1987"], ["Created by", "Akira Kitamura, Capcom"], ["World", "The year 20XX"], ["Friends", "Dr. Light, Roll, Rush"], ["Enemies", "Dr. Wily"]],
+      "yes": ["blue", "c_games", "cartoon", "game", "hero", "mask", "powers", "robot", "weapon"]
+    },
+    {
+      "name": "Samus Aran",
+      "aliases": ["Samus"],
+      "about": "A bounty hunter in power armor. Players were shocked to learn she was a woman.",
+      "details": [["Type of media", "Video game"], ["First appeared in", "Metroid"], ["Year created", "1986"], ["Created by", "Makoto Kano and Hiroji Kiyotake, Nintendo"], ["World", "Outer space"], ["Friends", "Adam"], ["Enemies", "Ridley, Mother Brain"]],
+      "yes": ["c_games", "cartoon", "female", "game", "hero", "human", "mask", "nintendo", "powers", "red", "space", "weapon"]
+    },
+    {
+      "name": "Solid Snake",
+      "aliases": ["Snake"],
+      "about": "A master of stealth who hides in cardboard boxes.",
+      "details": [["Type of media", "Video game"], ["First appeared in", "Metal Gear"], ["Year created", "1987"], ["Created by", "Hideo Kojima, Konami"], ["Performer", "Voiced by David Hayter"], ["World", "Metal Gear series"], ["Friends", "Otacon, Raiden"], ["Enemies", "Liquid Snake, Metal Gear"], ["Catchphrase", "Kept you waiting, huh?"]],
+      "yes": ["c_games", "facial", "game", "hero", "human", "weapon"]
+    },
+    {
+      "name": "Scorpion",
+      "aliases": ["Hanzo Hasashi"],
+      "about": "An undead ninja in yellow who throws a spear on a rope.",
+      "details": [["Type of media", "Video game"], ["First appeared in", "Mortal Kombat"], ["Year created", "1992"], ["Created by", "Ed Boon and John Tobias, Midway"], ["Performer", "Often voiced by Ed Boon"], ["World", "Netherrealm"], ["Friends", "Raiden"], ["Enemies", "Sub-Zero, Quan Chi"], ["Catchphrase", "Get over here!"]],
+      "yes": ["c_games", "crime", "game", "human", "mask", "orange", "powers", "scary", "villain", "weapon", "yellow"]
+    },
+    {
+      "name": "Sub-Zero",
+      "aliases": ["Subzero", "Kuai Liang", "Bi-Han"],
+      "about": "A ninja in blue who freezes his opponents.",
+      "details": [["Type of media", "Video game"], ["First appeared in", "Mortal Kombat"], ["Year created", "1992"], ["Created by", "Ed Boon and John Tobias, Midway"], ["Performer", "Played by Joe Taslim in the 2021 movie"], ["World", "The Lin Kuei clan"], ["Friends", "Raiden"], ["Enemies", "Scorpion"]],
+      "yes": ["blue", "c_games", "game", "human", "mask", "powers"]
+    },
+    {
+      "name": "Ryu",
+      "aliases": [],
+      "about": "A wandering karate fighter in a white gi and red headband.",
+      "details": [["Type of media", "Video game"], ["First appeared in", "Street Fighter"], ["Year created", "1987"], ["Created by", "Takashi Nishiyama and Hiroshi Matsumoto, Capcom"], ["World", "Street Fighter series"], ["Friends", "Ken, Chun-Li"], ["Enemies", "Sagat, M. Bison, Akuma"], ["Catchphrase", "Hadoken!"]],
+      "yes": ["c_games", "cartoon", "game", "hero", "human", "powers"]
+    },
+    {
+      "name": "Chun-Li",
+      "aliases": ["Chun Li"],
+      "about": "A police officer with hair buns and lightning-fast kicks.",
+      "details": [["Type of media", "Video game"], ["First appeared in", "Street Fighter II"], ["Year created", "1991"], ["Created by", "Akira Yasuda, Capcom"], ["Performer", "Played by Ming-Na Wen in the 1994 movie"], ["World", "Street Fighter series"], ["Friends", "Ryu, Guile"], ["Enemies", "M. Bison"]],
+      "yes": ["blue", "c_games", "cartoon", "fast", "female", "game", "hair", "hero", "human", "job", "powers"]
+    },
+    {
+      "name": "GLaDOS",
+      "aliases": ["Glados"],
+      "about": "A sarcastic computer who runs deadly tests and promises you cake.",
+      "details": [["Type of media", "Video game"], ["First appeared in", "Portal"], ["Year created", "2007"], ["Created by", "Erik Wolpaw and Kim Swift, Valve"], ["Performer", "Voiced by Ellen McLain"], ["World", "Aperture Science"], ["Friends", "Wheatley, briefly"], ["Enemies", "Chell"]],
+      "yes": ["c_games", "female", "game", "genius", "new", "nonose", "robot", "villain"]
+    },
+    {
+      "name": "Freddy Fazbear",
+      "aliases": ["Freddy", "Fazbear", "FNAF Freddy"],
+      "about": "A robot bear in a top hat who entertains by day and hunts by night.",
+      "details": [["Type of media", "Video game"], ["First appeared in", "Five Nights at Freddy's"], ["Year created", "2014"], ["Created by", "Scott Cawthon"], ["World", "Freddy Fazbear's Pizza"], ["Friends", "Bonnie, Chica, Foxy"], ["Enemies", "The night guard"]],
+      "yes": ["animal", "c_games", "cartoon", "game", "hat", "new", "robot", "scary", "villain"]
+    },
+    {
+      "name": "Cuphead",
+      "aliases": [],
+      "about": "A boy with a teacup for a head who lost a bet with the Devil.",
+      "details": [["Type of media", "Video game"], ["First appeared in", "Cuphead"], ["Year created", "2017"], ["Created by", "Chad and Jared Moldenhauer"], ["Performer", "Voiced by Tru Valentino on TV"], ["World", "Inkwell Isles"], ["Friends", "Mugman, Elder Kettle"], ["Enemies", "The Devil, King Dice"]],
+      "yes": ["c_games", "cartoon", "duo", "game", "new", "powers"]
+    },
+    {
+      "name": "Sans",
+      "aliases": ["Sans Undertale"],
+      "about": "A lazy skeleton in a blue hoodie who loves puns and ketchup.",
+      "details": [["Type of media", "Video game"], ["First appeared in", "Undertale"], ["Year created", "2015"], ["Created by", "Toby Fox"], ["World", "The Underground"], ["Friends", "Papyrus"], ["Catchphrase", "You're gonna have a bad time."]],
+      "yes": ["bald", "blue", "c_games", "cartoon", "game", "meme", "new", "nonose", "powers"]
+    },
+    {
+      "name": "Batman",
+      "aliases": ["Bruce Wayne", "The Dark Knight", "Caped Crusader"],
+      "about": "A billionaire who fights crime with gadgets and no superpowers.",
+      "details": [["Type of media", "DC comic book"], ["First appeared in", "Detective Comics #27"], ["Year created", "1939"], ["Created by", "Bob Kane and Bill Finger"], ["Performer", "Played by Adam West, Michael Keaton, Christian Bale and more"], ["World", "Gotham City"], ["Friends", "Robin, Alfred"], ["Enemies", "The Joker, Bane"], ["Catchphrase", "I'm Batman."]],
+      "yes": ["c_comics", "cape", "cartoon", "comics", "dc", "duo", "genius", "grumpy", "hero", "human", "mask", "old", "rich"]
+    },
+    {
+      "name": "The Joker",
+      "aliases": ["Clown Prince of Crime"],
+      "about": "A criminal clown with green hair and a terrifying smile.",
+      "details": [["Type of media", "DC comic book"], ["First appeared in", "Batman #1"], ["Year created", "1940"], ["Created by", "Bill Finger, Bob Kane and Jerry Robinson"], ["Performer", "Played by Jack Nicholson, Heath Ledger, Joaquin Phoenix and more"], ["World", "Gotham City"], ["Friends", "Harley Quinn"], ["Enemies", "Batman"], ["Catchphrase", "Why so serious?"]],
+      "yes": ["c_comics", "cartoon", "comics", "crime", "dc", "duo", "green", "hair", "human", "old", "phrase", "scary", "trouble", "villain"]
+    },
+    {
+      "name": "Superman",
+      "aliases": ["Clark Kent", "Man of Steel", "Kal-El"],
+      "about": "The last son of Krypton, who works as a reporter in glasses.",
+      "details": [["Type of media", "DC comic book"], ["First appeared in", "Action Comics #1"], ["Year created", "1938"], ["Created by", "Jerry Siegel and Joe Shuster"], ["Performer", "Played by Christopher Reeve, Henry Cavill, David Corenswet and more"], ["World", "Metropolis"], ["Friends", "Lois Lane, Krypto"], ["Enemies", "Lex Luthor"], ["Catchphrase", "Up, up and away!"]],
+      "yes": ["alien", "blue", "c_comics", "cape", "cartoon", "comics", "dc", "fast", "fly", "glasses", "hero", "job", "old", "phrase", "powers", "red", "space", "strong"]
+    },
+    {
+      "name": "Spider-Man",
+      "aliases": ["Peter Parker", "Spidey", "Miles Morales"],
+      "about": "A teenager who got his powers from a spider bite.",
+      "details": [["Type of media", "Marvel comic book"], ["First appeared in", "Amazing Fantasy #15"], ["Year created", "1962"], ["Created by", "Stan Lee and Steve Ditko"], ["Performer", "Played by Tobey Maguire, Andrew Garfield, Tom Holland and more"], ["World", "New York City"], ["Friends", "Mary Jane, Aunt May"], ["Enemies", "Green Goblin, Venom"], ["Catchphrase", "Your friendly neighborhood Spider-Man"]],
+      "yes": ["c_comics", "cartoon", "comics", "genius", "hero", "human", "job", "kid", "marvel", "mask", "nonose", "old", "powers", "red"]
+    },
+    {
+      "name": "Wonder Woman",
+      "aliases": ["Diana Prince", "Diana"],
+      "about": "An Amazon princess with a Lasso of Truth and bulletproof bracelets.",
+      "details": [["Type of media", "DC comic book"], ["First appeared in", "All Star Comics #8"], ["Year created", "1941"], ["Created by", "William Moulton Marston and H. G. Peter"], ["Performer", "Played by Lynda Carter and Gal Gadot"], ["World", "Themyscira"], ["Friends", "Steve Trevor, Superman"], ["Enemies", "Ares, Cheetah"]],
+      "yes": ["c_comics", "cartoon", "comics", "dc", "fast", "female", "hero", "old", "powers", "royal", "strong", "weapon"]
+    },
+    {
+      "name": "Iron Man",
+      "aliases": ["Tony Stark", "Ironman"],
+      "about": "A genius billionaire who built a flying suit of armor.",
+      "details": [["Type of media", "Marvel comic book"], ["First appeared in", "Tales of Suspense #39"], ["Year created", "1963"], ["Created by", "Stan Lee, Larry Lieber, Don Heck and Jack Kirby"], ["Performer", "Played by Robert Downey Jr."], ["World", "New York City"], ["Friends", "Pepper Potts, War Machine"], ["Enemies", "Thanos, the Mandarin"], ["Catchphrase", "I am Iron Man."]],
+      "yes": ["c_comics", "cartoon", "comics", "facial", "fly", "genius", "hero", "human", "marvel", "mask", "old", "phrase", "red", "rich"]
+    },
+    {
+      "name": "Captain America",
+      "aliases": ["Steve Rogers", "Cap"],
+      "about": "A World War II super-soldier who was frozen in ice for decades.",
+      "details": [["Type of media", "Marvel comic book"], ["First appeared in", "Captain America Comics #1"], ["Year created", "1941"], ["Created by", "Joe Simon and Jack Kirby"], ["Performer", "Played by Chris Evans and Anthony Mackie"], ["World", "Brooklyn, New York"], ["Friends", "Bucky, Falcon"], ["Enemies", "Red Skull"], ["Catchphrase", "I can do this all day."]],
+      "yes": ["blue", "c_comics", "cartoon", "comics", "fast", "hero", "human", "marvel", "mask", "old", "powers", "red", "strong", "weapon"]
+    },
+    {
+      "name": "Thor",
+      "aliases": ["God of Thunder", "Thor Odinson"],
+      "about": "The Norse god of thunder, whose hammer only the worthy can lift.",
+      "details": [["Type of media", "Marvel comic book"], ["First appeared in", "Journey into Mystery #83"], ["Year created", "1962"], ["Created by", "Stan Lee, Larry Lieber and Jack Kirby"], ["Performer", "Played by Chris Hemsworth"], ["World", "Asgard"], ["Friends", "Loki, sometimes; Hulk"], ["Enemies", "Hela, Thanos"]],
+      "yes": ["c_comics", "cape", "cartoon", "comics", "duo", "facial", "fly", "hair", "hero", "marvel", "old", "powers", "royal", "strong", "weapon"]
+    },
+    {
+      "name": "Hulk",
+      "aliases": ["The Incredible Hulk", "Bruce Banner"],
+      "about": "A gentle scientist who turns into a giant green monster when he gets angry.",
+      "details": [["Type of media", "Marvel comic book"], ["First appeared in", "The Incredible Hulk #1"], ["Year created", "1962"], ["Created by", "Stan Lee and Jack Kirby"], ["Performer", "Played by Lou Ferrigno and Mark Ruffalo"], ["World", "New Mexico"], ["Friends", "Thor, She-Hulk"], ["Enemies", "Abomination, Thunderbolt Ross"], ["Catchphrase", "Hulk smash!"]],
+      "yes": ["c_comics", "cartoon", "comics", "genius", "green", "grumpy", "hero", "human", "marvel", "old", "phrase", "powers", "strong"]
+    },
+    {
+      "name": "Black Widow",
+      "aliases": ["Natasha Romanoff"],
+      "about": "A former Russian spy and expert fighter who joined the Avengers.",
+      "details": [["Type of media", "Marvel comic book"], ["First appeared in", "Tales of Suspense #52"], ["Year created", "1964"], ["Created by", "Stan Lee, Don Rico and Don Heck"], ["Performer", "Played by Scarlett Johansson"], ["World", "Russia"], ["Friends", "Hawkeye, Yelena"], ["Enemies", "Taskmaster"]],
+      "yes": ["c_comics", "cartoon", "comics", "female", "hero", "human", "marvel", "old"]
+    },
+    {
+      "name": "Black Panther",
+      "aliases": ["T'Challa", "Tchalla"],
+      "about": "The king of a hidden, high-tech African nation.",
+      "details": [["Type of media", "Marvel comic book"], ["First appeared in", "Fantastic Four #52"], ["Year created", "1966"], ["Created by", "Stan Lee and Jack Kirby"], ["Performer", "Played by Chadwick Boseman"], ["World", "Wakanda"], ["Friends", "Shuri, Okoye"], ["Enemies", "Killmonger, Klaw"], ["Catchphrase", "Wakanda forever!"]],
+      "yes": ["c_comics", "cartoon", "comics", "genius", "hero", "human", "marvel", "mask", "old", "powers", "rich", "royal"]
+    },
+    {
+      "name": "Wolverine",
+      "aliases": ["Logan", "James Howlett"],
+      "about": "A grouchy mutant with metal claws who heals from almost anything.",
+      "details": [["Type of media", "Marvel comic book"], ["First appeared in", "The Incredible Hulk #180"], ["Year created", "1974"], ["Created by", "Len Wein and John Romita Sr."], ["Performer", "Played by Hugh Jackman"], ["World", "Canada"], ["Friends", "Rogue, Jubilee"], ["Enemies", "Sabretooth, Magneto"], ["Catchphrase", "I'm the best there is at what I do."]],
+      "yes": ["c_comics", "cartoon", "comics", "facial", "grumpy", "hair", "hero", "human", "marvel", "mask", "old", "powers", "weapon", "yellow"]
+    },
+    {
+      "name": "Deadpool",
+      "aliases": ["Wade Wilson"],
+      "about": "A wisecracking mercenary who knows he is in a comic book. Loves chimichangas.",
+      "details": [["Type of media", "Marvel comic book"], ["First appeared in", "The New Mutants #98"], ["Year created", "1991"], ["Created by", "Rob Liefeld and Fabian Nicieza"], ["Performer", "Played by Ryan Reynolds"], ["World", "Marvel universe"], ["Friends", "Cable, Colossus"], ["Enemies", "Ajax"], ["Catchphrase", "Maximum effort!"]],
+      "yes": ["c_comics", "cartoon", "comics", "hero", "human", "marvel", "mask", "nonose", "powers", "red", "trouble", "weapon"]
+    },
+    {
+      "name": "Doctor Strange",
+      "aliases": ["Dr Strange", "Stephen Strange"],
+      "about": "A proud surgeon who became the Sorcerer Supreme after a car crash.",
+      "details": [["Type of media", "Marvel comic book"], ["First appeared in", "Strange Tales #110"], ["Year created", "1963"], ["Created by", "Steve Ditko and Stan Lee"], ["Performer", "Played by Benedict Cumberbatch"], ["World", "Greenwich Village, New York"], ["Friends", "Wong, the Ancient One"], ["Enemies", "Dormammu"]],
+      "yes": ["c_comics", "cape", "cartoon", "comics", "facial", "fly", "genius", "hero", "human", "job", "magic", "marvel", "old", "powers"]
+    },
+    {
+      "name": "Ant-Man",
+      "aliases": ["Antman", "Scott Lang", "Hank Pym"],
+      "about": "Shrinks to the size of an insect and talks to ants.",
+      "details": [["Type of media", "Marvel comic book"], ["First appeared in", "Tales to Astonish #27"], ["Year created", "1962"], ["Created by", "Stan Lee, Larry Lieber and Jack Kirby"], ["Performer", "Played by Paul Rudd"], ["World", "San Francisco in the movies"], ["Friends", "The Wasp"], ["Enemies", "Yellowjacket, Kang"]],
+      "yes": ["c_comics", "cartoon", "comics", "genius", "hero", "human", "marvel", "mask", "old", "red"]
+    },
+    {
+      "name": "Thanos",
+      "aliases": ["The Mad Titan"],
+      "about": "A purple giant who collected six stones and wiped out half of all life with a snap.",
+      "details": [["Type of media", "Marvel comic book"], ["First appeared in", "The Invincible Iron Man #55"], ["Year created", "1973"], ["Created by", "Jim Starlin"], ["Performer", "Played by Josh Brolin"], ["World", "The moon Titan"], ["Friends", "The Black Order"], ["Enemies", "The Avengers"], ["Catchphrase", "I am inevitable."]],
+      "yes": ["alien", "bald", "c_comics", "cartoon", "comics", "marvel", "old", "powers", "scary", "space", "strong", "villain", "weapon"]
+    },
+    {
+      "name": "Loki",
+      "aliases": ["God of Mischief"],
+      "about": "Thor's tricky adopted brother, who can change his shape.",
+      "details": [["Type of media", "Marvel comic book"], ["First appeared in", "Journey into Mystery #85"], ["Year created", "1962"], ["Created by", "Stan Lee, Larry Lieber and Jack Kirby"], ["Performer", "Played by Tom Hiddleston"], ["World", "Asgard"], ["Friends", "Thor, sometimes; Sylvie"], ["Enemies", "Thor, the Avengers"], ["Catchphrase", "I am burdened with glorious purpose."]],
+      "yes": ["c_comics", "cape", "cartoon", "comics", "duo", "green", "hat", "magic", "marvel", "old", "powers", "royal", "trouble", "villain", "weapon"]
+    },
+    {
+      "name": "Venom",
+      "aliases": ["Eddie Brock"],
+      "about": "An alien goo that bonds with a person to form a monster with a long tongue.",
+      "details": [["Type of media", "Marvel comic book"], ["First appeared in", "The Amazing Spider-Man #300"], ["Year created", "1988"], ["Created by", "David Michelinie and Todd McFarlane"], ["Performer", "Played by Tom Hardy"], ["World", "New York City"], ["Friends", "Eddie Brock"], ["Enemies", "Spider-Man, Carnage"], ["Catchphrase", "We are Venom."]],
+      "yes": ["alien", "c_comics", "cartoon", "comics", "hungry", "marvel", "nonose", "powers", "scary", "space", "strong", "villain"]
+    },
+    {
+      "name": "Green Goblin",
+      "aliases": ["Norman Osborn"],
+      "about": "A businessman who flies on a glider and throws pumpkin bombs.",
+      "details": [["Type of media", "Marvel comic book"], ["First appeared in", "The Amazing Spider-Man #14"], ["Year created", "1964"], ["Created by", "Stan Lee and Steve Ditko"], ["Performer", "Played by Willem Dafoe"], ["World", "New York City"], ["Enemies", "Spider-Man"], ["Catchphrase", "I'm something of a scientist myself."]],
+      "yes": ["c_comics", "cartoon", "comics", "fly", "green", "hat", "human", "marvel", "mask", "old", "powers", "rich", "scary", "villain"]
+    },
+    {
+      "name": "The Flash",
+      "aliases": ["Flash", "Barry Allen", "Wally West"],
+      "about": "Hit by lightning, he can now outrun almost anything.",
+      "details": [["Type of media", "DC comic book"], ["First appeared in", "Flash Comics #1"], ["Year created", "1940"], ["Created by", "Gardner Fox and Harry Lampert"], ["Performer", "Played by Grant Gustin and Ezra Miller"], ["World", "Central City"], ["Friends", "Iris West, Superman"], ["Enemies", "Reverse-Flash, Captain Cold"], ["Catchphrase", "The fastest man alive"]],
+      "yes": ["c_comics", "cartoon", "comics", "dc", "fast", "hero", "human", "mask", "old", "powers", "red"]
+    },
+    {
+      "name": "Aquaman",
+      "aliases": ["Arthur Curry"],
+      "about": "The king of Atlantis, who breathes underwater and commands sea life.",
+      "details": [["Type of media", "DC comic book"], ["First appeared in", "More Fun Comics #73"], ["Year created", "1941"], ["Created by", "Paul Norris and Mort Weisinger"], ["Performer", "Played by Jason Momoa"], ["World", "Atlantis"], ["Friends", "Mera"], ["Enemies", "Black Manta, Ocean Master"], ["Catchphrase", "My man!"]],
+      "yes": ["c_comics", "cartoon", "comics", "dc", "facial", "hero", "human", "old", "powers", "royal", "strong", "water"]
+    },
+    {
+      "name": "Green Lantern",
+      "aliases": ["Hal Jordan", "John Stewart", "Alan Scott"],
+      "about": "A space cop whose ring creates anything he can imagine.",
+      "details": [["Type of media", "DC comic book"], ["First appeared in", "All-American Comics #16"], ["Year created", "1940"], ["Created by", "Martin Nodell and Bill Finger"], ["Performer", "Played by Ryan Reynolds in the 2011 movie"], ["World", "Coast City and outer space"], ["Friends", "Kilowog, the Flash"], ["Enemies", "Sinestro"]],
+      "yes": ["c_comics", "cartoon", "comics", "dc", "fly", "green", "hero", "human", "mask", "old", "powers", "space"]
+    },
+    {
+      "name": "Robin",
+      "aliases": ["Dick Grayson", "Boy Wonder", "Damian Wayne"],
+      "about": "Batman's young partner, who began as a circus acrobat.",
+      "details": [["Type of media", "DC comic book"], ["First appeared in", "Detective Comics #38"], ["Year created", "1940"], ["Created by", "Bill Finger, Bob Kane and Jerry Robinson"], ["Performer", "Played by Burt Ward and Chris O'Donnell"], ["World", "Gotham City"], ["Friends", "Batman, Batgirl"], ["Enemies", "The Joker, Two-Face"], ["Catchphrase", "Holy smokes, Batman!"]],
+      "yes": ["c_comics", "cape", "cartoon", "comics", "dc", "duo", "hero", "human", "kid", "mask", "old", "red"]
+    },
+    {
+      "name": "Harley Quinn",
+      "aliases": ["Harley", "Harleen Quinzel"],
+      "about": "A former psychiatrist turned mallet-swinging jester.",
+      "details": [["Type of media", "DC animated TV show, then comics"], ["First appeared in", "Batman: The Animated Series"], ["Year created", "1992"], ["Created by", "Paul Dini and Bruce Timm"], ["Performer", "Played by Margot Robbie"], ["World", "Gotham City"], ["Friends", "Poison Ivy, The Joker"], ["Enemies", "Batman"], ["Catchphrase", "Hiya, Puddin'!"]],
+      "yes": ["c_comics", "cartoon", "comics", "crime", "dc", "duo", "female", "hair", "human", "red", "trouble", "tv", "villain", "weapon"]
+    },
+    {
+      "name": "Catwoman",
+      "aliases": ["Selina Kyle"],
+      "about": "A cat burglar with a whip who can't decide if she loves or fights Batman.",
+      "details": [["Type of media", "DC comic book"], ["First appeared in", "Batman #1"], ["Year created", "1940"], ["Created by", "Bill Finger and Bob Kane"], ["Performer", "Played by Michelle Pfeiffer, Anne Hathaway and more"], ["World", "Gotham City"], ["Friends", "Batman, sometimes"], ["Enemies", "Batman, sometimes"]],
+      "yes": ["c_comics", "cartoon", "comics", "crime", "dc", "female", "human", "mask", "old", "villain", "weapon"]
+    },
+    {
+      "name": "The Penguin",
+      "aliases": ["Oswald Cobblepot", "Oz Cobb"],
+      "about": "A short crime boss with a top hat, a monocle and trick umbrellas.",
+      "details": [["Type of media", "DC comic book"], ["First appeared in", "Detective Comics #58"], ["Year created", "1941"], ["Created by", "Bill Finger and Bob Kane"], ["Performer", "Played by Burgess Meredith, Danny DeVito and Colin Farrell"], ["World", "Gotham City"], ["Enemies", "Batman"], ["Catchphrase", "Wak wak wak!"]],
+      "yes": ["c_comics", "cartoon", "comics", "crime", "dc", "glasses", "hat", "human", "old", "rich", "villain"]
+    },
+    {
+      "name": "Bane",
+      "aliases": [],
+      "about": "A masked giant, both strong and smart, who once broke Batman's back.",
+      "details": [["Type of media", "DC comic book"], ["First appeared in", "Batman: Vengeance of Bane #1"], ["Year created", "1993"], ["Created by", "Chuck Dixon, Doug Moench and Graham Nolan"], ["Performer", "Played by Tom Hardy"], ["World", "Santa Prisca"], ["Enemies", "Batman"], ["Catchphrase", "I was born in the darkness."]],
+      "yes": ["c_comics", "cartoon", "comics", "crime", "dc", "genius", "human", "mask", "powers", "scary", "strong", "villain"]
+    },
+    {
+      "name": "Groot",
+      "aliases": ["Baby Groot", "I Am Groot"],
+      "about": "A walking tree who can only say one sentence.",
+      "details": [["Type of media", "Marvel comic book"], ["First appeared in", "Tales to Astonish #13"], ["Year created", "1960"], ["Created by", "Stan Lee, Larry Lieber and Jack Kirby"], ["Performer", "Voiced by Vin Diesel"], ["World", "Planet X"], ["Friends", "Rocket Raccoon, Star-Lord"], ["Enemies", "Ronan, Thanos"], ["Catchphrase", "I am Groot."]],
+      "yes": ["alien", "c_comics", "cartoon", "comics", "duo", "hero", "marvel", "mute", "old", "phrase", "powers", "space", "strong"]
+    },
+    {
+      "name": "Rocket Raccoon",
+      "aliases": ["Rocket"],
+      "about": "A gun-loving pilot and inventor who hates being called a raccoon.",
+      "details": [["Type of media", "Marvel comic book"], ["First appeared in", "Marvel Preview #7"], ["Year created", "1976"], ["Created by", "Bill Mantlo and Keith Giffen"], ["Performer", "Voiced by Bradley Cooper"], ["World", "Halfworld"], ["Friends", "Groot, Star-Lord"], ["Enemies", "The High Evolutionary"]],
+      "yes": ["alien", "animal", "c_comics", "cartoon", "comics", "crime", "duo", "genius", "grumpy", "hero", "marvel", "old", "space", "trouble", "weapon"]
+    },
+    {
+      "name": "Professor X",
+      "aliases": ["Charles Xavier"],
+      "about": "A telepath in a wheelchair who runs a school for mutants.",
+      "details": [["Type of media", "Marvel comic book"], ["First appeared in", "The X-Men #1"], ["Year created", "1963"], ["Created by", "Stan Lee and Jack Kirby"], ["Performer", "Played by Patrick Stewart and James McAvoy"], ["World", "Xavier's School, New York"], ["Friends", "The X-Men"], ["Enemies", "Magneto"], ["Catchphrase", "To me, my X-Men!"]],
+      "yes": ["bald", "c_comics", "cartoon", "comics", "genius", "hero", "human", "job", "marvel", "old", "powers", "rich"]
+    },
+    {
+      "name": "Magneto",
+      "aliases": ["Erik Lehnsherr"],
+      "about": "A mutant who controls metal and wears a helmet to block mind readers.",
+      "details": [["Type of media", "Marvel comic book"], ["First appeared in", "The X-Men #1"], ["Year created", "1963"], ["Created by", "Stan Lee and Jack Kirby"], ["Performer", "Played by Ian McKellen and Michael Fassbender"], ["World", "Genosha"], ["Friends", "Mystique, the Brotherhood"], ["Enemies", "Professor X"]],
+      "yes": ["c_comics", "cape", "cartoon", "comics", "crime", "fly", "human", "marvel", "mask", "old", "powers", "villain"]
+    },
+    {
+      "name": "Storm",
+      "aliases": ["Ororo Munroe"],
+      "about": "A white-haired mutant who controls the weather.",
+      "details": [["Type of media", "Marvel comic book"], ["First appeared in", "Giant-Size X-Men #1"], ["Year created", "1975"], ["Created by", "Len Wein and Dave Cockrum"], ["Performer", "Played by Halle Berry"], ["World", "Kenya and New York"], ["Friends", "Wolverine, Jean Grey"], ["Enemies", "Magneto"]],
+      "yes": ["c_comics", "cape", "cartoon", "comics", "female", "fly", "hair", "hero", "human", "marvel", "old", "powers", "royal"]
+    },
+    {
+      "name": "The Thing",
+      "aliases": ["Ben Grimm"],
+      "about": "A pilot turned into orange rock by cosmic rays.",
+      "details": [["Type of media", "Marvel comic book"], ["First appeared in", "Fantastic Four #1"], ["Year created", "1961"], ["Created by", "Stan Lee and Jack Kirby"], ["Performer", "Played by Michael Chiklis and Ebon Moss-Bachrach"], ["World", "New York City"], ["Friends", "Mr. Fantastic, the Human Torch"], ["Enemies", "Doctor Doom"], ["Catchphrase", "It's clobberin' time!"]],
+      "yes": ["bald", "c_comics", "cartoon", "comics", "grumpy", "hero", "human", "marvel", "old", "orange", "phrase", "powers", "strong"]
+    },
+    {
+      "name": "Scarlet Witch",
+      "aliases": ["Wanda Maximoff", "Wanda"],
+      "about": "A witch with red chaos magic who can rewrite reality.",
+      "details": [["Type of media", "Marvel comic book"], ["First appeared in", "The X-Men #4"], ["Year created", "1964"], ["Created by", "Stan Lee and Jack Kirby"], ["Performer", "Played by Elizabeth Olsen"], ["World", "Sokovia in the movies"], ["Friends", "Vision, Quicksilver"], ["Enemies", "Agatha Harkness"]],
+      "yes": ["c_comics", "cape", "cartoon", "comics", "female", "fly", "hero", "human", "magic", "marvel", "old", "powers", "red"]
+    },
+    {
+      "name": "Garfield",
+      "aliases": [],
+      "about": "A lazy orange cat who lives for lasagna and naps.",
+      "details": [["Type of media", "Newspaper comic strip"], ["First appeared in", "Garfield"], ["Year created", "1978"], ["Created by", "Jim Davis"], ["Performer", "Voiced by Lorenzo Music, Bill Murray and Chris Pratt"], ["World", "Muncie, Indiana"], ["Friends", "Jon, Odie"], ["Enemies", "Mondays, Nermal"], ["Catchphrase", "I hate Mondays."]],
+      "yes": ["animal", "c_comics", "cartoon", "cat", "comics", "grumpy", "hungry", "old", "orange"]
+    },
+    {
+      "name": "Snoopy",
+      "aliases": ["Joe Cool"],
+      "about": "A beagle who sleeps on his doghouse and dreams of being a flying ace.",
+      "details": [["Type of media", "Newspaper comic strip"], ["First appeared in", "Peanuts"], ["Year created", "1950"], ["Created by", "Charles M. Schulz"], ["Performer", "Voiced for years by Bill Melendez"], ["World", "Charlie Brown's backyard"], ["Friends", "Woodstock, Charlie Brown"], ["Enemies", "The Red Baron"]],
+      "yes": ["animal", "c_comics", "cartoon", "comics", "dog", "mute", "old"]
+    },
+    {
+      "name": "Charlie Brown",
+      "aliases": ["Chuck"],
+      "about": "A worried boy in a zigzag shirt who never gives up.",
+      "details": [["Type of media", "Newspaper comic strip"], ["First appeared in", "Peanuts"], ["Year created", "1950"], ["Created by", "Charles M. Schulz"], ["World", "An unnamed suburb"], ["Friends", "Snoopy, Linus"], ["Enemies", "Lucy's football, the Kite-Eating Tree"], ["Catchphrase", "Good grief!"]],
+      "yes": ["bald", "c_comics", "cartoon", "comics", "human", "kid", "old", "yellow"]
+    },
+    {
+      "name": "Popeye",
+      "aliases": ["Popeye the Sailor"],
+      "about": "A sailor with huge forearms who gets strong from spinach.",
+      "details": [["Type of media", "Newspaper comic strip"], ["First appeared in", "Thimble Theatre"], ["Year created", "1929"], ["Created by", "E. C. Segar"], ["Performer", "Played by Robin Williams in 1980"], ["World", "Sweethaven"], ["Friends", "Olive Oyl, Wimpy"], ["Enemies", "Bluto"], ["Catchphrase", "I yam what I yam."]],
+      "yes": ["bald", "c_comics", "cartoon", "comics", "hat", "hero", "human", "hungry", "old", "powers", "strong", "water"]
+    },
+    {
+      "name": "Darth Vader",
+      "aliases": ["Anakin Skywalker", "Vader", "Anakin"],
+      "about": "A fallen Jedi in black armor with a famous breathing sound.",
+      "details": [["Type of media", "Movie"], ["First appeared in", "Star Wars"], ["Year created", "1977"], ["Created by", "George Lucas"], ["Performer", "Voiced by James Earl Jones, played by David Prowse"], ["World", "A galaxy far, far away"], ["Friends", "The Emperor"], ["Enemies", "Luke Skywalker, Obi-Wan"], ["Catchphrase", "I am your father."]],
+      "yes": ["c_movies", "cape", "human", "magic", "mask", "movies", "old", "powers", "scary", "space", "starwars", "villain", "weapon"]
+    },
+    {
+      "name": "Luke Skywalker",
+      "aliases": ["Luke", "Skywalker"],
+      "about": "A farm boy who learns the Force and destroys the Death Star.",
+      "details": [["Type of media", "Movie"], ["First appeared in", "Star Wars"], ["Year created", "1977"], ["Created by", "George Lucas"], ["Performer", "Played by Mark Hamill"], ["World", "Tatooine"], ["Friends", "Leia, Han Solo, R2-D2"], ["Enemies", "Darth Vader, the Emperor"], ["Catchphrase", "I'm a Jedi, like my father before me."]],
+      "yes": ["c_movies", "cape", "hero", "human", "magic", "movies", "old", "powers", "space", "starwars", "weapon"]
+    },
+    {
+      "name": "Princess Leia",
+      "aliases": ["Leia", "Leia Organa", "General Organa"],
+      "about": "A rebel leader famous for the two buns in her hair.",
+      "details": [["Type of media", "Movie"], ["First appeared in", "Star Wars"], ["Year created", "1977"], ["Created by", "George Lucas"], ["Performer", "Played by Carrie Fisher"], ["World", "Alderaan"], ["Friends", "Luke, Han Solo"], ["Enemies", "Darth Vader, Jabba the Hutt"], ["Catchphrase", "Help me, Obi-Wan Kenobi."]],
+      "yes": ["c_movies", "female", "hair", "hero", "human", "movies", "old", "powers", "royal", "space", "starwars"]
+    },
+    {
+      "name": "Yoda",
+      "aliases": ["Master Yoda"],
+      "about": "A tiny 900-year-old Jedi Master who speaks backward.",
+      "details": [["Type of media", "Movie"], ["First appeared in", "The Empire Strikes Back"], ["Year created", "1980"], ["Created by", "George Lucas"], ["Performer", "Voiced by Frank Oz"], ["World", "Dagobah"], ["Friends", "Luke, Obi-Wan"], ["Enemies", "The Emperor"], ["Catchphrase", "Do or do not. There is no try."]],
+      "yes": ["alien", "bald", "c_movies", "cape", "green", "hero", "magic", "movies", "phrase", "powers", "space", "starwars", "weapon"]
+    },
+    {
+      "name": "Chewbacca",
+      "aliases": ["Chewie"],
+      "about": "A tall, hairy Wookiee who copilots the Millennium Falcon.",
+      "details": [["Type of media", "Movie"], ["First appeared in", "Star Wars"], ["Year created", "1977"], ["Created by", "George Lucas"], ["Performer", "Played by Peter Mayhew, then Joonas Suotamo"], ["World", "Kashyyyk"], ["Friends", "Han Solo"], ["Enemies", "The Empire"], ["Catchphrase", "Rrraaargh!"]],
+      "yes": ["alien", "c_movies", "duo", "hair", "hero", "movies", "mute", "old", "space", "starwars", "strong"]
+    },
+    {
+      "name": "R2-D2",
+      "aliases": ["R2D2", "Artoo"],
+      "about": "A brave little droid who carries secret plans and speaks in beeps.",
+      "details": [["Type of media", "Movie"], ["First appeared in", "Star Wars"], ["Year created", "1977"], ["Created by", "George Lucas"], ["Performer", "Played by Kenny Baker"], ["World", "Naboo"], ["Friends", "C-3PO, Luke"], ["Enemies", "The Empire"], ["Catchphrase", "Beep boop"]],
+      "yes": ["blue", "c_movies", "duo", "genius", "hero", "movies", "mute", "nonose", "old", "robot", "space", "starwars"]
+    },
+    {
+      "name": "C-3PO",
+      "aliases": ["C3PO", "Threepio"],
+      "about": "A nervous golden droid who speaks over six million languages.",
+      "details": [["Type of media", "Movie"], ["First appeared in", "Star Wars"], ["Year created", "1977"], ["Created by", "George Lucas"], ["Performer", "Played by Anthony Daniels"], ["World", "Tatooine"], ["Friends", "R2-D2, Luke"], ["Enemies", "The Empire"], ["Catchphrase", "We're doomed!"]],
+      "yes": ["c_movies", "duo", "genius", "movies", "old", "robot", "space", "starwars", "yellow"]
+    },
+    {
+      "name": "Harry Potter",
+      "aliases": ["Harry", "The Boy Who Lived"],
+      "about": "A young wizard with a lightning-shaped scar and round glasses.",
+      "details": [["Type of media", "Book, then movies"], ["First appeared in", "Harry Potter and the Philosopher's Stone"], ["Year created", "1997"], ["Created by", "J. K. Rowling"], ["Performer", "Played by Daniel Radcliffe"], ["World", "Hogwarts"], ["Friends", "Ron, Hermione"], ["Enemies", "Voldemort, Draco Malfoy"], ["Catchphrase", "Expelliarmus!"]],
+      "yes": ["c_movies", "cape", "fly", "glasses", "hero", "human", "kid", "magic", "movies", "powers", "weapon"]
+    },
+    {
+      "name": "Hermione Granger",
+      "aliases": ["Hermione"],
+      "about": "The cleverest student in her year, who is always in the library.",
+      "details": [["Type of media", "Book, then movies"], ["First appeared in", "Harry Potter and the Philosopher's Stone"], ["Year created", "1997"], ["Created by", "J. K. Rowling"], ["Performer", "Played by Emma Watson"], ["World", "Hogwarts"], ["Friends", "Harry, Ron"], ["Enemies", "Voldemort, Bellatrix"], ["Catchphrase", "It's leviOsa, not levioSA."]],
+      "yes": ["c_movies", "cape", "female", "genius", "hero", "human", "kid", "magic", "movies", "powers", "weapon"]
+    },
+    {
+      "name": "Voldemort",
+      "aliases": ["Lord Voldemort", "Tom Riddle", "He Who Must Not Be Named", "You Know Who"],
+      "about": "A dark wizard so feared that people won't say his name.",
+      "details": [["Type of media", "Book, then movies"], ["First appeared in", "Harry Potter and the Philosopher's Stone"], ["Year created", "1997"], ["Created by", "J. K. Rowling"], ["Performer", "Played by Ralph Fiennes"], ["World", "The wizarding world"], ["Friends", "Bellatrix, Nagini"], ["Enemies", "Harry, Dumbledore"], ["Catchphrase", "Avada Kedavra!"]],
+      "yes": ["bald", "c_movies", "cape", "human", "magic", "movies", "nonose", "powers", "scary", "villain", "weapon"]
+    },
+    {
+      "name": "Dumbledore",
+      "aliases": ["Albus Dumbledore"],
+      "about": "The wise headmaster of Hogwarts, with a long silver beard.",
+      "details": [["Type of media", "Book, then movies"], ["First appeared in", "Harry Potter and the Philosopher's Stone"], ["Year created", "1997"], ["Created by", "J. K. Rowling"], ["Performer", "Played by Richard Harris, Michael Gambon and Jude Law"], ["World", "Hogwarts"], ["Friends", "Harry, McGonagall"], ["Enemies", "Voldemort, Grindelwald"]],
+      "yes": ["c_movies", "cape", "facial", "genius", "glasses", "hat", "hero", "human", "magic", "movies", "powers", "weapon"]
+    },
+    {
+      "name": "Gandalf",
+      "aliases": ["Gandalf the Grey", "Gandalf the White", "Mithrandir"],
+      "about": "A wandering wizard with a staff, a pointed hat and great fireworks.",
+      "details": [["Type of media", "Book, then movies"], ["First appeared in", "The Hobbit"], ["Year created", "1937"], ["Created by", "J. R. R. Tolkien"], ["Performer", "Played by Ian McKellen"], ["World", "Middle-earth"], ["Friends", "Frodo, Bilbo, Aragorn"], ["Enemies", "Sauron, Saruman"], ["Catchphrase", "You shall not pass!"]],
+      "yes": ["c_movies", "cape", "facial", "hat", "hero", "magic", "movies", "old", "phrase", "powers", "weapon"]
+    },
+    {
+      "name": "Gollum",
+      "aliases": ["Smeagol"],
+      "about": "A twisted creature obsessed with a magic ring.",
+      "details": [["Type of media", "Book, then movies"], ["First appeared in", "The Hobbit"], ["Year created", "1937"], ["Created by", "J. R. R. Tolkien"], ["Performer", "Played by Andy Serkis"], ["World", "Middle-earth"], ["Enemies", "Frodo, Sam"], ["Catchphrase", "My precious!"]],
+      "yes": ["bald", "c_movies", "crime", "movies", "old", "phrase", "scary", "villain"]
+    },
+    {
+      "name": "Indiana Jones",
+      "aliases": ["Indy", "Henry Jones Jr"],
+      "about": "An archaeology professor with a whip, a fedora and a fear of snakes.",
+      "details": [["Type of media", "Movie"], ["First appeared in", "Raiders of the Lost Ark"], ["Year created", "1981"], ["Created by", "George Lucas"], ["Performer", "Played by Harrison Ford"], ["World", "All over the world"], ["Friends", "Marion, Short Round, Sallah"], ["Enemies", "Treasure hunters and snakes"], ["Catchphrase", "It belongs in a museum!"]],
+      "yes": ["c_movies", "glasses", "hat", "hero", "human", "job", "movies", "weapon"]
+    },
+    {
+      "name": "Elsa",
+      "aliases": ["Queen Elsa", "Ice Queen"],
+      "about": "A queen with ice powers she can't always control.",
+      "details": [["Type of media", "Animated Disney movie"], ["First appeared in", "Frozen"], ["Year created", "2013"], ["Created by", "Jennifer Lee and Chris Buck"], ["Performer", "Voiced by Idina Menzel"], ["World", "Arendelle"], ["Friends", "Anna, Olaf"], ["Enemies", "Hans"]],
+      "yes": ["blue", "c_movies", "cape", "cartoon", "disney", "female", "hair", "hero", "human", "magic", "movies", "new", "powers", "royal"]
+    },
+    {
+      "name": "Olaf",
+      "aliases": [],
+      "about": "A cheerful snowman who dreams of summer.",
+      "details": [["Type of media", "Animated Disney movie"], ["First appeared in", "Frozen"], ["Year created", "2013"], ["Created by", "Jennifer Lee and Chris Buck"], ["Performer", "Voiced by Josh Gad"], ["World", "Arendelle"], ["Friends", "Anna, Elsa, Sven"], ["Enemies", "Heat"], ["Catchphrase", "I like warm hugs!"]],
+      "yes": ["c_movies", "cartoon", "disney", "goof", "magic", "movies", "new", "powers"]
+    },
+    {
+      "name": "Shrek",
+      "aliases": [],
+      "about": "A grumpy green ogre who just wants to be left alone.",
+      "details": [["Type of media", "Book, then animated movies"], ["First appeared in", "Shrek!"], ["Year created", "1990"], ["Created by", "William Steig"], ["Performer", "Voiced by Mike Myers"], ["World", "A swamp near Duloc"], ["Friends", "Donkey, Fiona"], ["Enemies", "Lord Farquaad"], ["Catchphrase", "What are you doing in my swamp?!"]],
+      "yes": ["bald", "c_movies", "cartoon", "duo", "green", "grumpy", "hero", "movies", "royal", "strong"]
+    },
+    {
+      "name": "Donkey",
+      "aliases": ["Donkey from Shrek"],
+      "about": "Shrek's best friend, who never stops talking.",
+      "details": [["Type of media", "Animated movie"], ["First appeared in", "Shrek"], ["Year created", "2001"], ["Created by", "DreamWorks Animation"], ["Performer", "Voiced by Eddie Murphy"], ["World", "Shrek's swamp"], ["Friends", "Shrek, Dragon"], ["Enemies", "Lord Farquaad"], ["Catchphrase", "I'm making waffles!"]],
+      "yes": ["animal", "c_movies", "cartoon", "duo", "goof", "movies", "new"]
+    },
+    {
+      "name": "Buzz Lightyear",
+      "aliases": ["Buzz"],
+      "about": "A space ranger who doesn't know he is a toy, at first.",
+      "details": [["Type of media", "Animated Pixar movie"], ["First appeared in", "Toy Story"], ["Year created", "1995"], ["Created by", "John Lasseter and Pixar"], ["Performer", "Voiced by Tim Allen"], ["World", "Andy's room"], ["Friends", "Woody, Jessie"], ["Enemies", "Emperor Zurg"], ["Catchphrase", "To infinity and beyond!"]],
+      "yes": ["c_movies", "cartoon", "disney", "duo", "green", "hero", "movies", "phrase", "space", "toy"]
+    },
+    {
+      "name": "Woody",
+      "aliases": ["Sheriff Woody"],
+      "about": "A pull-string cowboy doll who looks after the other toys.",
+      "details": [["Type of media", "Animated Pixar movie"], ["First appeared in", "Toy Story"], ["Year created", "1995"], ["Created by", "John Lasseter and Pixar"], ["Performer", "Voiced by Tom Hanks"], ["World", "Andy's room"], ["Friends", "Buzz, Bo Peep, Bullseye"], ["Enemies", "Stinky Pete, Sid"], ["Catchphrase", "There's a snake in my boot!"]],
+      "yes": ["c_movies", "cartoon", "disney", "duo", "hat", "hero", "movies", "toy", "yellow"]
+    },
+    {
+      "name": "E.T.",
+      "aliases": ["ET", "Extra Terrestrial"],
+      "about": "A lost alien with a glowing finger who loves Reese's Pieces.",
+      "details": [["Type of media", "Movie"], ["First appeared in", "E.T. the Extra-Terrestrial"], ["Year created", "1982"], ["Created by", "Steven Spielberg and Melissa Mathison"], ["Performer", "A puppet built by Carlo Rambaldi"], ["World", "A faraway planet"], ["Friends", "Elliott, Gertie"], ["Enemies", "Government agents"], ["Catchphrase", "E.T. phone home."]],
+      "yes": ["alien", "bald", "c_movies", "hungry", "movies", "phrase", "powers", "space"]
+    },
+    {
+      "name": "Jack Sparrow",
+      "aliases": ["Captain Jack Sparrow", "Captain Jack"],
+      "about": "A wobbly, clever pirate who loves his ship, the Black Pearl.",
+      "details": [["Type of media", "Movie"], ["First appeared in", "Pirates of the Caribbean: The Curse of the Black Pearl"], ["Year created", "2003"], ["Created by", "Ted Elliott and Terry Rossio"], ["Performer", "Played by Johnny Depp"], ["World", "The Caribbean"], ["Friends", "Will Turner, Gibbs"], ["Enemies", "Barbossa, Davy Jones"], ["Catchphrase", "Why is the rum gone?"]],
+      "yes": ["c_movies", "crime", "disney", "facial", "hat", "human", "job", "movies", "new", "phrase", "trouble", "water", "weapon"]
+    },
+    {
+      "name": "The Terminator",
+      "aliases": ["Terminator", "T-800"],
+      "about": "A robot assassin with human skin, sent back in time.",
+      "details": [["Type of media", "Movie"], ["First appeared in", "The Terminator"], ["Year created", "1984"], ["Created by", "James Cameron and Gale Anne Hurd"], ["Performer", "Played by Arnold Schwarzenegger"], ["World", "The future, 2029"], ["Friends", "John Connor, later on"], ["Enemies", "Sarah Connor at first, the T-1000"], ["Catchphrase", "I'll be back."]],
+      "yes": ["c_movies", "movies", "phrase", "robot", "scary", "strong", "villain", "weapon"]
+    },
+    {
+      "name": "King Kong",
+      "aliases": ["Kong"],
+      "about": "A giant gorilla who climbed the Empire State Building.",
+      "details": [["Type of media", "Movie"], ["First appeared in", "King Kong"], ["Year created", "1933"], ["Created by", "Merian C. Cooper and Edgar Wallace"], ["Performer", "Brought to life by Willis O'Brien, later Andy Serkis"], ["World", "Skull Island"], ["Friends", "Ann Darrow"], ["Enemies", "Godzilla, airplanes"]],
+      "yes": ["animal", "c_movies", "movies", "mute", "old", "royal", "scary", "strong"]
+    },
+    {
+      "name": "Godzilla",
+      "aliases": ["Gojira"],
+      "about": "A giant radioactive reptile who breathes atomic fire.",
+      "details": [["Type of media", "Movie"], ["First appeared in", "Godzilla"], ["Year created", "1954"], ["Created by", "Tomoyuki Tanaka, Ishiro Honda and Eiji Tsuburaya"], ["Performer", "First played by Haruo Nakajima in a suit"], ["World", "Japan"], ["Friends", "Mothra, sometimes"], ["Enemies", "King Ghidorah, Mechagodzilla"], ["Catchphrase", "Skreeonk!"]],
+      "yes": ["animal", "c_movies", "green", "movies", "mute", "old", "powers", "scary", "strong", "villain", "water"]
+    },
+    {
+      "name": "WALL-E",
+      "aliases": ["Walle", "Wall E"],
+      "about": "A lonely trash-cleaning robot who falls in love.",
+      "details": [["Type of media", "Animated Pixar movie"], ["First appeared in", "WALL-E"], ["Year created", "2008"], ["Created by", "Andrew Stanton and Pixar"], ["Performer", "Voiced by Ben Burtt"], ["World", "Earth, 700 years after people left"], ["Friends", "EVE, a cockroach"], ["Enemies", "AUTO"], ["Catchphrase", "Eeeva!"]],
+      "yes": ["c_movies", "cartoon", "disney", "movies", "mute", "new", "nonose", "robot", "space"]
+    },
+    {
+      "name": "Minion",
+      "aliases": ["Minions", "Kevin", "Stuart", "Bob the Minion"],
+      "about": "A small helper in goggles and overalls who speaks gibberish.",
+      "details": [["Type of media", "Animated movie"], ["First appeared in", "Despicable Me"], ["Year created", "2010"], ["Created by", "Illumination"], ["Performer", "Voiced by Pierre Coffin"], ["World", "Gru's lab"], ["Friends", "Gru, the other Minions"], ["Enemies", "Scarlet Overkill"], ["Catchphrase", "Banana!"]],
+      "yes": ["c_movies", "cartoon", "glasses", "goof", "hungry", "movies", "new", "nonose", "trouble", "yellow"]
+    },
+    {
+      "name": "The Grinch",
+      "aliases": ["Grinch"],
+      "about": "A green grouch whose heart was two sizes too small.",
+      "details": [["Type of media", "Book, then TV and movies"], ["First appeared in", "How the Grinch Stole Christmas!"], ["Year created", "1957"], ["Created by", "Dr. Seuss"], ["Performer", "Played by Jim Carrey, voiced by Boris Karloff and Benedict Cumberbatch"], ["World", "Mount Crumpit, above Whoville"], ["Friends", "Max the dog, Cindy Lou Who"], ["Enemies", "Christmas"]],
+      "yes": ["c_movies", "cartoon", "green", "grumpy", "movies", "old", "trouble", "villain"]
+    },
+    {
+      "name": "Simba",
+      "aliases": ["The Lion King"],
+      "about": "A lion cub who must take his place as king.",
+      "details": [["Type of media", "Animated Disney movie"], ["First appeared in", "The Lion King"], ["Year created", "1994"], ["Created by", "Disney"], ["Performer", "Voiced by Jonathan Taylor Thomas and Matthew Broderick"], ["World", "The Pride Lands"], ["Friends", "Nala, Timon, Pumbaa"], ["Enemies", "Scar"], ["Catchphrase", "Hakuna matata!"]],
+      "yes": ["animal", "c_movies", "cartoon", "cat", "disney", "hero", "kid", "movies", "orange", "royal", "yellow"]
+    },
+    {
+      "name": "Nemo",
+      "aliases": [],
+      "about": "A young clownfish with one small fin who gets caught by a diver.",
+      "details": [["Type of media", "Animated Pixar movie"], ["First appeared in", "Finding Nemo"], ["Year created", "2003"], ["Created by", "Andrew Stanton and Pixar"], ["Performer", "Voiced by Alexander Gould"], ["World", "The Great Barrier Reef"], ["Friends", "Marlin, Dory, Gill"], ["Enemies", "Darla, the diver"]],
+      "yes": ["animal", "c_movies", "cartoon", "disney", "duo", "kid", "movies", "new", "orange", "water"]
+    },
+    {
+      "name": "Dory",
+      "aliases": [],
+      "about": "A cheerful blue fish who forgets everything.",
+      "details": [["Type of media", "Animated Pixar movie"], ["First appeared in", "Finding Nemo"], ["Year created", "2003"], ["Created by", "Andrew Stanton and Pixar"], ["Performer", "Voiced by Ellen DeGeneres"], ["World", "The Great Barrier Reef"], ["Friends", "Marlin, Nemo"], ["Catchphrase", "Just keep swimming."]],
+      "yes": ["animal", "blue", "c_movies", "cartoon", "disney", "duo", "female", "goof", "movies", "new", "water"]
+    },
+    {
+      "name": "James Bond",
+      "aliases": ["Bond", "007", "Agent 007"],
+      "about": "A British spy with fast cars, gadgets and nice suits.",
+      "details": [["Type of media", "Book, then movies"], ["First appeared in", "Casino Royale"], ["Year created", "1953"], ["Created by", "Ian Fleming"], ["Performer", "Played by Sean Connery, Roger Moore, Daniel Craig and more"], ["World", "MI6, London"], ["Friends", "M, Q, Moneypenny"], ["Enemies", "Blofeld, Goldfinger"], ["Catchphrase", "The name's Bond. James Bond."]],
+      "yes": ["c_movies", "hero", "human", "job", "movies", "old", "phrase", "weapon"]
+    },
+    {
+      "name": "Rocky Balboa",
+      "aliases": ["Rocky", "Italian Stallion"],
+      "about": "An underdog boxer who trains by running up museum steps.",
+      "details": [["Type of media", "Movie"], ["First appeared in", "Rocky"], ["Year created", "1976"], ["Created by", "Sylvester Stallone"], ["Performer", "Played by Sylvester Stallone"], ["World", "Philadelphia"], ["Friends", "Adrian, Mickey"], ["Enemies", "Apollo Creed, Ivan Drago"], ["Catchphrase", "Yo, Adrian!"]],
+      "yes": ["c_movies", "human", "movies", "old", "phrase", "sports"]
+    },
+    {
+      "name": "Forrest Gump",
+      "aliases": ["Forrest"],
+      "about": "A kind man who runs across America and stumbles into history.",
+      "details": [["Type of media", "Book, then movie"], ["First appeared in", "Forrest Gump"], ["Year created", "1986"], ["Created by", "Winston Groom"], ["Performer", "Played by Tom Hanks"], ["World", "Greenbow, Alabama"], ["Friends", "Jenny, Bubba, Lieutenant Dan"], ["Catchphrase", "Life was like a box of chocolates."]],
+      "yes": ["c_movies", "fast", "human", "movies"]
+    },
+    {
+      "name": "Chucky",
+      "aliases": ["Charles Lee Ray", "Good Guy Doll"],
+      "about": "A red-haired doll with the soul of a killer.",
+      "details": [["Type of media", "Movie"], ["First appeared in", "Child's Play"], ["Year created", "1988"], ["Created by", "Don Mancini"], ["Performer", "Voiced by Brad Dourif"], ["World", "Chicago"], ["Friends", "Tiffany"], ["Enemies", "Andy Barclay"], ["Catchphrase", "Hi, I'm Chucky. Wanna play?"]],
+      "yes": ["c_movies", "crime", "hair", "movies", "red", "scary", "toy", "trouble", "villain", "weapon"]
+    },
+    {
+      "name": "Po",
+      "aliases": ["Kung Fu Panda", "Dragon Warrior"],
+      "about": "A clumsy, noodle-loving panda who becomes a kung fu master.",
+      "details": [["Type of media", "Animated movie"], ["First appeared in", "Kung Fu Panda"], ["Year created", "2008"], ["Created by", "DreamWorks Animation"], ["Performer", "Voiced by Jack Black"], ["World", "The Valley of Peace"], ["Friends", "Master Shifu, Tigress"], ["Enemies", "Tai Lung, Lord Shen"], ["Catchphrase", "Skadoosh!"]],
+      "yes": ["animal", "c_movies", "cartoon", "goof", "hero", "hungry", "movies", "new"]
+    },
+    {
+      "name": "Lightning McQueen",
+      "aliases": ["McQueen", "Lightning"],
+      "about": "A flashy red race car with the number 95.",
+      "details": [["Type of media", "Animated Pixar movie"], ["First appeared in", "Cars"], ["Year created", "2006"], ["Created by", "John Lasseter and Pixar"], ["Performer", "Voiced by Owen Wilson"], ["World", "Radiator Springs"], ["Friends", "Mater, Sally, Doc Hudson"], ["Enemies", "Chick Hicks"], ["Catchphrase", "Ka-chow!"]],
+      "yes": ["c_movies", "cartoon", "disney", "fast", "movies", "new", "nonose", "phrase", "red"]
+    },
+    {
+      "name": "Willy Wonka",
+      "aliases": ["Wonka"],
+      "about": "A strange candy maker who hid five golden tickets.",
+      "details": [["Type of media", "Book, then movies"], ["First appeared in", "Charlie and the Chocolate Factory"], ["Year created", "1964"], ["Created by", "Roald Dahl"], ["Performer", "Played by Gene Wilder, Johnny Depp and Timothée Chalamet"], ["World", "The chocolate factory"], ["Friends", "Charlie, the Oompa-Loompas"], ["Enemies", "Slugworth"]],
+      "yes": ["c_movies", "hat", "human", "job", "movies", "old", "rich"]
+    },
+    {
+      "name": "Mary Poppins",
+      "aliases": [],
+      "about": "A magical nanny who arrives by umbrella.",
+      "details": [["Type of media", "Book, then movies"], ["First appeared in", "Mary Poppins"], ["Year created", "1934"], ["Created by", "P. L. Travers"], ["Performer", "Played by Julie Andrews and Emily Blunt"], ["World", "Cherry Tree Lane, London"], ["Friends", "Bert, the Banks children"], ["Catchphrase", "Practically perfect in every way"]],
+      "yes": ["c_movies", "disney", "female", "fly", "hat", "human", "job", "magic", "movies", "old", "powers"]
+    },
+    {
+      "name": "John Wick",
+      "aliases": ["Baba Yaga", "Wick"],
+      "about": "A retired hitman who comes back because of what happened to his puppy.",
+      "details": [["Type of media", "Movie"], ["First appeared in", "John Wick"], ["Year created", "2014"], ["Created by", "Derek Kolstad"], ["Performer", "Played by Keanu Reeves"], ["World", "New York City"], ["Friends", "Winston, Charon, his dog"], ["Enemies", "The High Table"], ["Catchphrase", "Yeah, I'm thinking I'm back."]],
+      "yes": ["c_movies", "crime", "facial", "human", "movies", "new", "weapon"]
+    },
+    {
+      "name": "Ghostface",
+      "aliases": ["Ghost Face", "Scream"],
+      "about": "A masked killer who calls people on the phone. It's a different person each time.",
+      "details": [["Type of media", "Movie"], ["First appeared in", "Scream"], ["Year created", "1996"], ["Created by", "Kevin Williamson and Wes Craven"], ["Performer", "Voiced by Roger L. Jackson"], ["World", "Woodsboro"], ["Enemies", "Sidney Prescott"], ["Catchphrase", "What's your favorite scary movie?"]],
+      "yes": ["c_movies", "cape", "crime", "human", "mask", "movies", "scary", "villain", "weapon"]
+    },
+    {
+      "name": "Genie",
+      "aliases": ["The Genie", "Genie from Aladdin"],
+      "about": "A big blue wish-granter who does nonstop impressions.",
+      "details": [["Type of media", "Animated Disney movie"], ["First appeared in", "Aladdin"], ["Year created", "1992"], ["Created by", "Disney"], ["Performer", "Voiced by Robin Williams, played by Will Smith"], ["World", "Agrabah"], ["Friends", "Aladdin, Abu, Carpet"], ["Enemies", "Jafar"]],
+      "yes": ["blue", "c_movies", "cartoon", "disney", "fly", "magic", "movies", "powers"]
+    },
+    {
+      "name": "Maleficent",
+      "aliases": [],
+      "about": "A horned fairy who curses a princess and turns into a dragon.",
+      "details": [["Type of media", "Animated Disney movie"], ["First appeared in", "Sleeping Beauty"], ["Year created", "1959"], ["Created by", "Disney; designed by Marc Davis"], ["Performer", "Voiced by Eleanor Audley, played by Angelina Jolie"], ["World", "The Forbidden Mountain"], ["Friends", "Her raven, Diablo"], ["Enemies", "Prince Phillip"]],
+      "yes": ["c_movies", "cape", "cartoon", "disney", "female", "fly", "magic", "movies", "old", "powers", "scary", "villain"]
+    },
+    {
+      "name": "Tinker Bell",
+      "aliases": ["Tinkerbell", "Tink"],
+      "about": "A jealous little fairy who sprinkles pixie dust.",
+      "details": [["Type of media", "Stage play, then movies"], ["First appeared in", "Peter Pan"], ["Year created", "1904"], ["Created by", "J. M. Barrie"], ["Performer", "Voiced by Mae Whitman"], ["World", "Neverland"], ["Friends", "Peter Pan"], ["Enemies", "Captain Hook, Wendy at first"]],
+      "yes": ["c_movies", "cartoon", "disney", "female", "fly", "green", "magic", "movies", "old", "powers"]
+    },
+    {
+      "name": "Mike Wazowski",
+      "aliases": ["Mike"],
+      "about": "A round green monster with one eye and a lot of jokes.",
+      "details": [["Type of media", "Animated Pixar movie"], ["First appeared in", "Monsters, Inc."], ["Year created", "2001"], ["Created by", "Pete Docter and Pixar"], ["Performer", "Voiced by Billy Crystal"], ["World", "Monstropolis"], ["Friends", "Sulley, Boo, Celia"], ["Enemies", "Randall"]],
+      "yes": ["c_movies", "cartoon", "disney", "green", "movies", "new", "nonose"]
+    },
+    {
+      "name": "Stitch",
+      "aliases": ["Experiment 626", "626"],
+      "about": "A destructive blue alien who pretends to be a dog.",
+      "details": [["Type of media", "Animated Disney movie"], ["First appeared in", "Lilo and Stitch"], ["Year created", "2002"], ["Created by", "Chris Sanders"], ["Performer", "Voiced by Chris Sanders"], ["World", "Kauai, Hawaii"], ["Friends", "Lilo, Nani, Jumba"], ["Enemies", "Captain Gantu"], ["Catchphrase", "Ohana means family."]],
+      "yes": ["alien", "blue", "c_movies", "cartoon", "disney", "movies", "new", "powers", "space", "trouble"]
+    },
+    {
+      "name": "Homer Simpson",
+      "aliases": ["Homer"],
+      "about": "A lazy nuclear plant worker who loves donuts and beer.",
+      "details": [["Type of media", "Animated TV show"], ["First appeared in", "The Tracey Ullman Show"], ["Year created", "1987"], ["Created by", "Matt Groening"], ["Performer", "Voiced by Dan Castellaneta"], ["World", "Springfield"], ["Friends", "Marge, Barney, Lenny"], ["Enemies", "Mr. Burns, Ned Flanders"], ["Catchphrase", "D'oh!"]],
+      "yes": ["bald", "c_tv", "cartoon", "goof", "human", "hungry", "job", "phrase", "tv", "yellow"]
+    },
+    {
+      "name": "Marge Simpson",
+      "aliases": ["Marge"],
+      "about": "A patient mom with a tower of blue hair.",
+      "details": [["Type of media", "Animated TV show"], ["First appeared in", "The Tracey Ullman Show"], ["Year created", "1987"], ["Created by", "Matt Groening"], ["Performer", "Voiced by Julie Kavner"], ["World", "Springfield"], ["Friends", "Homer, Lisa, Bart"], ["Catchphrase", "Hmmmm..."]],
+      "yes": ["blue", "c_tv", "cartoon", "female", "hair", "human", "tv", "yellow"]
+    },
+    {
+      "name": "Bart Simpson",
+      "aliases": ["Bart", "El Barto"],
+      "about": "A ten-year-old skateboarder who loves pranks.",
+      "details": [["Type of media", "Animated TV show"], ["First appeared in", "The Tracey Ullman Show"], ["Year created", "1987"], ["Created by", "Matt Groening"], ["Performer", "Voiced by Nancy Cartwright"], ["World", "Springfield"], ["Friends", "Milhouse, Lisa"], ["Enemies", "Principal Skinner, Sideshow Bob"], ["Catchphrase", "Ay, caramba!"]],
+      "yes": ["c_tv", "cartoon", "hair", "human", "kid", "phrase", "trouble", "tv", "yellow"]
+    },
+    {
+      "name": "Mr. Burns",
+      "aliases": ["Mister Burns", "Montgomery Burns", "Burns"],
+      "about": "The ancient, greedy owner of the nuclear power plant.",
+      "details": [["Type of media", "Animated TV show"], ["First appeared in", "The Simpsons"], ["Year created", "1989"], ["Created by", "Matt Groening"], ["Performer", "Voiced by Harry Shearer"], ["World", "Springfield"], ["Friends", "Smithers"], ["Enemies", "Homer Simpson"], ["Catchphrase", "Excellent..."]],
+      "yes": ["bald", "c_tv", "cartoon", "grumpy", "human", "job", "rich", "tv", "villain", "yellow"]
+    },
+    {
+      "name": "SpongeBob SquarePants",
+      "aliases": ["SpongeBob", "Sponge Bob"],
+      "about": "A cheerful sponge who flips burgers and lives in a pineapple.",
+      "details": [["Type of media", "Animated TV show"], ["First appeared in", "SpongeBob SquarePants"], ["Year created", "1999"], ["Created by", "Stephen Hillenburg"], ["Performer", "Voiced by Tom Kenny"], ["World", "Bikini Bottom"], ["Friends", "Patrick, Sandy, Gary"], ["Enemies", "Plankton"], ["Catchphrase", "I'm ready!"]],
+      "yes": ["animal", "c_tv", "cartoon", "duo", "goof", "job", "tv", "water", "yellow"]
+    },
+    {
+      "name": "Patrick Star",
+      "aliases": ["Patrick"],
+      "about": "A pink starfish who lives under a rock and does nothing, very well.",
+      "details": [["Type of media", "Animated TV show"], ["First appeared in", "SpongeBob SquarePants"], ["Year created", "1999"], ["Created by", "Stephen Hillenburg"], ["Performer", "Voiced by Bill Fagerbakke"], ["World", "Bikini Bottom"], ["Friends", "SpongeBob"], ["Catchphrase", "No, this is Patrick!"]],
+      "yes": ["animal", "c_tv", "cartoon", "duo", "goof", "green", "hungry", "nonose", "tv", "water"]
+    },
+    {
+      "name": "Squidward",
+      "aliases": ["Squidward Tentacles", "Squid"],
+      "about": "A grumpy clarinet player stuck working as a cashier.",
+      "details": [["Type of media", "Animated TV show"], ["First appeared in", "SpongeBob SquarePants"], ["Year created", "1999"], ["Created by", "Stephen Hillenburg"], ["Performer", "Voiced by Rodger Bumpass"], ["World", "Bikini Bottom"], ["Friends", "SpongeBob, he'd never admit it"], ["Enemies", "Squilliam Fancyson"]],
+      "yes": ["animal", "bald", "blue", "c_tv", "cartoon", "grumpy", "job", "tv", "water"]
+    },
+    {
+      "name": "Mr. Krabs",
+      "aliases": ["Mister Krabs", "Krabs", "Eugene Krabs"],
+      "about": "A crab who would do almost anything for a dollar.",
+      "details": [["Type of media", "Animated TV show"], ["First appeared in", "SpongeBob SquarePants"], ["Year created", "1999"], ["Created by", "Stephen Hillenburg"], ["Performer", "Voiced by Clancy Brown"], ["World", "Bikini Bottom"], ["Friends", "Pearl, SpongeBob"], ["Enemies", "Plankton"], ["Catchphrase", "Money, money, money!"]],
+      "yes": ["animal", "c_tv", "cartoon", "grumpy", "job", "red", "rich", "tv", "water"]
+    },
+    {
+      "name": "Scooby-Doo",
+      "aliases": ["Scooby", "Scoob", "Scooby Doo"],
+      "about": "A scared Great Dane who solves mysteries for snacks.",
+      "details": [["Type of media", "Animated TV show"], ["First appeared in", "Scooby-Doo, Where Are You!"], ["Year created", "1969"], ["Created by", "Joe Ruby and Ken Spears, Hanna-Barbera"], ["Performer", "Voiced by Don Messick, then Frank Welker"], ["World", "The Mystery Machine"], ["Friends", "Shaggy, Velma, Daphne, Fred"], ["Enemies", "People in monster masks"], ["Catchphrase", "Ruh-roh!"]],
+      "yes": ["animal", "c_tv", "cartoon", "dog", "duo", "goof", "hungry", "old", "phrase", "tv"]
+    },
+    {
+      "name": "Shaggy",
+      "aliases": ["Shaggy Rogers", "Norville Rogers"],
+      "about": "A hungry, jumpy guy with a scruffy chin and a green shirt.",
+      "details": [["Type of media", "Animated TV show"], ["First appeared in", "Scooby-Doo, Where Are You!"], ["Year created", "1969"], ["Created by", "Joe Ruby and Ken Spears, Hanna-Barbera"], ["Performer", "Voiced by Casey Kasem and Matthew Lillard"], ["World", "The Mystery Machine"], ["Friends", "Scooby-Doo"], ["Enemies", "People in monster masks"], ["Catchphrase", "Zoinks!"]],
+      "yes": ["c_tv", "cartoon", "duo", "facial", "goof", "green", "human", "hungry", "old", "phrase", "tv"]
+    },
+    {
+      "name": "Walter White",
+      "aliases": ["Heisenberg", "Mr. White"],
+      "about": "A chemistry teacher who becomes a crime boss.",
+      "details": [["Type of media", "TV show"], ["First appeared in", "Breaking Bad"], ["Year created", "2008"], ["Created by", "Vince Gilligan"], ["Performer", "Played by Bryan Cranston"], ["World", "Albuquerque, New Mexico"], ["Friends", "Jesse Pinkman, Saul Goodman"], ["Enemies", "Gus Fring, Hank"], ["Catchphrase", "Say my name."]],
+      "yes": ["bald", "c_tv", "crime", "facial", "genius", "glasses", "hat", "human", "job", "new", "tv", "villain"]
+    },
+    {
+      "name": "Mr. Bean",
+      "aliases": ["Mister Bean", "Bean"],
+      "about": "A nearly silent man who turns simple jobs into disasters.",
+      "details": [["Type of media", "TV show"], ["First appeared in", "Mr. Bean"], ["Year created", "1990"], ["Created by", "Rowan Atkinson and Richard Curtis"], ["Performer", "Played by Rowan Atkinson"], ["World", "London"], ["Friends", "Teddy"], ["Enemies", "The blue three-wheeled car"]],
+      "yes": ["c_tv", "goof", "human", "mute", "tv"]
+    },
+    {
+      "name": "Eleven",
+      "aliases": ["El", "Jane Hopper"],
+      "about": "A girl with mind powers who loves Eggo waffles.",
+      "details": [["Type of media", "TV show"], ["First appeared in", "Stranger Things"], ["Year created", "2016"], ["Created by", "The Duffer Brothers"], ["Performer", "Played by Millie Bobby Brown"], ["World", "Hawkins, Indiana"], ["Friends", "Mike, Max, Hopper"], ["Enemies", "Vecna, the Demogorgon"], ["Catchphrase", "Friends don't lie."]],
+      "yes": ["c_tv", "female", "hero", "human", "kid", "new", "powers", "tv"]
+    },
+    {
+      "name": "Spock",
+      "aliases": ["Mr. Spock"],
+      "about": "A half-human, half-Vulcan officer who always chooses logic.",
+      "details": [["Type of media", "TV show"], ["First appeared in", "Star Trek"], ["Year created", "1966"], ["Created by", "Gene Roddenberry"], ["Performer", "Played by Leonard Nimoy and Zachary Quinto"], ["World", "The starship Enterprise"], ["Friends", "Captain Kirk, Dr. McCoy"], ["Enemies", "Khan"], ["Catchphrase", "Live long and prosper."]],
+      "yes": ["alien", "blue", "c_tv", "genius", "job", "old", "phrase", "powers", "space", "tv"]
+    },
+    {
+      "name": "Rick Sanchez",
+      "aliases": ["Rick", "Pickle Rick"],
+      "about": "A rude genius who drags his grandson through other dimensions.",
+      "details": [["Type of media", "Animated TV show"], ["First appeared in", "Rick and Morty"], ["Year created", "2013"], ["Created by", "Justin Roiland and Dan Harmon"], ["Performer", "Voiced by Justin Roiland, then Ian Cardoni"], ["World", "Dimension C-137"], ["Friends", "Morty, Birdperson"], ["Enemies", "Evil Morty, the Galactic Federation"], ["Catchphrase", "Wubba lubba dub dub!"]],
+      "yes": ["c_tv", "cartoon", "duo", "genius", "grumpy", "human", "new", "space", "trouble", "tv"]
+    },
+    {
+      "name": "Wednesday Addams",
+      "aliases": ["Wednesday"],
+      "about": "A gloomy girl with black braids who never smiles.",
+      "details": [["Type of media", "Cartoon, then TV and movies"], ["First appeared in", "The New Yorker cartoons"], ["Year created", "1938"], ["Created by", "Charles Addams"], ["Performer", "Played by Christina Ricci and Jenna Ortega"], ["World", "The Addams family mansion"], ["Friends", "Thing, Enid, Pugsley"]],
+      "yes": ["c_tv", "cartoon", "comics", "female", "grumpy", "hair", "human", "kid", "old", "tv"]
+    },
+    {
+      "name": "Goku",
+      "aliases": ["Son Goku", "Kakarot"],
+      "about": "A kind, hungry alien fighter whose hair turns gold.",
+      "details": [["Type of media", "Manga and anime"], ["First appeared in", "Dragon Ball"], ["Year created", "1984"], ["Created by", "Akira Toriyama"], ["Performer", "Voiced by Masako Nozawa and Sean Schemmel"], ["World", "Earth, born on Planet Vegeta"], ["Friends", "Krillin, Piccolo, Gohan"], ["Enemies", "Frieza, Vegeta at first"], ["Catchphrase", "Kamehameha!"]],
+      "yes": ["alien", "c_tv", "cartoon", "comics", "fast", "fly", "hair", "hero", "hungry", "orange", "powers", "strong", "tv"]
+    },
+    {
+      "name": "Naruto",
+      "aliases": ["Naruto Uzumaki"],
+      "about": "A loud ninja in orange with a fox spirit sealed inside him.",
+      "details": [["Type of media", "Manga and anime"], ["First appeared in", "Naruto"], ["Year created", "1999"], ["Created by", "Masashi Kishimoto"], ["Performer", "Voiced by Junko Takeuchi and Maile Flanagan"], ["World", "The Hidden Leaf Village"], ["Friends", "Sasuke, Sakura, Kakashi"], ["Enemies", "Pain, Madara"], ["Catchphrase", "Believe it!"]],
+      "yes": ["c_tv", "cartoon", "comics", "fast", "hair", "hero", "human", "hungry", "kid", "orange", "powers", "tv"]
+    },
+    {
+      "name": "Kermit the Frog",
+      "aliases": ["Kermit"],
+      "about": "A calm frog trying to keep a wild show under control.",
+      "details": [["Type of media", "TV puppet"], ["First appeared in", "Sam and Friends"], ["Year created", "1955"], ["Created by", "Jim Henson"], ["Performer", "Performed by Jim Henson, now Matt Vogel"], ["World", "The Muppet Theater"], ["Friends", "Fozzie Bear, Gonzo"], ["Catchphrase", "Hi-ho, Kermit the Frog here!"]],
+      "yes": ["animal", "c_tv", "duo", "green", "nonose", "old", "tv"]
+    },
+    {
+      "name": "Miss Piggy",
+      "aliases": ["Piggy"],
+      "about": "A glamorous pig who loves Kermit and karate chops.",
+      "details": [["Type of media", "TV puppet"], ["First appeared in", "The Muppets"], ["Year created", "1974"], ["Created by", "Bonnie Erickson; made famous by Frank Oz"], ["Performer", "Performed by Frank Oz, now Eric Jacobson"], ["World", "The Muppet Theater"], ["Friends", "Kermit"], ["Enemies", "Anyone in her spotlight"], ["Catchphrase", "Hi-ya!"]],
+      "yes": ["animal", "c_tv", "duo", "female", "old", "tv"]
+    },
+    {
+      "name": "Cookie Monster",
+      "aliases": [],
+      "about": "A furry blue monster who can't stop eating cookies.",
+      "details": [["Type of media", "TV puppet"], ["First appeared in", "Sesame Street"], ["Year created", "1969"], ["Created by", "Jim Henson"], ["Performer", "Performed by Frank Oz, now David Rudman"], ["World", "Sesame Street"], ["Friends", "Elmo, Grover"], ["Catchphrase", "Om nom nom nom!"]],
+      "yes": ["blue", "c_tv", "hungry", "nonose", "old", "tv"]
+    },
+    {
+      "name": "Big Bird",
+      "aliases": [],
+      "about": "An 8-foot-tall yellow bird who is six years old.",
+      "details": [["Type of media", "TV puppet"], ["First appeared in", "Sesame Street"], ["Year created", "1969"], ["Created by", "Jim Henson"], ["Performer", "Performed by Caroll Spinney, now Matt Vogel"], ["World", "Sesame Street"], ["Friends", "Mr. Snuffleupagus"]],
+      "yes": ["animal", "c_tv", "kid", "old", "tv", "yellow"]
+    },
+    {
+      "name": "Elmo",
+      "aliases": [],
+      "about": "A giggly red monster who is three and a half years old.",
+      "details": [["Type of media", "TV puppet"], ["First appeared in", "Sesame Street"], ["Year created", "1980s"], ["Created by", "Jim Henson's Muppets"], ["Performer", "Made famous by Kevin Clash, now Ryan Dillon"], ["World", "Sesame Street"], ["Friends", "Dorothy the goldfish, Abby"], ["Enemies", "Rocco the rock"], ["Catchphrase", "Elmo loves you!"]],
+      "yes": ["c_tv", "kid", "red", "tv"]
+    },
+    {
+      "name": "Oscar the Grouch",
+      "aliases": ["Oscar", "The Grouch"],
+      "about": "A furry grouch who lives in a trash can and loves garbage.",
+      "details": [["Type of media", "TV puppet"], ["First appeared in", "Sesame Street"], ["Year created", "1969"], ["Created by", "Jim Henson and Jon Stone"], ["Performer", "Performed by Caroll Spinney, now Eric Jacobson"], ["World", "A trash can on Sesame Street"], ["Friends", "Slimey the worm"], ["Enemies", "Anyone cheerful"], ["Catchphrase", "Scram!"]],
+      "yes": ["c_tv", "green", "grumpy", "old", "tv"]
+    },
+    {
+      "name": "Bugs Bunny",
+      "aliases": ["Bugs"],
+      "about": "A carrot-chewing rabbit who outsmarts everyone.",
+      "details": [["Type of media", "Cartoon short"], ["First appeared in", "A Wild Hare"], ["Year created", "1940"], ["Created by", "Tex Avery and Leon Schlesinger Productions"], ["Performer", "First voiced by Mel Blanc"], ["World", "A rabbit hole"], ["Friends", "Daffy Duck, sometimes"], ["Enemies", "Elmer Fudd, Yosemite Sam"], ["Catchphrase", "What's up, Doc?"]],
+      "yes": ["animal", "c_tv", "cartoon", "old", "phrase", "trouble", "tv"]
+    },
+    {
+      "name": "Road Runner",
+      "aliases": ["The Roadrunner", "Roadrunner"],
+      "about": "A super-fast bird that no trap can catch.",
+      "details": [["Type of media", "Cartoon short"], ["First appeared in", "Fast and Furry-ous"], ["Year created", "1949"], ["Created by", "Chuck Jones and Michael Maltese"], ["Performer", "Beeps by Paul Julian"], ["World", "The desert"], ["Enemies", "Wile E. Coyote"], ["Catchphrase", "Beep beep!"]],
+      "yes": ["animal", "c_tv", "cartoon", "fast", "mute", "old", "tv"]
+    },
+    {
+      "name": "Mickey Mouse",
+      "aliases": ["Mickey"],
+      "about": "The mouse who became the face of Disney.",
+      "details": [["Type of media", "Cartoon short"], ["First appeared in", "Steamboat Willie"], ["Year created", "1928"], ["Created by", "Walt Disney and Ub Iwerks"], ["Performer", "First voiced by Walt Disney"], ["World", "Disney's cartoons and parks"], ["Friends", "Minnie, Donald, Goofy, Pluto"], ["Enemies", "Pete"], ["Catchphrase", "Oh boy!"]],
+      "yes": ["animal", "c_tv", "cartoon", "disney", "old", "red", "tv"]
+    },
+    {
+      "name": "Scrooge McDuck",
+      "aliases": ["Uncle Scrooge", "Scrooge"],
+      "about": "A rich Scottish duck who swims in his own money.",
+      "details": [["Type of media", "Comic book, then TV"], ["First appeared in", "Christmas on Bear Mountain"], ["Year created", "1947"], ["Created by", "Carl Barks"], ["Performer", "Voiced by Alan Young and David Tennant"], ["World", "Duckburg"], ["Friends", "Huey, Dewey and Louie; Donald"], ["Enemies", "The Beagle Boys"]],
+      "yes": ["animal", "c_tv", "cartoon", "comics", "disney", "glasses", "hat", "job", "old", "rich", "tv"]
+    },
+    {
+      "name": "Jerry",
+      "aliases": ["Jerry Mouse", "Tom and Jerry"],
+      "about": "A clever little mouse who always beats the cat.",
+      "details": [["Type of media", "Cartoon short"], ["First appeared in", "Puss Gets the Boot"], ["Year created", "1940"], ["Created by", "William Hanna and Joseph Barbera"], ["Performer", "Rarely speaks"], ["World", "A house with a mouse hole"], ["Friends", "Spike the bulldog"], ["Enemies", "Tom"]],
+      "yes": ["animal", "c_tv", "cartoon", "duo", "fast", "mute", "old", "trouble", "tv"]
+    },
+    {
+      "name": "Fred Flintstone",
+      "aliases": ["Fred"],
+      "about": "A loud caveman who drives with his feet.",
+      "details": [["Type of media", "Animated TV show"], ["First appeared in", "The Flintstones"], ["Year created", "1960"], ["Created by", "William Hanna and Joseph Barbera"], ["Performer", "First voiced by Alan Reed"], ["World", "Bedrock"], ["Friends", "Barney, Wilma, Dino"], ["Enemies", "Mr. Slate"], ["Catchphrase", "Yabba dabba doo!"]],
+      "yes": ["c_tv", "cartoon", "goof", "human", "hungry", "job", "old", "orange", "phrase", "tv"]
+    },
+    {
+      "name": "Peter Griffin",
+      "aliases": ["Peter"],
+      "about": "A clueless dad with a famous laugh.",
+      "details": [["Type of media", "Animated TV show"], ["First appeared in", "Family Guy"], ["Year created", "1999"], ["Created by", "Seth MacFarlane"], ["Performer", "Voiced by Seth MacFarlane"], ["World", "Quahog, Rhode Island"], ["Friends", "Quagmire, Joe, Cleveland"], ["Enemies", "Ernie the Giant Chicken"], ["Catchphrase", "Heheheheh"]],
+      "yes": ["c_tv", "cartoon", "glasses", "goof", "human", "hungry", "job", "tv"]
+    },
+    {
+      "name": "Stewie Griffin",
+      "aliases": ["Stewie"],
+      "about": "A genius baby with a football-shaped head.",
+      "details": [["Type of media", "Animated TV show"], ["First appeared in", "Family Guy"], ["Year created", "1999"], ["Created by", "Seth MacFarlane"], ["Performer", "Voiced by Seth MacFarlane"], ["World", "Quahog, Rhode Island"], ["Friends", "Brian the dog, Rupert the bear"], ["Enemies", "Lois, at first"], ["Catchphrase", "Victory is mine!"]],
+      "yes": ["bald", "c_tv", "cartoon", "genius", "human", "kid", "trouble", "tv"]
+    },
+    {
+      "name": "Eric Cartman",
+      "aliases": ["Cartman"],
+      "about": "A selfish, scheming fourth-grader who loves snacks.",
+      "details": [["Type of media", "Animated TV show"], ["First appeared in", "South Park"], ["Year created", "1997"], ["Created by", "Trey Parker and Matt Stone"], ["Performer", "Voiced by Trey Parker"], ["World", "South Park, Colorado"], ["Friends", "Butters, sometimes"], ["Enemies", "Kyle"], ["Catchphrase", "Respect my authoritah!"]],
+      "yes": ["c_tv", "cartoon", "human", "hungry", "kid", "nonose", "phrase", "trouble", "tv"]
+    },
+    {
+      "name": "Michael Scott",
+      "aliases": [],
+      "about": "A paper company boss who thinks he is everyone's best friend.",
+      "details": [["Type of media", "TV show"], ["First appeared in", "The Office"], ["Year created", "2005"], ["Created by", "Greg Daniels"], ["Performer", "Played by Steve Carell"], ["World", "Scranton, Pennsylvania"], ["Friends", "Dwight, Holly"], ["Enemies", "Toby"], ["Catchphrase", "That's what she said."]],
+      "yes": ["c_tv", "duo", "goof", "human", "job", "new", "tv"]
+    },
+    {
+      "name": "Dwight Schrute",
+      "aliases": ["Dwight"],
+      "about": "A top paper salesman, beet farmer and volunteer deputy.",
+      "details": [["Type of media", "TV show"], ["First appeared in", "The Office"], ["Year created", "2005"], ["Created by", "Greg Daniels"], ["Performer", "Played by Rainn Wilson"], ["World", "Schrute Farms, Pennsylvania"], ["Friends", "Michael, Angela"], ["Enemies", "Jim"], ["Catchphrase", "Bears. Beets. Battlestar Galactica."]],
+      "yes": ["c_tv", "duo", "glasses", "goof", "human", "job", "new", "tv"]
+    },
+    {
+      "name": "Ash Ketchum",
+      "aliases": ["Ash", "Satoshi"],
+      "about": "A ten-year-old trainer who took 25 years to become world champion.",
+      "details": [["Type of media", "Anime TV show"], ["First appeared in", "Pokémon"], ["Year created", "1997"], ["Created by", "Based on Satoshi Tajiri's games"], ["Performer", "Voiced by Veronica Taylor, then Sarah Natochenny"], ["World", "Pallet Town"], ["Friends", "Pikachu, Misty, Brock"], ["Enemies", "Team Rocket, Gary"], ["Catchphrase", "I choose you!"]],
+      "yes": ["c_tv", "cartoon", "duo", "hat", "human", "kid", "red", "tv"]
+    },
+    {
+      "name": "Barney the Dinosaur",
+      "aliases": ["Barney"],
+      "about": "A big purple dinosaur who sings to little kids.",
+      "details": [["Type of media", "TV show"], ["First appeared in", "Barney and the Backyard Gang videos"], ["Year created", "1988"], ["Created by", "Sheryl Leach"], ["Performer", "Voiced by Bob West"], ["World", "A school playground"], ["Friends", "Baby Bop, BJ"], ["Catchphrase", "Super-dee-duper!"]],
+      "yes": ["animal", "c_tv", "tv"]
+    },
+    {
+      "name": "Bluey",
+      "aliases": ["Bluey Heeler"],
+      "about": "A six-year-old puppy who turns everything into a game.",
+      "details": [["Type of media", "Animated TV show"], ["First appeared in", "Bluey"], ["Year created", "2018"], ["Created by", "Joe Brumm"], ["Performer", "Her voice actor is kept private"], ["World", "Brisbane, Australia"], ["Friends", "Bingo, Bandit, Chilli"], ["Catchphrase", "For real life?"]],
+      "yes": ["animal", "blue", "c_tv", "cartoon", "dog", "duo", "female", "kid", "new", "tv"]
+    },
+    {
+      "name": "Peppa Pig",
+      "aliases": ["Peppa"],
+      "about": "A bossy little pig who loves jumping in muddy puddles.",
+      "details": [["Type of media", "Animated TV show"], ["First appeared in", "Peppa Pig"], ["Year created", "2004"], ["Created by", "Neville Astley and Mark Baker"], ["Performer", "Voiced by several child actors"], ["World", "A house on a hill in England"], ["Friends", "George, Suzy Sheep"], ["Catchphrase", "Oink!"]],
+      "yes": ["animal", "c_tv", "cartoon", "female", "kid", "new", "red", "tv"]
+    },
+    {
+      "name": "The Mandalorian",
+      "aliases": ["Mando", "Din Djarin", "Mandalorian"],
+      "about": "A bounty hunter in silver armor who adopts a tiny green child.",
+      "details": [["Type of media", "TV show"], ["First appeared in", "The Mandalorian"], ["Year created", "2019"], ["Created by", "Jon Favreau"], ["Performer", "Played by Pedro Pascal"], ["World", "A galaxy far, far away"], ["Friends", "Grogu, Bo-Katan"], ["Enemies", "Moff Gideon"], ["Catchphrase", "This is the way."]],
+      "yes": ["c_tv", "cape", "duo", "fly", "hero", "human", "job", "mask", "new", "nonose", "phrase", "space", "starwars", "tv", "weapon"]
+    },
+    {
+      "name": "Grogu",
+      "aliases": ["Baby Yoda", "The Child"],
+      "about": "A 50-year-old baby who uses the Force and eats frogs.",
+      "details": [["Type of media", "TV show"], ["First appeared in", "The Mandalorian"], ["Year created", "2019"], ["Created by", "Jon Favreau"], ["Performer", "A puppet"], ["World", "A galaxy far, far away"], ["Friends", "The Mandalorian"], ["Enemies", "Moff Gideon"]],
+      "yes": ["alien", "c_tv", "cape", "duo", "green", "kid", "magic", "mute", "new", "powers", "space", "starwars", "tv"]
+    },
+    {
+      "name": "Steve Urkel",
+      "aliases": ["Urkel"],
+      "about": "A clumsy, nerdy neighbor with suspenders and big glasses.",
+      "details": [["Type of media", "TV show"], ["First appeared in", "Family Matters"], ["Year created", "1989"], ["Created by", "William Bickley and Michael Warren"], ["Performer", "Played by Jaleel White"], ["World", "Chicago"], ["Friends", "Laura, Eddie"], ["Enemies", "Carl's patience"], ["Catchphrase", "Did I do that?"]],
+      "yes": ["c_tv", "genius", "glasses", "goof", "human", "kid", "phrase", "tv"]
+    },
+    {
+      "name": "Sheldon Cooper",
+      "aliases": ["Sheldon"],
+      "about": "A brilliant, fussy physicist with his own spot on the couch.",
+      "details": [["Type of media", "TV show"], ["First appeared in", "The Big Bang Theory"], ["Year created", "2007"], ["Created by", "Chuck Lorre and Bill Prady"], ["Performer", "Played by Jim Parsons"], ["World", "Pasadena, California"], ["Friends", "Leonard, Amy, Penny"], ["Enemies", "Wil Wheaton, at first"], ["Catchphrase", "Bazinga!"]],
+      "yes": ["c_tv", "genius", "human", "job", "new", "phrase", "tv"]
+    },
+    {
+      "name": "Dora the Explorer",
+      "aliases": ["Dora"],
+      "about": "A seven-year-old who teaches Spanish and asks you for help.",
+      "details": [["Type of media", "Animated TV show"], ["First appeared in", "Dora the Explorer"], ["Year created", "2000"], ["Created by", "Chris Gifford, Valerie Walsh Valdes and Eric Weiner"], ["Performer", "First voiced by Kathleen Herles"], ["World", "The rainforest"], ["Friends", "Boots, Backpack, Map"], ["Enemies", "Swiper"], ["Catchphrase", "Swiper, no swiping!"]],
+      "yes": ["c_tv", "cartoon", "female", "human", "kid", "new", "phrase", "tv"]
+    },
+    {
+      "name": "Optimus Prime",
+      "aliases": ["Optimus"],
+      "about": "A noble robot leader who turns into a red and blue truck.",
+      "details": [["Type of media", "Toys, comics and TV"], ["First appeared in", "The Transformers"], ["Year created", "1984"], ["Created by", "Hasbro and Takara"], ["Performer", "Voiced by Peter Cullen"], ["World", "Cybertron"], ["Friends", "Bumblebee, the Autobots"], ["Enemies", "Megatron"], ["Catchphrase", "Autobots, roll out!"]],
+      "yes": ["blue", "c_tv", "cartoon", "hero", "phrase", "red", "robot", "strong", "toy", "tv"]
+    },
+    {
+      "name": "Bender",
+      "aliases": ["Bender Rodriguez"],
+      "about": "A rude, cigar-smoking robot built to bend things.",
+      "details": [["Type of media", "Animated TV show"], ["First appeared in", "Futurama"], ["Year created", "1999"], ["Created by", "Matt Groening"], ["Performer", "Voiced by John DiMaggio"], ["World", "New New York, year 3000"], ["Friends", "Fry, Leela"], ["Catchphrase", "Bite my shiny metal ... !"]],
+      "yes": ["c_tv", "cartoon", "crime", "nonose", "phrase", "robot", "space", "trouble", "tv"]
+    },
+    {
+      "name": "Winnie the Pooh",
+      "aliases": ["Pooh", "Pooh Bear", "Winnie"],
+      "about": "A gentle bear in a red shirt who is always looking for honey.",
+      "details": [["Type of media", "Book, then TV and movies"], ["First appeared in", "Winnie-the-Pooh"], ["Year created", "1926"], ["Created by", "A. A. Milne"], ["Performer", "Voiced by Sterling Holloway and Jim Cummings"], ["World", "The Hundred Acre Wood"], ["Friends", "Piglet, Tigger, Eeyore"], ["Enemies", "Bees"], ["Catchphrase", "Oh, bother."]],
+      "yes": ["animal", "c_tv", "cartoon", "disney", "hungry", "old", "red", "tv", "yellow"]
+    },
+    {
+      "name": "Doge",
+      "aliases": ["Kabosu", "Doge Dog", "Shiba Inu"],
+      "about": "A real dog named Kabosu gave a sideways look, and the internet added colorful captions in broken English. The dog even inspired Dogecoin.",
+      "details": [["Type of meme", "Photo of a Shiba Inu"], ["Took off in", "2013"], ["Where it started", "A 2010 blog post by a Japanese teacher"], ["Catchphrase", "Such wow"]],
+      "yes": ["animal", "c_memes", "dog", "female", "meme", "memes", "new", "photo", "yellow"]
+    },
+    {
+      "name": "Cheems",
+      "aliases": ["Cheemsburger", "Balltze"],
+      "about": "A real dog named Balltze who became known for loving \"cheemsburgers\" and adding the letter M to words.",
+      "details": [["Type of meme", "Photo of a Shiba Inu"], ["Took off in", "2019"], ["Where it started", "An Instagram account for a dog in Hong Kong"], ["Catchphrase", "Cheemsburger"]],
+      "yes": ["animal", "c_memes", "dog", "hungry", "meme", "memes", "new", "photo", "yellow"]
+    },
+    {
+      "name": "Grumpy Cat",
+      "aliases": ["Tardar Sauce"],
+      "about": "A real cat named Tardar Sauce whose face looked permanently annoyed. She got her own books and a TV movie.",
+      "details": [["Type of meme", "Photo of a cat"], ["Took off in", "2012"], ["Where it started", "A photo posted to Reddit"], ["Catchphrase", "No."]],
+      "yes": ["animal", "c_memes", "cat", "female", "grumpy", "meme", "memes", "new", "photo"]
+    },
+    {
+      "name": "Nyan Cat",
+      "aliases": ["Pop Tart Cat", "Rainbow Cat"],
+      "about": "A gray cat with a toaster-pastry body flies through space, leaving a rainbow trail to a looping song.",
+      "details": [["Type of meme", "Animated GIF and video"], ["Took off in", "2011"], ["Where it started", "A GIF drawn by artist Chris Torres"], ["Catchphrase", "Nyan nyan nyan"]],
+      "yes": ["animal", "c_memes", "cartoon", "cat", "fly", "meme", "memes", "new", "space"]
+    },
+    {
+      "name": "Keyboard Cat",
+      "aliases": ["Fatso", "Piano Cat"],
+      "about": "A cat in a blue shirt plays an electric keyboard. The clip was used to \"play off\" people after they failed at something.",
+      "details": [["Type of meme", "Video of a cat"], ["Took off in", "2007"], ["Where it started", "Home video filmed by Charlie Schmidt in 1984"], ["Catchphrase", "Play him off, Keyboard Cat"]],
+      "yes": ["animal", "blue", "c_memes", "cat", "meme", "memes", "new", "photo", "piano"]
+    },
+    {
+      "name": "Longcat",
+      "aliases": ["Shiroi", "Long Cat"],
+      "about": "A white cat held up by the front legs so it looks incredibly long. The real cat was a Japanese cat named Shiroi.",
+      "details": [["Type of meme", "Photo of a cat"], ["Took off in", "2006"], ["Where it started", "Japanese image boards"], ["Catchphrase", "Longcat is long"]],
+      "yes": ["animal", "c_memes", "cat", "meme", "memes", "mute", "new", "photo"]
+    },
+    {
+      "name": "Ceiling Cat",
+      "aliases": [],
+      "about": "A cat pokes its head through a hole in the ceiling and watches whatever you are doing.",
+      "details": [["Type of meme", "Photo of a cat"], ["Took off in", "2006"], ["Where it started", "Image boards in the mid-2000s"], ["Catchphrase", "Ceiling Cat is watching you"]],
+      "yes": ["animal", "c_memes", "cat", "meme", "memes", "new", "photo"]
+    },
+    {
+      "name": "Smudge the Cat",
+      "aliases": ["Smudge", "Woman Yelling at a Cat", "Salad Cat", "Confused Cat at Dinner"],
+      "about": "A white cat scowls behind a plate of vegetables while a woman from a TV show yells and points at him.",
+      "details": [["Type of meme", "Photo of a cat"], ["Took off in", "2019"], ["Where it started", "A 2018 photo of a cat at a dinner table"]],
+      "yes": ["animal", "c_memes", "cat", "grumpy", "meme", "memes", "new", "photo"]
+    },
+    {
+      "name": "Pop Cat",
+      "aliases": ["Popcat", "Oatmeal"],
+      "about": "A cat's mouth opens into a perfect O, over and over. It even became a worldwide clicking game.",
+      "details": [["Type of meme", "Animated GIF of a cat"], ["Took off in", "2020"], ["Where it started", "A GIF of a cat named Oatmeal"], ["Catchphrase", "Pop pop pop"]],
+      "yes": ["animal", "c_memes", "cat", "meme", "memes", "new", "photo"]
+    },
+    {
+      "name": "Bongo Cat",
+      "aliases": [],
+      "about": "A simple white cat smacks its paws on a table. People edited it to play every song and instrument.",
+      "details": [["Type of meme", "Animated drawing of a cat"], ["Took off in", "2018"], ["Where it started", "A GIF drawn by the artist StrayRogue"]],
+      "yes": ["animal", "c_memes", "cartoon", "cat", "meme", "memes", "new"]
+    },
+    {
+      "name": "Maxwell the Cat",
+      "aliases": ["Maxwell", "Dingus", "Spinning Cat"],
+      "about": "A round black and white cat spins slowly to cheerful music.",
+      "details": [["Type of meme", "3D model of a cat"], ["Took off in", "2022"], ["Where it started", "A photo of a real cat turned into a 3D model"]],
+      "yes": ["animal", "c_memes", "cat", "meme", "memes", "new"]
+    },
+    {
+      "name": "Trollface",
+      "aliases": ["Troll Face", "Troll"],
+      "about": "A wide, wicked grin used when someone is annoying people online on purpose.",
+      "details": [["Type of meme", "Drawing"], ["Took off in", "2008"], ["Where it started", "A comic posted to DeviantArt by Carlos Ramirez"], ["Catchphrase", "Problem?"]],
+      "yes": ["bald", "c_memes", "cartoon", "comics", "meme", "memes", "new", "trouble"]
+    },
+    {
+      "name": "Rage Guy",
+      "aliases": ["FFFUUU", "Fuuu Guy", "Angry Guy"],
+      "about": "The original rage comic face, screaming when some small thing goes wrong.",
+      "details": [["Type of meme", "Drawing"], ["Took off in", "2008"], ["Where it started", "A four-panel comic on 4chan"], ["Catchphrase", "FFFFUUUU"]],
+      "yes": ["c_memes", "cartoon", "comics", "grumpy", "human", "meme", "memes", "new"]
+    },
+    {
+      "name": "Forever Alone",
+      "aliases": ["Forever Alone Guy"],
+      "about": "A lumpy, crying face that smiles through the tears of being single.",
+      "details": [["Type of meme", "Drawing"], ["Took off in", "2010"], ["Where it started", "A comic on 4chan"], ["Catchphrase", "Forever alone"]],
+      "yes": ["c_memes", "cartoon", "human", "meme", "memes", "new"]
+    },
+    {
+      "name": "Y U No Guy",
+      "aliases": ["Y U No"],
+      "about": "A stick figure with a wrinkled face and open hands demands to know why you won't do something.",
+      "details": [["Type of meme", "Drawing"], ["Took off in", "2010"], ["Where it started", "Tumblr and rage comics"], ["Catchphrase", "Y U NO"]],
+      "yes": ["c_memes", "cartoon", "grumpy", "human", "meme", "memes", "new"]
+    },
+    {
+      "name": "Wojak",
+      "aliases": ["Feels Guy", "That Feel Guy"],
+      "about": "A plain bald face with a sad look, redrawn in hundreds of versions such as Doomer and NPC.",
+      "details": [["Type of meme", "Drawing"], ["Took off in", "2010"], ["Where it started", "Image boards around 2010"], ["Catchphrase", "I know that feel, bro"]],
+      "yes": ["bald", "c_memes", "cartoon", "human", "meme", "memes", "new"]
+    },
+    {
+      "name": "Gigachad",
+      "aliases": ["Chad", "Giga Chad"],
+      "about": "A man with an impossibly huge jaw and muscles, used for anyone who is completely sure of himself.",
+      "details": [["Type of meme", "Black and white photo"], ["Took off in", "2017"], ["Where it started", "An art photo project called Sleek'N'Tears"]],
+      "yes": ["c_memes", "facial", "human", "meme", "memes", "new", "photo", "strong"]
+    },
+    {
+      "name": "Stonks Man",
+      "aliases": ["Stonks", "Meme Man"],
+      "about": "A smooth 3D head in a business suit stands before a rising chart, celebrating a terrible money decision.",
+      "details": [["Type of meme", "3D image"], ["Took off in", "2017"], ["Where it started", "Surreal meme pages"], ["Catchphrase", "Stonks"]],
+      "yes": ["bald", "c_memes", "human", "meme", "memes", "new"]
+    },
+    {
+      "name": "Hide the Pain Harold",
+      "aliases": ["Harold", "Andras Arato"],
+      "about": "An older man smiles, but his eyes look like he is suffering. The real man, András Arató, now embraces the fame.",
+      "details": [["Type of meme", "Stock photos"], ["Took off in", "2011"], ["Where it started", "Stock photos of a retired Hungarian engineer"]],
+      "yes": ["c_memes", "human", "meme", "memes", "new", "photo", "real"]
+    },
+    {
+      "name": "Distracted Boyfriend",
+      "aliases": ["Guy Looking Back", "Man Looking at Other Woman"],
+      "about": "A man turns to stare at another woman while his girlfriend looks on in disgust.",
+      "details": [["Type of meme", "Stock photo"], ["Took off in", "2017"], ["Where it started", "A 2015 stock photo by Antonio Guillem"]],
+      "yes": ["c_memes", "human", "meme", "memes", "new", "photo", "real"]
+    },
+    {
+      "name": "This Is Fine Dog",
+      "aliases": ["This Is Fine", "Question Hound"],
+      "about": "A dog in a small hat sips coffee while the room burns around him.",
+      "details": [["Type of meme", "Web comic"], ["Took off in", "2013"], ["Where it started", "The comic Gunshow by KC Green"], ["Catchphrase", "This is fine"]],
+      "yes": ["animal", "c_memes", "cartoon", "comics", "dog", "hat", "meme", "memes", "new", "phrase"]
+    },
+    {
+      "name": "Big Chungus",
+      "aliases": ["Chungus"],
+      "about": "A very fat rabbit, put on the cover of a fake video game that a store manager joked about.",
+      "details": [["Type of meme", "Cartoon still"], ["Took off in", "2018"], ["Where it started", "A scene from the 1941 Bugs Bunny cartoon Wabbit Twouble"]],
+      "yes": ["animal", "c_memes", "cartoon", "meme", "memes", "new"]
+    },
+    {
+      "name": "Harambe",
+      "aliases": [],
+      "about": "A silverback gorilla who died in 2016 and became one of the biggest memes of the year.",
+      "details": [["Type of meme", "Photo of a gorilla"], ["Took off in", "2016"], ["Where it started", "The Cincinnati Zoo"]],
+      "yes": ["animal", "c_memes", "meme", "memes", "mute", "new", "photo", "strong"]
+    },
+    {
+      "name": "Dramatic Chipmunk",
+      "aliases": ["Dramatic Prairie Dog", "Dramatic Look"],
+      "about": "A five-second video of an animal whipping around to stare as thunder plays. It is really a prairie dog.",
+      "details": [["Type of meme", "Video of an animal"], ["Took off in", "2007"], ["Where it started", "A clip from a Japanese TV show"], ["Catchphrase", "Dun dun DUNNN"]],
+      "yes": ["animal", "c_memes", "meme", "memes", "new", "photo"]
+    },
+    {
+      "name": "Dancing Baby",
+      "aliases": ["Baby Cha-Cha", "Oogachaka Baby"],
+      "about": "One of the first viral memes. The 3D baby was passed around by email and appeared on the show Ally McBeal.",
+      "details": [["Type of meme", "3D animation"], ["Took off in", "1996"], ["Where it started", "A sample file from 3D animation software"]],
+      "yes": ["c_memes", "human", "kid", "meme", "memes"]
+    },
+    {
+      "name": "Crazy Frog",
+      "aliases": ["The Annoying Thing"],
+      "about": "A gray-blue frog with goggles rides an invisible motorcycle. His version of Axel F was a number one hit.",
+      "details": [["Type of meme", "3D animation"], ["Took off in", "2005"], ["Where it started", "A 1997 recording of a man imitating a moped"], ["Catchphrase", "Ring ding ding"]],
+      "yes": ["animal", "blue", "c_memes", "fast", "glasses", "meme", "memes", "new", "trouble"]
+    },
+    {
+      "name": "Slender Man",
+      "aliases": ["Slenderman"],
+      "about": "A tall, faceless man in a black suit who lurks in the woods. Created by Eric Knudsen.",
+      "details": [["Type of meme", "Horror story"], ["Took off in", "2009"], ["Where it started", "A photo contest on the Something Awful forums"]],
+      "yes": ["bald", "c_memes", "meme", "memes", "mute", "new", "nonose", "powers", "scary", "villain"]
+    },
+    {
+      "name": "Philosoraptor",
+      "aliases": ["Philosophy Raptor"],
+      "about": "A Velociraptor strokes its chin and asks deep, silly questions.",
+      "details": [["Type of meme", "Drawing of a dinosaur"], ["Took off in", "2008"], ["Where it started", "A T-shirt design by Sam Smith"]],
+      "yes": ["animal", "c_memes", "cartoon", "genius", "green", "meme", "memes", "new"]
+    },
+    {
+      "name": "Socially Awkward Penguin",
+      "aliases": ["Awkward Penguin"],
+      "about": "A penguin scurries across a blue background with captions about embarrassing social moments.",
+      "details": [["Type of meme", "Image macro"], ["Took off in", "2009"], ["Where it started", "Image boards in 2009"]],
+      "yes": ["animal", "blue", "c_memes", "meme", "memes", "new", "water"]
+    },
+    {
+      "name": "Dat Boi",
+      "aliases": ["Unicycle Frog"],
+      "about": "A green frog slowly rides by on a unicycle, and everyone is excited to see him.",
+      "details": [["Type of meme", "3D animation of a frog"], ["Took off in", "2016"], ["Where it started", "A stock animation of a frog on a unicycle"], ["Catchphrase", "Here come dat boi"]],
+      "yes": ["animal", "c_memes", "green", "meme", "memes", "new"]
+    },
+    {
+      "name": "Skibidi Toilet",
+      "aliases": ["Skibidi"],
+      "about": "Singing heads that pop out of toilets fight people with cameras, speakers and TVs for heads.",
+      "details": [["Type of meme", "YouTube series"], ["Took off in", "2023"], ["Where it started", "A series by Alexey Gerasimov, known as DaFuq!?Boom!"], ["Catchphrase", "Skibidi"]],
+      "yes": ["c_memes", "meme", "memes", "new", "scary", "villain"]
+    },
+    {
+      "name": "Chill Guy",
+      "aliases": ["My New Character", "Just a Chill Guy"],
+      "about": "A brown dog in a gray sweater and jeans stands with his hands in his pockets, bothered by nothing.",
+      "details": [["Type of meme", "Drawing of a dog"], ["Took off in", "2024"], ["Where it started", "A 2023 drawing by the artist Phillip Banks"], ["Catchphrase", "Just a chill guy"]],
+      "yes": ["animal", "c_memes", "cartoon", "dog", "meme", "memes", "new"]
+    },
+    {
+      "name": "Duo the Owl",
+      "aliases": ["Duolingo Owl", "Duolingo Bird", "Duo", "Duolingo"],
+      "about": "A bright green owl who gets a bit too serious about reminding you to practice Spanish.",
+      "details": [["Type of meme", "App mascot"], ["Took off in", "2019"], ["Where it started", "The language app Duolingo"]],
+      "yes": ["animal", "c_memes", "cartoon", "fly", "green", "meme", "memes", "new"]
+    },
+    {
+      "name": "Gritty",
+      "aliases": [],
+      "about": "A fuzzy orange monster with wild googly eyes who scared people at first, then won everyone over.",
+      "details": [["Type of meme", "Hockey mascot"], ["Took off in", "2018"], ["Where it started", "The Philadelphia Flyers hockey team"]],
+      "yes": ["c_memes", "meme", "memes", "mute", "new", "orange", "scary", "sports"]
+    },
+    {
+      "name": "Clippy",
+      "aliases": ["Clippit", "Microsoft Paperclip", "Office Assistant"],
+      "about": "A paperclip with big eyes who popped up to help whether you wanted it or not. Drawn by Kevan Atteberry.",
+      "details": [["Type of meme", "Software assistant"], ["Took off in", "1996"], ["Where it started", "Microsoft Office 97"], ["Catchphrase", "It looks like you're writing a letter"]],
+      "yes": ["c_memes", "cartoon", "job", "meme", "memes", "nonose"]
+    },
+    {
+      "name": "Moo Deng",
+      "aliases": ["Baby Hippo", "Pygmy Hippo"],
+      "about": "A baby pygmy hippo who went viral for being shiny, bouncy and bitey. Her name means \"bouncy pork.\"",
+      "details": [["Type of meme", "Zoo animal"], ["Took off in", "2024"], ["Where it started", "Khao Kheow Open Zoo in Thailand"]],
+      "yes": ["animal", "c_memes", "female", "hungry", "kid", "meme", "memes", "mute", "new", "photo", "water"]
+    },
+    {
+      "name": "Kilroy",
+      "aliases": ["Kilroy Was Here"],
+      "about": "A bald man with a long nose peeks over a wall. Soldiers drew him everywhere they went, long before the internet.",
+      "details": [["Type of meme", "Graffiti"], ["Took off in", "1940s"], ["Where it started", "American soldiers in World War II"], ["Catchphrase", "Kilroy was here"]],
+      "yes": ["bald", "c_memes", "cartoon", "human", "meme", "memes", "old"]
+    },
+    {
+      "name": "Among Us Crewmate",
+      "aliases": ["Crewmate", "Among Us", "Impostor", "Amogus", "Sus"],
+      "about": "A little bean-shaped astronaut who might secretly be the impostor.",
+      "details": [["Type of meme", "Video game character"], ["Took off in", "2020"], ["Where it started", "The 2018 game Among Us"], ["Catchphrase", "Sus"]],
+      "yes": ["alien", "c_memes", "cartoon", "mask", "meme", "memes", "new", "nonose", "red", "space"]
+    }
+  ]
+}

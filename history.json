@@ -1,0 +1,438 @@
+{
+  "groups": [
+    { "name": "Historical figures", "tag": "real" },
+    { "name": "Legends and stories", "tag": "legend" },
+    { "name": "Europe", "tag": "europe" },
+    { "name": "The Americas", "tag": "america" },
+    { "name": "Around after 1900", "tag": "modern" },
+    { "name": "Rulers and leaders", "tag": "leader" },
+    { "name": "Beards and moustaches", "tag": "facial" },
+    { "name": "Bookworms", "tag": "h_books" },
+    { "name": "Musicians and music lovers", "tag": "h_music" },
+    { "name": "Women and girls", "tag": "female" }
+  ],
+  "categories": [
+    { "name": "Who they are", "questions": [
+      {"id": "real", "text": "Is this a real person from history?", "say": "Am I a real person from history?"},
+      {"id": "human", "text": "Is this character a human being?", "say": "Am I a human being?"},
+      {"id": "female", "text": "Is this character female?", "say": "Am I female?"},
+      {"id": "child", "text": "Is this character usually shown as a child?", "say": "Am I usually shown as a child?"},
+      {"id": "villain", "text": "Is this character usually the villain?", "say": "Am I usually the villain?"},
+      {"id": "magic", "text": "Does this character have magic or superhuman powers?", "say": "Do I have magic or superhuman powers?"}
+    ] },
+    { "name": "Where and when", "questions": [
+      {"id": "europe", "text": "Is Europe a big part of their story?", "say": "Is Europe a big part of my story?"},
+      {"id": "america", "text": "Are the Americas a big part of their story?", "say": "Are the Americas a big part of my story?"},
+      {"id": "asia", "text": "Is Asia a big part of their story?", "say": "Is Asia a big part of my story?"},
+      {"id": "africa", "text": "Is Africa a big part of their story?", "say": "Is Africa a big part of my story?"},
+      {"id": "ancient", "text": "Do they belong to a time before the year 1000?", "say": "Do I belong to a time before the year 1000?"},
+      {"id": "modern", "text": "Were they still around after 1900?", "say": "Was I still around after 1900?"}
+    ] },
+    { "name": "Occupation", "questions": [
+      {"id": "leader", "text": "Did they rule or lead a country, empire or kingdom?", "say": "Did I rule or lead a country, empire or kingdom?"},
+      {"id": "military", "text": "Did they serve in, or command, an army or navy?", "say": "Did I serve in, or command, an army or navy?"},
+      {"id": "science", "text": "Were they a scientist?", "say": "Was I a scientist?"},
+      {"id": "inventor", "text": "Were they an inventor?", "say": "Was I an inventor?"},
+      {"id": "painter", "text": "Were they a painter?", "say": "Was I a painter?"},
+      {"id": "musician", "text": "Did they compose music?", "say": "Did I compose music?"},
+      {"id": "writer", "text": "Are they known for their writing?", "say": "Am I known for my writing?"},
+      {"id": "outlaw", "text": "Were they a pirate or an outlaw?", "say": "Was I a pirate or an outlaw?"}
+    ] },
+    { "name": "Hobbies", "questions": [
+      {"id": "h_music", "text": "Do they play a musical instrument?", "say": "Do I play a musical instrument?"},
+      {"id": "h_outdoors", "text": "Do they enjoy riding, hunting, hiking, cycling or sailing?", "say": "Do I enjoy riding, hunting, hiking, cycling or sailing?"},
+      {"id": "h_books", "text": "Do they love reading?", "say": "Do I love reading?"},
+      {"id": "h_pets", "text": "Are they known for keeping a pet or animal companion?", "say": "Am I known for keeping a pet or animal companion?"}
+    ] },
+    { "name": "Looks and fame", "questions": [
+      {"id": "facial", "text": "Do they usually have a beard or moustache?", "say": "Do I usually have a beard or moustache?"},
+      {"id": "hat", "text": "Are they usually pictured wearing a hat?", "say": "Am I usually pictured wearing a hat?"},
+      {"id": "glasses", "text": "Are they usually pictured wearing glasses?", "say": "Am I usually pictured wearing glasses?"},
+      {"id": "sea", "text": "Are they famous for adventures at sea?", "say": "Am I famous for adventures at sea?"},
+      {"id": "journey", "text": "Are they famous for a long journey?", "say": "Am I famous for a long journey?"},
+      {"id": "fly", "text": "Are they famous for flying?", "say": "Am I famous for flying?"},
+      {"id": "nobel", "text": "Did they win a Nobel Prize?", "say": "Did I win a Nobel Prize?"},
+      {"id": "money", "text": "Are they on United States banknotes?", "say": "Am I on United States banknotes?"}
+    ] }
+  ],
+  "characters": [
+    {
+      "name": "Abraham Lincoln",
+      "aliases": [],
+      "about": "Issued the Emancipation Proclamation.",
+      "details": [["Occupation", "Lawyer and US president"], ["Hobby", "Reading and telling stories"]],
+      "yes": ["real", "human", "america", "leader", "h_books", "facial", "hat", "money"]
+    },
+    {
+      "name": "Aladdin",
+      "aliases": [],
+      "about": "Finds a genie in a magic lamp.",
+      "details": [["Occupation", "Street boy who finds a lamp"], ["Hobby", "Exploring the bazaar"]],
+      "yes": ["human", "asia", "legend"]
+    },
+    {
+      "name": "Albert Einstein",
+      "aliases": [],
+      "about": "Published the theory of relativity and won the 1921 Nobel Prize in Physics.",
+      "details": [["Occupation", "Physicist"], ["Hobby", "Sailing and playing the violin"]],
+      "yes": ["real", "human", "europe", "america", "modern", "science", "h_music", "h_outdoors", "facial", "nobel"]
+    },
+    {
+      "name": "Alexander the Great",
+      "aliases": [],
+      "about": "Built an empire that stretched from Greece to India.",
+      "details": [["Occupation", "King of Macedon"], ["Hobby", "Hunting and reading Homer"]],
+      "yes": ["real", "human", "europe", "asia", "africa", "ancient", "leader", "military", "h_outdoors", "h_books", "journey"]
+    },
+    {
+      "name": "Alice in Wonderland",
+      "aliases": ["Alice"],
+      "about": "Followed a white rabbit down a rabbit hole.",
+      "details": [["Occupation", "Curious girl"], ["Hobby", "Asking questions"]],
+      "yes": ["human", "female", "child", "europe", "h_pets", "legend"]
+    },
+    {
+      "name": "Amelia Earhart",
+      "aliases": [],
+      "about": "The first woman to fly solo across the Atlantic.",
+      "details": [["Occupation", "Pilot"], ["Hobby", "Writing about her flights"]],
+      "yes": ["real", "human", "female", "america", "modern", "journey", "fly"]
+    },
+    {
+      "name": "Benjamin Franklin",
+      "aliases": [],
+      "about": "Showed that lightning is electricity and invented bifocals.",
+      "details": [["Occupation", "Printer, scientist and diplomat"], ["Hobby", "Swimming and playing chess"]],
+      "yes": ["real", "human", "europe", "america", "science", "inventor", "writer", "h_music", "h_books", "glasses", "money"]
+    },
+    {
+      "name": "Blackbeard",
+      "aliases": ["Edward Teach"],
+      "about": "Terrorized the Atlantic coast from the Queen Anne's Revenge.",
+      "details": [["Occupation", "Pirate"], ["Hobby", "Frightening his enemies"]],
+      "yes": ["real", "human", "europe", "america", "outlaw", "facial", "hat", "sea"]
+    },
+    {
+      "name": "Captain Hook",
+      "aliases": [],
+      "about": "Feared by all, but afraid of a ticking crocodile.",
+      "details": [["Occupation", "Pirate captain"], ["Hobby", "Playing the harpsichord"]],
+      "yes": ["human", "villain", "europe", "modern", "outlaw", "h_music", "facial", "hat", "sea", "legend"]
+    },
+    {
+      "name": "Captain Nemo",
+      "aliases": [],
+      "about": "Commands the Nautilus.",
+      "details": [["Occupation", "Submarine captain"], ["Hobby", "Playing the organ"]],
+      "yes": ["human", "asia", "science", "inventor", "h_music", "h_books", "facial", "sea", "journey", "legend"]
+    },
+    {
+      "name": "Charles Darwin",
+      "aliases": [],
+      "about": "Sailed on HMS Beagle and explained evolution by natural selection.",
+      "details": [["Occupation", "Naturalist"], ["Hobby", "Collecting beetles"]],
+      "yes": ["real", "human", "europe", "america", "science", "writer", "h_outdoors", "h_books", "facial", "journey"]
+    },
+    {
+      "name": "Charlie Chaplin",
+      "aliases": [],
+      "about": "Created the Tramp, with his bowler hat and cane.",
+      "details": [["Occupation", "Film star and director"], ["Hobby", "Tennis"]],
+      "yes": ["real", "human", "europe", "america", "modern", "musician", "h_music", "facial", "hat"]
+    },
+    {
+      "name": "Christopher Columbus",
+      "aliases": [],
+      "about": "Crossed the Atlantic in 1492.",
+      "details": [["Occupation", "Navigator"], ["Hobby", "Map making"]],
+      "yes": ["real", "human", "europe", "america", "sea", "journey"]
+    },
+    {
+      "name": "Cinderella",
+      "aliases": [],
+      "about": "Lost a glass slipper at midnight.",
+      "details": [["Occupation", "Housemaid who becomes a princess"], ["Hobby", "Dancing"]],
+      "yes": ["human", "female", "europe", "legend"]
+    },
+    {
+      "name": "Cleopatra",
+      "aliases": [],
+      "about": "The last active ruler of Egypt's Ptolemaic dynasty.",
+      "details": [["Occupation", "Queen of Egypt"], ["Hobby", "Learning languages"]],
+      "yes": ["real", "human", "female", "europe", "africa", "ancient", "leader"]
+    },
+    {
+      "name": "Count Dracula",
+      "aliases": ["Dracula"],
+      "about": "Leaves Transylvania for England in Bram Stoker's novel.",
+      "details": [["Occupation", "Vampire count"], ["Hobby", "Collecting old books"]],
+      "yes": ["villain", "magic", "europe", "h_books", "facial", "legend"]
+    },
+    {
+      "name": "Dorothy Gale",
+      "aliases": ["Dorothy"],
+      "about": "Followed the yellow brick road to see the Wizard of Oz.",
+      "details": [["Occupation", "Kansas farm girl"], ["Hobby", "Playing with her dog, Toto"]],
+      "yes": ["human", "female", "child", "america", "h_pets", "journey", "legend"]
+    },
+    {
+      "name": "Elizabeth I",
+      "aliases": ["Queen Elizabeth", "Queen Elizabeth I"],
+      "about": "Reigned when the Spanish Armada was defeated in 1588.",
+      "details": [["Occupation", "Queen of England"], ["Hobby", "Riding and playing the virginals"]],
+      "yes": ["real", "human", "female", "europe", "leader", "h_music", "h_outdoors", "h_books"]
+    },
+    {
+      "name": "Florence Nightingale",
+      "aliases": [],
+      "about": "Reformed nursing after serving in the Crimean War.",
+      "details": [["Occupation", "Nurse and statistician"], ["Hobby", "Caring for animals"]],
+      "yes": ["real", "human", "female", "europe", "asia", "modern", "writer", "h_books", "h_pets"]
+    },
+    {
+      "name": "Frankenstein's Monster",
+      "aliases": ["Frankenstein"],
+      "about": "Stitched together and brought to life by Victor Frankenstein.",
+      "details": [["Occupation", "Scientific creation"], ["Hobby", "Reading Paradise Lost"]],
+      "yes": ["magic", "europe", "h_books", "legend"]
+    },
+    {
+      "name": "Frida Kahlo",
+      "aliases": [],
+      "about": "Mexican artist famous for her self-portraits.",
+      "details": [["Occupation", "Painter"], ["Hobby", "Caring for her monkeys and parrots"]],
+      "yes": ["real", "human", "female", "america", "modern", "painter", "h_pets"]
+    },
+    {
+      "name": "Galileo Galilei",
+      "aliases": [],
+      "about": "Discovered four moons of Jupiter with his telescope.",
+      "details": [["Occupation", "Astronomer"], ["Hobby", "Playing the lute"]],
+      "yes": ["real", "human", "europe", "science", "inventor", "h_music", "facial"]
+    },
+    {
+      "name": "Genghis Khan",
+      "aliases": [],
+      "about": "Founded the Mongol Empire.",
+      "details": [["Occupation", "Emperor"], ["Hobby", "Riding and hunting"]],
+      "yes": ["real", "human", "asia", "leader", "military", "h_outdoors", "facial", "hat"]
+    },
+    {
+      "name": "George Washington",
+      "aliases": [],
+      "about": "The first president of the United States.",
+      "details": [["Occupation", "General and US president"], ["Hobby", "Fox hunting"]],
+      "yes": ["real", "human", "america", "leader", "military", "h_outdoors", "money"]
+    },
+    {
+      "name": "Hua Mulan",
+      "aliases": ["Mulan"],
+      "about": "Took her father's place in the army.",
+      "details": [["Occupation", "Soldier"], ["Hobby", "Weaving"]],
+      "yes": ["human", "female", "asia", "military", "h_outdoors", "legend"]
+    },
+    {
+      "name": "Isaac Newton",
+      "aliases": [],
+      "about": "Described gravity and the laws of motion.",
+      "details": [["Occupation", "Physicist and mathematician"], ["Hobby", "Alchemy experiments"]],
+      "yes": ["real", "human", "europe", "science", "h_books"]
+    },
+    {
+      "name": "Joan of Arc",
+      "aliases": [],
+      "about": "Led French troops while still a teenager.",
+      "details": [["Occupation", "Military leader"], ["Hobby", "Prayer"]],
+      "yes": ["real", "human", "female", "europe", "military"]
+    },
+    {
+      "name": "Julius Caesar",
+      "aliases": [],
+      "about": "Conquered Gaul and was assassinated on the Ides of March.",
+      "details": [["Occupation", "Roman general and dictator"], ["Hobby", "Writing about his own campaigns"]],
+      "yes": ["real", "human", "europe", "africa", "ancient", "leader", "military", "writer"]
+    },
+    {
+      "name": "King Arthur",
+      "aliases": [],
+      "about": "Pulled the sword from the stone and led the Round Table.",
+      "details": [["Occupation", "King of the Britons"], ["Hobby", "Tournaments"]],
+      "yes": ["human", "europe", "ancient", "leader", "military", "h_outdoors", "facial", "legend"]
+    },
+    {
+      "name": "Leonardo da Vinci",
+      "aliases": ["Da Vinci", "Leonardo"],
+      "about": "Painted the Mona Lisa and sketched flying machines.",
+      "details": [["Occupation", "Painter and inventor"], ["Hobby", "Playing the lyre"]],
+      "yes": ["real", "human", "europe", "science", "inventor", "painter", "h_music", "facial"]
+    },
+    {
+      "name": "Ludwig van Beethoven",
+      "aliases": ["Beethoven"],
+      "about": "Kept composing after he lost his hearing.",
+      "details": [["Occupation", "Composer"], ["Hobby", "Long walks in the countryside"]],
+      "yes": ["real", "human", "europe", "musician", "h_music"]
+    },
+    {
+      "name": "Mahatma Gandhi",
+      "aliases": ["Gandhi"],
+      "about": "Led nonviolent resistance to British rule in India.",
+      "details": [["Occupation", "Lawyer and independence leader"], ["Hobby", "Spinning cotton"]],
+      "yes": ["real", "human", "europe", "asia", "africa", "modern", "facial", "glasses", "journey"]
+    },
+    {
+      "name": "Marco Polo",
+      "aliases": [],
+      "about": "Traveled from Venice to the court of Kublai Khan.",
+      "details": [["Occupation", "Merchant and explorer"], ["Hobby", "Collecting travelers' tales"]],
+      "yes": ["real", "human", "europe", "asia", "facial", "journey"]
+    },
+    {
+      "name": "Marie Curie",
+      "aliases": [],
+      "about": "Won Nobel Prizes in two different sciences.",
+      "details": [["Occupation", "Physicist and chemist"], ["Hobby", "Long bicycle trips"]],
+      "yes": ["real", "human", "female", "europe", "modern", "science", "h_outdoors", "nobel"]
+    },
+    {
+      "name": "Martin Luther King Jr.",
+      "aliases": ["MLK", "Martin Luther King"],
+      "about": "Gave the \"I Have a Dream\" speech in 1963.",
+      "details": [["Occupation", "Minister and civil rights leader"], ["Hobby", "Reading"]],
+      "yes": ["real", "human", "america", "modern", "h_books", "facial", "nobel"]
+    },
+    {
+      "name": "Medusa",
+      "aliases": [],
+      "about": "Has snakes for hair.",
+      "details": [["Occupation", "Gorgon"], ["Hobby", "Turning visitors to stone"]],
+      "yes": ["female", "villain", "magic", "europe", "ancient", "legend"]
+    },
+    {
+      "name": "Merlin",
+      "aliases": [],
+      "about": "Adviser to King Arthur.",
+      "details": [["Occupation", "Wizard"], ["Hobby", "Studying magic"]],
+      "yes": ["human", "magic", "europe", "ancient", "h_books", "facial", "hat", "legend"]
+    },
+    {
+      "name": "Muhammad Ali",
+      "aliases": [],
+      "about": "Three-time world heavyweight champion.",
+      "details": [["Occupation", "Boxer"], ["Hobby", "Performing magic tricks"]],
+      "yes": ["real", "human", "america", "modern"]
+    },
+    {
+      "name": "Napoleon Bonaparte",
+      "aliases": ["Napoleon"],
+      "about": "Crowned himself emperor in 1804 and lost at Waterloo.",
+      "details": [["Occupation", "Emperor of the French"], ["Hobby", "Reading"]],
+      "yes": ["real", "human", "europe", "africa", "leader", "military", "h_books", "hat"]
+    },
+    {
+      "name": "Neil Armstrong",
+      "aliases": [],
+      "about": "The first person to walk on the Moon.",
+      "details": [["Occupation", "Astronaut"], ["Hobby", "Flying gliders"]],
+      "yes": ["real", "human", "america", "modern", "military", "journey", "fly"]
+    },
+    {
+      "name": "Pablo Picasso",
+      "aliases": [],
+      "about": "Co-founded Cubism.",
+      "details": [["Occupation", "Painter and sculptor"], ["Hobby", "Watching bullfights"]],
+      "yes": ["real", "human", "europe", "modern", "painter", "h_pets"]
+    },
+    {
+      "name": "Peter Pan",
+      "aliases": [],
+      "about": "The boy who would not grow up.",
+      "details": [["Occupation", "Leader of the Lost Boys"], ["Hobby", "Playing the pipes"]],
+      "yes": ["human", "child", "magic", "europe", "modern", "h_music", "fly", "legend"]
+    },
+    {
+      "name": "Pinocchio",
+      "aliases": [],
+      "about": "His nose grows when he tells a lie.",
+      "details": [["Occupation", "Wooden puppet"], ["Hobby", "Skipping school"]],
+      "yes": ["child", "magic", "europe", "hat", "legend"]
+    },
+    {
+      "name": "Queen Victoria",
+      "aliases": [],
+      "about": "Reigned for more than 63 years.",
+      "details": [["Occupation", "Queen of the United Kingdom"], ["Hobby", "Keeping a daily journal"]],
+      "yes": ["real", "human", "female", "europe", "modern", "leader", "h_music", "h_outdoors", "h_pets"]
+    },
+    {
+      "name": "Robin Hood",
+      "aliases": [],
+      "about": "Robs the rich to give to the poor.",
+      "details": [["Occupation", "Outlaw"], ["Hobby", "Archery"]],
+      "yes": ["human", "europe", "outlaw", "h_outdoors", "hat", "legend"]
+    },
+    {
+      "name": "Robinson Crusoe",
+      "aliases": [],
+      "about": "Lived on a deserted island for 28 years.",
+      "details": [["Occupation", "Sailor and castaway"], ["Hobby", "Teaching his parrot to talk"]],
+      "yes": ["human", "europe", "america", "h_pets", "facial", "hat", "sea", "legend"]
+    },
+    {
+      "name": "Rosa Parks",
+      "aliases": [],
+      "about": "Refused to give up her bus seat in Montgomery in 1955.",
+      "details": [["Occupation", "Seamstress and civil rights activist"], ["Hobby", "Sewing"]],
+      "yes": ["real", "human", "female", "america", "modern", "glasses"]
+    },
+    {
+      "name": "Sherlock Holmes",
+      "aliases": [],
+      "about": "Lives at 221B Baker Street.",
+      "details": [["Occupation", "Detective"], ["Hobby", "Playing the violin"]],
+      "yes": ["human", "europe", "modern", "h_music", "h_books", "hat", "legend"]
+    },
+    {
+      "name": "Thomas Edison",
+      "aliases": [],
+      "about": "Developed the phonograph and a practical light bulb.",
+      "details": [["Occupation", "Inventor"], ["Hobby", "Fishing and tinkering"]],
+      "yes": ["real", "human", "america", "modern", "inventor", "h_books"]
+    },
+    {
+      "name": "Tutankhamun",
+      "aliases": ["King Tut", "Tut"],
+      "about": "Became pharaoh as a boy; his tomb was found in 1922.",
+      "details": [["Occupation", "Pharaoh"], ["Hobby", "Playing board games"]],
+      "yes": ["real", "human", "child", "africa", "ancient", "leader"]
+    },
+    {
+      "name": "Vincent van Gogh",
+      "aliases": ["Van Gogh"],
+      "about": "Painted The Starry Night and dozens of self-portraits.",
+      "details": [["Occupation", "Painter"], ["Hobby", "Reading novels"]],
+      "yes": ["real", "human", "europe", "painter", "h_books", "facial", "hat"]
+    },
+    {
+      "name": "William Shakespeare",
+      "aliases": ["Shakespeare"],
+      "about": "Wrote Hamlet, Macbeth, and Romeo and Juliet.",
+      "details": [["Occupation", "Playwright and poet"], ["Hobby", "Acting"]],
+      "yes": ["real", "human", "europe", "writer", "h_books", "facial"]
+    },
+    {
+      "name": "Wolfgang Amadeus Mozart",
+      "aliases": ["Mozart"],
+      "about": "Was composing music by the age of five.",
+      "details": [["Occupation", "Composer"], ["Hobby", "Billiards"]],
+      "yes": ["real", "human", "europe", "musician", "h_music", "h_pets"]
+    },
+    {
+      "name": "Zeus",
+      "aliases": [],
+      "about": "Rules from Mount Olympus.",
+      "details": [["Occupation", "King of the gods"], ["Hobby", "Hurling thunderbolts"]],
+      "yes": ["magic", "europe", "ancient", "leader", "facial", "legend"]
+    }
+  ]
+}

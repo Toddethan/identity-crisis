@@ -1,0 +1,119 @@
+![Identity Crisis](assets/banner.webp)
+
+# Identity Crisis
+
+A guessing game for voice chat. Everyone gets a secret character that all the
+other players can see. Ask yes/no questions out loud until you work out who you
+are.
+
+**[Download for Windows](https://github.com/Toddethan/identity-crisis/releases/latest/download/identity-crisis.exe)**
+
+## Play
+
+1. Everyone downloads the game, and presses **Check for updates** if they already
+   have it, so all players are on the same version.
+2. One person clicks **Host a game**. If Windows Firewall asks, allow access.
+3. The host reads out the 6-character lobby code, and friends type it under **Join
+   a game**. On the same network, the game appears there by itself.
+4. The host clicks **Start game**.
+
+## Rules
+
+- Each round has a random category, such as Super fast or Video games. Everyone's
+  character fits it. No category repeats until all of them have been used.
+- On your turn, ask the others questions out loud and type who you think you are.
+  Press **Next turn** when you're done.
+- Wrong guesses cost nothing. Small typos and nicknames are fine.
+- You earn 100 points for each player you beat. With four players that is 300,
+  200, 100 and 0. The round ends when only one player is left.
+- **Suggest a question** pops up an idea. Press Yes or No to save the answer under
+  **What I know**. **My notes** is for anything else.
+- Click a player to see their character, or **Show answer sheet** for quick yes/no
+  answers.
+- If your connection drops, click **Rejoin** to get your score and character back.
+
+In **Computer answers** mode, everyone hunts the same hidden character and the
+computer answers the questions. It also works for one player.
+
+## Add pictures
+
+Only the host needs pictures. Players get them automatically.
+
+Click **Add pictures**, then drag an image file onto a character. Or click a
+character and press Ctrl+V to paste an image copied from the web. Dropping several
+files at once matches them by file name, such as `Mario.png`.
+
+You can also put a whole set in a folder called `characters` next to the game,
+sorted into folders if you like, with names such as `spider_man.png`.
+
+Pictures added in the game are kept in the `pictures` folder and used first. Replaced and removed
+ones move to `pictures\_removed`.
+
+## Updates
+
+**Check for updates** on the main menu looks for a newer version. If there is one,
+it downloads, installs and restarts by itself. Pictures are left alone.
+
+## How internet play works
+
+Players connect directly when their routers allow it. Otherwise the game goes
+through free public relays run by n0.computer, the makers of the iroh library.
+Traffic is encrypted either way. The relays are meant for hobby use and come with
+no uptime guarantee.
+
+The lobby code is new for each game. Anyone who has it can join, and players who
+connect directly can see each other's IP address, so share it with people you
+trust. The host can remove a player with the **...** button next to their name.
+
+## Work on it in VS Code
+
+Open this folder in VS Code and install the **rust-analyzer** extension. Rust 1.95
+or later is required (`rustup update`). In the terminal (Ctrl+`):
+
+- `cargo run` builds and starts the game.
+- `cargo build --release` makes `target\release\identity-crisis.exe` to share.
+- `cargo test` runs the tests.
+
+To use the debugger, also install **CodeLLDB**, open `src/main.rs` and click
+**Debug** above `fn main`.
+
+To try multiplayer on one computer, open the game twice: host in one window and
+join from the other.
+
+## Change the characters
+
+Edit `characters.json` (pop culture) or `history.json` and rebuild. To use your own
+list without rebuilding, put an edited copy next to `identity-crisis.exe` on the
+host's computer, named `my-characters.json` or `my-history.json`.
+
+- `yes` lists everything that is true about a character. Each entry is a question
+  id or a category tag.
+- `aliases` lists other names that count as a correct guess.
+- `details` is shown on the character's card.
+- `groups` lists the round categories. Everyone with that tag is in it.
+
+## Publish a new version
+
+Raise `version` in `Cargo.toml`, commit and push to `main`. GitHub builds the
+Windows program, runs the tests and publishes it as a release. A push that keeps the
+same version is built and tested but not published.
+
+## Code
+
+| File | Contents |
+| --- | --- |
+| `characters.json`, `history.json` | Questions and characters |
+| `src/characters.rs` | Loads the lists and understands typed guesses |
+| `src/game.rs` | Turns, guesses and scoring |
+| `src/net.rs` | Hosting, joining and finding games |
+| `src/online.rs` | Lobby codes and internet connections |
+| `src/pictures.rs` | Saves, finds and shrinks pictures |
+| `src/app.rs` | The window |
+| `src/pictures_screen.rs` | The Add pictures screen |
+| `src/art.rs` | Logo, icons, patterns and fonts from `assets/` |
+| `src/update.rs` | Checks GitHub for new versions and installs them |
+| `src/sound.rs` | The "your turn" chime |
+| `tests/` | Games played over real connections |
+
+The Montserrat font is included under the SIL Open Font License, in
+`assets/fonts/OFL.txt`.

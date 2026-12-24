@@ -1,0 +1,644 @@
+//! The rules. Nothing here knows about windows or networks.
+
+use crate::characters::{Database, Match};
+use serde::{Deserialize, Serialize};
+use std::collections::{HashMap, HashSet};
+use std::time::{Duration, Instant};
+
+pub type PlayerId = u64;
+pub const MAX_PLAYERS: usize = 12;
+pub const MAX_NAME: usize = 18;
+const MAX_GUESS: usize = 60;
+/// Points for each rival you beat to the answer.
+pub const POINTS_PER_RIVAL: u32 = 100;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Phase {
+    Lobby,
+    Playing,
+    Reveal,
+    Final,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Mode {
+    /// Everyone has their own character, which only they can't see. Questions
+    /// and answers are spoken.
+    Voice,
+    /// Everyone hunts the same hidden character, and the computer answers.
+    Computer,
+}
+
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
+pub enum Entry {
+    Asked { player: String, question: usize, answer: bool },
+    Wrong { player: String, guess: String },
+    Solved { player: String, points: u32 },
+    Note(String),
+}
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct Player {
+    pub id: PlayerId,
+    pub name: String,
+    pub score: u32,
+    pub host: bool,
+    /// False for someone who joined after the round began.
+    pub playing: bool,
+    /// Points won this round, once they have named the character.
+    pub solved: Option<u32>,
+    /// Who they are this round. Left out of a view when that viewer must not know.
+    pub character: Option<usize>,
+}
+
+/// Everything one player is allowed to see.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+pub struct View {
+    pub you: PlayerId,
+    pub phase: Phase,
+    pub mode: Mode,
+    pub round: u32,
+    pub rounds: u32,
+    /// What this round's characters have in common.
+    pub group: Option<String>,
+    pub players: Vec<Player>,
+    pub turn: Option<PlayerId>,
+    pub turn_ms_left: Option<u64>,
+    /// Questions worth asking this round, most useful first.
+    pub questions: Vec<usize>,
+    /// Answers given by the computer, by question number.
+    pub answers: HashMap<usize, bool>,
+    pub log: Vec<Entry>,
+}
+
+pub struct Game {
+    db: Database,
+    players: Vec<Player>,
+    phase: Phase,
+    mode: Mode,
+    round: u32,
+    rounds: u32,
+    turn_time: Option<Duration>,
+    turn: Option<PlayerId>,
+    deadline: Option<Instant>,
+    group: Option<usize>,
+    /// Categories still to come before any repeats.
+    group_deck: Vec<usize>,
+    /// Characters dealt lately, avoided while there are others to deal.
+    used: HashSet<usize>,
+    questions: Vec<usize>,
+    answers: HashMap<usize, bool>,
+    log: Vec<Entry>,
+    /// How many people started this round. Fixes what each place is worth.
+    starters: u32,
+    /// People who dropped out, and the round they left in. They get their
+    /// score back if they rejoin by name, and their character if it is still
+    /// the same round.
+    away: HashMap<String, (u32, Player)>,
+}
+
+impl Game {
+    pub fn new(db: Database) -> Self {
+        Self {
+            db,
+            players: Vec::new(),
+            phase: Phase::Lobby,
+            mode: Mode::Voice,
+            round: 0,
+            rounds: 5,
+            turn_time: None,
+            turn: None,
+            deadline: None,
+            group: None,
+            group_deck: Vec::new(),
+            used: HashSet::new(),
+            questions: Vec::new(),
+            answers: HashMap::new(),
+            log: Vec::new(),
+            starters: 0,
+            away: HashMap::new(),
+        }
+    }
+
+    pub fn player_count(&self) -> usize {
+        self.players.len()
+    }
+
+    pub fn join(&mut self, id: PlayerId, name: &str, host: bool) -> Result<(), String> {
+        if self.players.len() >= MAX_PLAYERS {
+            return Err(format!("This game is full ({MAX_PLAYERS} players)."));
+        }
+        let name = self.free_name(name);
+        let mut player = Player { id, name: name.clone(), score: 0, host, playing: false, solved: None, character: None };
+        if let Some((round, old)) = self.away.remove(&name.to_lowercase()) {
+            player.score = old.score;
+            if round == self.round && self.phase == Phase::Playing {
+                (player.playing, player.solved, player.character) = (old.playing, old.solved, old.character);
+            }
+        }
+        self.log.push(Entry::Note(format!("{name} joined")));
+        self.players.push(player);
+        Ok(())
+    }
+
+    fn free_name(&self, wanted: &str) -> String {
+        let clean: String = wanted.chars().filter(|c| !c.is_control()).collect();
+        let clean: String = clean.trim().chars().take(MAX_NAME).collect();
+        let base = if clean.is_empty() { "Player".to_string() } else { clean };
+        let taken = |n: &str| self.players.iter().any(|p| p.name.to_lowercase() == n.to_lowercase());
+        if !taken(&base) {
+            return base;
+        }
+        (2..).map(|n| format!("{base} {n}")).find(|n| !taken(n)).unwrap()
+    }
+
+    pub fn leave(&mut self, id: PlayerId, now: Instant) {
+        let Some(player) = self.player(id).cloned() else { return };
+        if self.turn == Some(id) {
+            self.pass_turn(now);
+        }
+        self.players.retain(|p| p.id != id);
+        if self.turn == Some(id) {
+            self.turn = None;
+            self.deadline = None;
+        }
+        self.log.push(Entry::Note(format!("{} left", player.name)));
+        if self.phase != Phase::Lobby {
+            self.away.insert(player.name.to_lowercase(), (self.round, player));
+        }
+        if self.phase == Phase::Playing {
+            self.end_round_if_settled();
+        }
+    }
+
+    // ---- Host controls ----
+
+    pub fn start(&mut self, id: PlayerId, mode: Mode, rounds: u32, turn_secs: u32, now: Instant) {
+        if !self.is_host(id) || !matches!(self.phase, Phase::Lobby | Phase::Final) {
+            return;
+        }
+        if mode == Mode::Voice && self.players.len() < 2 {
+            return; // nobody to answer the questions
+        }
+        self.mode = mode;
+        self.rounds = rounds.clamp(1, 20);
+        self.turn_time = (turn_secs > 0).then(|| Duration::from_secs(turn_secs.clamp(10, 600).into()));
+        self.round = 0;
+        self.away.clear();
+        for p in &mut self.players {
+            p.score = 0;
+        }
+        self.begin_round(now);
+    }
+
+    pub fn next(&mut self, id: PlayerId, now: Instant) {
+        if !self.is_host(id) || self.phase != Phase::Reveal {
+            return;
+        }
+        if self.round >= self.rounds {
+            self.phase = Phase::Final;
+        } else {
+            self.begin_round(now);
+        }
+    }
+
+    /// Lets the host show the answers when everyone is stuck.
+    pub fn end_round(&mut self, id: PlayerId) {
+        if self.is_host(id) && self.phase == Phase::Playing {
+            self.finish_round();
+        }
+    }
+
+    pub fn back_to_lobby(&mut self, id: PlayerId) {
+        if self.is_host(id) && self.phase == Phase::Final {
+            self.phase = Phase::Lobby;
+        }
+    }
+
+    pub fn may_remove(&self, host: PlayerId, target: PlayerId) -> bool {
+        self.is_host(host) && host != target
+    }
+
+    // ---- Turns ----
+
+    pub fn ask(&mut self, id: PlayerId, question: usize, now: Instant) {
+        if self.mode != Mode::Computer || self.phase != Phase::Playing || self.turn != Some(id) {
+            return;
+        }
+        if !self.questions.contains(&question) || self.answers.contains_key(&question) {
+            return;
+        }
+        let Some(secret) = self.player(id).and_then(|p| p.character) else { return };
+        let Some(answer) = self.db.questions().nth(question).map(|q| self.db.characters[secret].has(&q.id)) else {
+            return;
+        };
+        self.answers.insert(question, answer);
+        self.log.push(Entry::Asked { player: self.name_of(id), question, answer });
+        self.pass_turn(now);
+    }
+
+    /// The "Next turn" button. The host can also press it for someone who has
+    /// wandered off.
+    pub fn end_turn(&mut self, id: PlayerId, now: Instant) {
+        if self.phase == Phase::Playing && (self.turn == Some(id) || self.is_host(id)) {
+            self.pass_turn(now);
+        }
+    }
+
+    /// Checks a typed guess. A wrong one costs nothing and the turn goes on.
+    /// Returns a message for the guesser alone.
+    pub fn guess(&mut self, id: PlayerId, text: &str, now: Instant) -> Option<String> {
+        if self.phase != Phase::Playing || self.turn != Some(id) || text.trim().is_empty() {
+            return None;
+        }
+        let text: String = text.trim().chars().take(MAX_GUESS).collect();
+        let found = match self.db.find(&text) {
+            Match::Found(i) => i,
+            Match::Unclear => return Some(format!("\"{text}\" could be more than one character. Try the full name.")),
+            Match::Unknown => return Some(format!("There's no \"{text}\" in the game. Check the spelling?")),
+        };
+        let player = self.name_of(id);
+        if self.player(id).and_then(|p| p.character) != Some(found) {
+            let guess = self.db.characters[found].name.clone();
+            let message = format!("Not {guess}. Guess again, or press Next turn.");
+            self.log.push(Entry::Wrong { player, guess });
+            return Some(message);
+        }
+        let place = 1 + self.solved_count();
+        let points = points_for(place, self.starters);
+        if let Some(p) = self.players.iter_mut().find(|p| p.id == id) {
+            p.solved = Some(points);
+            p.score += points;
+        }
+        self.log.push(Entry::Solved { player, points });
+        self.pass_turn(now);
+        self.end_round_if_settled();
+        None
+    }
+
+    /// Skips a player who has run out of time. Returns true if anything changed.
+    pub fn tick(&mut self, now: Instant) -> bool {
+        match (self.turn, self.deadline) {
+            (Some(id), Some(deadline)) if self.phase == Phase::Playing && now >= deadline => {
+                let name = self.name_of(id);
+                self.log.push(Entry::Note(format!("{name} ran out of time")));
+                self.pass_turn(now);
+                true
+            }
+            _ => false,
+        }
+    }
+
+    pub fn view_for(&self, id: PlayerId, now: Instant) -> View {
+        let over = self.phase != Phase::Playing;
+        let mut players = self.players.clone();
+        for p in &mut players {
+            // In a voice game you see everyone's character but your own.
+            let known = over
+                || match self.mode {
+                    Mode::Voice => p.id != id || p.solved.is_some(),
+                    Mode::Computer => self.player(id).is_some_and(|me| me.solved.is_some()),
+                };
+            if !known {
+                p.character = None;
+            }
+        }
+        View {
+            you: id,
+            phase: self.phase,
+            mode: self.mode,
+            round: self.round,
+            rounds: self.rounds,
+            group: self.group.map(|g| self.db.groups[g].name.clone()),
+            players,
+            turn: self.turn,
+            turn_ms_left: self.deadline.map(|d| d.saturating_duration_since(now).as_millis() as u64),
+            questions: self.questions.clone(),
+            answers: self.answers.clone(),
+            log: self.log.clone(),
+        }
+    }
+
+    // ---- Internals ----
+
+    fn begin_round(&mut self, now: Instant) {
+        let needed = if self.mode == Mode::Voice { self.players.len() } else { 1 };
+        self.group = self.pick_group(needed);
+        let pool = match self.group {
+            Some(g) => self.db.members(&self.db.groups[g].tag),
+            None => (0..self.db.characters.len()).collect(),
+        };
+        self.questions = self.useful_questions(&pool);
+
+        let mut dealt = pool.clone();
+        fastrand::shuffle(&mut dealt);
+        // Fresh faces first.
+        dealt.sort_by_key(|c| self.used.contains(c));
+        let shared = dealt[0];
+        self.round += 1;
+        self.phase = Phase::Playing;
+        self.answers.clear();
+        self.log.clear();
+        self.starters = self.players.len() as u32;
+        for (i, p) in self.players.iter_mut().enumerate() {
+            p.playing = true;
+            p.solved = None;
+            // Characters only repeat if a custom list is too short.
+            p.character = Some(if self.mode == Mode::Voice { dealt[i % dealt.len()] } else { shared });
+        }
+        if dealt.iter().take(needed).any(|c| self.used.contains(c)) {
+            self.used.retain(|c| !pool.contains(c));
+        }
+        self.used.extend(self.players.iter().filter_map(|p| p.character));
+        // A different player opens each round.
+        let first = (self.round as usize - 1) % self.players.len();
+        self.turn = Some(self.players[first].id);
+        self.restart_clock(now);
+    }
+
+    /// A random category with enough characters to go round.
+    fn pick_group(&mut self, needed: usize) -> Option<usize> {
+        let big_enough = |g: &usize| self.db.members(&self.db.groups[*g].tag).len() >= needed;
+        if !self.group_deck.iter().any(big_enough) {
+            let mut deck: Vec<usize> = (0..self.db.groups.len()).filter(|g| Some(*g) != self.group).collect();
+            fastrand::shuffle(&mut deck);
+            // Last resort, for lists with only one category that fits.
+            deck.splice(0..0, self.group);
+            self.group_deck = deck;
+        }
+        let at = self.group_deck.iter().rposition(big_enough)?;
+        Some(self.group_deck.remove(at))
+    }
+
+    /// Questions that split this round's characters, so nobody is told to ask
+    /// something the category already answers.
+    fn useful_questions(&self, pool: &[usize]) -> Vec<usize> {
+        let share = |tag: &str| pool.iter().filter(|&&c| self.db.characters[c].has(tag)).count() as f32 / pool.len() as f32;
+        let mut ranked: Vec<(f32, usize)> = Vec::new();
+        for (number, q) in self.db.questions().enumerate() {
+            if q.needs.as_ref().is_some_and(|tag| share(tag) < 1.0) {
+                continue;
+            }
+            let yes = share(&q.id);
+            if (0.05..=0.95).contains(&yes) {
+                ranked.push((yes.min(1.0 - yes) + fastrand::f32() * 0.2, number));
+            }
+        }
+        ranked.sort_by(|a, b| b.0.total_cmp(&a.0));
+        ranked.into_iter().map(|(_, number)| number).collect()
+    }
+
+    fn restart_clock(&mut self, now: Instant) {
+        self.deadline = self.turn.and(self.turn_time).map(|t| now + t);
+    }
+
+    fn pass_turn(&mut self, now: Instant) {
+        let n = self.players.len();
+        let at = self.players.iter().position(|p| Some(p.id) == self.turn).unwrap_or(0);
+        // Offset n comes back to the same player, who may be the only one left.
+        self.turn = (1..=n)
+            .map(|step| &self.players[(at + step) % n])
+            .find(|p| p.playing && p.solved.is_none())
+            .map(|p| p.id);
+        self.restart_clock(now);
+    }
+
+    fn solved_count(&self) -> u32 {
+        self.log.iter().filter(|e| matches!(e, Entry::Solved { .. })).count() as u32
+    }
+
+    /// The last player without the answer scores nothing, so once everyone
+    /// else has it there is nothing left to play for.
+    fn end_round_if_settled(&mut self) {
+        let waiting = self.players.iter().filter(|p| p.playing && p.solved.is_none()).count();
+        if waiting == 0 || (waiting == 1 && self.solved_count() > 0) {
+            self.finish_round();
+        }
+    }
+
+    fn finish_round(&mut self) {
+        self.phase = Phase::Reveal;
+        self.turn = None;
+        self.deadline = None;
+    }
+
+    fn player(&self, id: PlayerId) -> Option<&Player> {
+        self.players.iter().find(|p| p.id == id)
+    }
+
+    fn name_of(&self, id: PlayerId) -> String {
+        self.player(id).map(|p| p.name.clone()).unwrap_or_default()
+    }
+
+    fn is_host(&self, id: PlayerId) -> bool {
+        self.player(id).is_some_and(|p| p.host)
+    }
+}
+
+/// First place earns the most and last place earns nothing.
+fn points_for(place: u32, starters: u32) -> u32 {
+    if starters <= 1 {
+        POINTS_PER_RIVAL // practising alone
+    } else {
+        starters.saturating_sub(place) * POINTS_PER_RIVAL
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::characters::Pack;
+
+    fn game(mode: Mode, players: u64) -> (Game, Instant) {
+        let now = Instant::now();
+        let mut g = Game::new(Database::built_in(Pack::PopCulture));
+        for id in 1..=players {
+            g.join(id, &format!("P{id}"), id == 1).unwrap();
+        }
+        g.start(1, mode, 20, 30, now);
+        (g, now)
+    }
+
+    fn secret(g: &Game, id: PlayerId) -> String {
+        g.db.characters[g.player(id).unwrap().character.unwrap()].name.clone()
+    }
+
+    fn solve(g: &mut Game, id: PlayerId, now: Instant) {
+        let name = secret(g, id);
+        assert_eq!(g.guess(id, &name, now), None);
+    }
+
+    fn score(g: &Game, id: PlayerId) -> u32 {
+        g.player(id).unwrap().score
+    }
+
+    #[test]
+    fn first_gets_most_and_last_gets_nothing() {
+        let (mut g, now) = game(Mode::Voice, 4);
+        solve(&mut g, 1, now);
+        solve(&mut g, 2, now);
+        assert_eq!(g.phase, Phase::Playing);
+        solve(&mut g, 3, now);
+        assert_eq!(g.phase, Phase::Reveal);
+        assert_eq!([1, 2, 3, 4].map(|id| score(&g, id)), [300, 200, 100, 0]);
+    }
+
+    #[test]
+    fn a_wrong_guess_costs_nothing() {
+        let (mut g, now) = game(Mode::Voice, 3);
+        let theirs = secret(&g, 2);
+        for _ in 0..5 {
+            assert!(g.guess(1, &theirs, now).unwrap().contains("Not"));
+            assert!(g.guess(1, "zzzzzz", now).unwrap().contains("no \"zzzzzz\""));
+        }
+        assert_eq!((g.turn, g.phase, score(&g, 1)), (Some(1), Phase::Playing, 0));
+        // Unknown names stay private; wrong ones are shown to everyone.
+        assert_eq!(g.log.iter().filter(|e| matches!(e, Entry::Wrong { .. })).count(), 5);
+        solve(&mut g, 1, now);
+        assert_eq!(score(&g, 1), 200);
+    }
+
+    #[test]
+    fn guesses_out_of_turn_are_ignored() {
+        let (mut g, now) = game(Mode::Voice, 3);
+        let mine = secret(&g, 2);
+        assert_eq!(g.guess(2, &mine, now), None);
+        assert_eq!(score(&g, 2), 0);
+    }
+
+    #[test]
+    fn everyone_is_dealt_from_the_category_without_repeats() {
+        let (mut g, now) = game(Mode::Voice, 12);
+        let mut seen = HashSet::new();
+        for _ in 0..20 {
+            let group = g.group.unwrap();
+            assert!(seen.insert(group), "category repeated");
+            let pool = g.db.members(&g.db.groups[group].tag);
+            let dealt: HashSet<usize> = g.players.iter().map(|p| p.character.unwrap()).collect();
+            assert_eq!(dealt.len(), 12);
+            assert!(dealt.iter().all(|c| pool.contains(c)));
+            g.end_round(1);
+            g.next(1, now);
+        }
+    }
+
+    #[test]
+    fn a_list_with_one_category_keeps_using_it() {
+        let now = Instant::now();
+        let mut db = Database::built_in(Pack::PopCulture);
+        db.groups.truncate(1);
+        let mut g = Game::new(db);
+        g.join(1, "A", true).unwrap();
+        g.start(1, Mode::Computer, 3, 0, now);
+        for _ in 0..3 {
+            assert_eq!(g.group, Some(0));
+            g.end_round(1);
+            g.next(1, now);
+        }
+    }
+
+    #[test]
+    fn suggestions_never_repeat_the_category() {
+        let g = Game::new(Database::built_in(Pack::PopCulture));
+        let ids: Vec<&str> = g.db.questions().map(|q| q.id.as_str()).collect();
+        for group in &g.db.groups {
+            let questions = g.useful_questions(&g.db.members(&group.tag));
+            assert!(questions.len() >= 12, "{} has only {}", group.name, questions.len());
+            assert!(questions.iter().all(|&q| ids[q] != group.tag), "{}", group.name);
+        }
+    }
+
+    #[test]
+    fn voice_players_see_every_character_but_their_own() {
+        let (mut g, now) = game(Mode::Voice, 3);
+        let mine = g.view_for(1, now);
+        assert!(mine.players.iter().all(|p| p.character.is_some() == (p.id != 1)));
+        solve(&mut g, 1, now);
+        assert!(g.view_for(1, now).players[0].character.is_some());
+        assert!(g.view_for(2, now).players[1].character.is_none());
+        g.end_round(1);
+        assert!(g.view_for(2, now).players[1].character.is_some());
+    }
+
+    #[test]
+    fn computer_mode_hides_the_shared_character_and_answers_truthfully() {
+        let (mut g, now) = game(Mode::Computer, 2);
+        assert!(g.view_for(2, now).players.iter().all(|p| p.character.is_none()));
+        let q = g.questions[0];
+        g.ask(2, q, now); // out of turn
+        assert!(g.answers.is_empty());
+        g.ask(1, q, now);
+        assert_eq!(g.turn, Some(2));
+        let id = g.db.questions().nth(q).unwrap().id.clone();
+        let c = g.player(1).unwrap().character.unwrap();
+        assert_eq!(g.answers[&q], g.db.characters[c].has(&id));
+    }
+
+    #[test]
+    fn slow_players_are_skipped() {
+        let (mut g, now) = game(Mode::Voice, 2);
+        assert!(!g.tick(now + Duration::from_secs(29)));
+        assert!(g.tick(now + Duration::from_secs(30)));
+        assert_eq!(g.turn, Some(2));
+    }
+
+    #[test]
+    fn a_dropped_player_gets_their_round_back() {
+        let (mut g, now) = game(Mode::Voice, 3);
+        let before = secret(&g, 1);
+        g.leave(1, now);
+        assert_eq!(g.turn, Some(2));
+        g.join(9, "p1", false).unwrap();
+        assert_eq!(secret(&g, 9), before);
+        assert!(g.player(9).unwrap().playing);
+        // A stranger under a new name waits for the next round.
+        g.join(10, "New", false).unwrap();
+        assert!(!g.player(10).unwrap().playing);
+        for id in [2, 3, 9, 10] {
+            g.leave(id, now); // the room emptying must not panic
+        }
+        assert_eq!(g.player_count(), 0);
+    }
+
+    #[test]
+    fn next_turn_works_for_the_asker_and_the_host_only() {
+        let (mut g, now) = game(Mode::Voice, 3);
+        g.end_turn(2, now);
+        assert_eq!(g.turn, Some(1));
+        g.end_turn(1, now);
+        assert_eq!(g.turn, Some(2));
+        g.end_turn(3, now);
+        assert_eq!(g.turn, Some(2));
+        g.end_turn(1, now);
+        assert_eq!(g.turn, Some(3));
+    }
+
+    #[test]
+    fn only_the_host_controls_the_match() {
+        let (mut g, now) = game(Mode::Voice, 2);
+        g.end_round(2);
+        assert_eq!(g.phase, Phase::Playing);
+        assert!(g.may_remove(1, 2) && !g.may_remove(2, 1) && !g.may_remove(1, 1));
+        g.end_round(1);
+        g.next(2, now);
+        assert_eq!(g.phase, Phase::Reveal);
+        g.next(1, now);
+        assert_eq!(g.turn, Some(2)); // the opening turn moves round
+    }
+
+    #[test]
+    fn a_voice_game_needs_someone_to_answer() {
+        assert_eq!(game(Mode::Voice, 1).0.phase, Phase::Lobby);
+        assert_eq!(game(Mode::Computer, 1).0.phase, Phase::Playing);
+    }
+
+    #[test]
+    fn duplicate_and_blank_names_are_fixed() {
+        let mut g = Game::new(Database::built_in(Pack::PopCulture));
+        g.join(1, "Sam", true).unwrap();
+        g.join(2, " sam ", false).unwrap();
+        g.join(3, "\n", false).unwrap();
+        let names: Vec<_> = g.players.iter().map(|p| p.name.as_str()).collect();
+        assert_eq!(names, ["Sam", "sam 2", "Player"]);
+    }
+}

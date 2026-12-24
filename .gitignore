@@ -1,0 +1,10 @@
+/target
+*.exe
+*.old
+*.new
+
+# Character pictures stay on your computer.
+/characters/
+/pictures/
+/my-characters.json
+/my-history.json
