@@ -1,0 +1,4 @@
+# Builds Microsoft's runtime into the program, so it opens on any Windows PC
+# without installing anything first.
+[target.x86_64-pc-windows-msvc]
+rustflags = ["-C", "target-feature=+crt-static"]

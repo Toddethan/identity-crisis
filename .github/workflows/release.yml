@@ -23,6 +23,15 @@ jobs:
       - name: Update Rust
         run: rustup update stable --no-self-update && rustup default stable
 
+      # Reuses compiled libraries, which makes later builds much quicker.
+      - uses: actions/cache@v6
+        with:
+          path: |
+            ~/.cargo/registry
+            target
+          key: windows-${{ hashFiles('Cargo.lock', '.cargo/config.toml') }}-${{ github.sha }}
+          restore-keys: windows-${{ hashFiles('Cargo.lock', '.cargo/config.toml') }}-
+
       - name: Test
         run: cargo test --locked --lib --bins --test network
 
@@ -43,6 +52,11 @@ jobs:
             exit 0
           }
           $program = "target/release/identity-crisis.exe"
+          # A program that needs extra downloads wouldn't open for everyone.
+          if ([Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes($program)) -match "VCRUNTIME140") {
+            Write-Error "The Microsoft runtime was not built in."
+            exit 1
+          }
           $hash = (Get-FileHash $program -Algorithm SHA256).Hash.ToLower()
           @{ version = $package.version; sha256 = $hash } | ConvertTo-Json | Set-Content latest.json -Encoding utf8NoBOM
           gh release create $tag $program latest.json --target $env:GITHUB_SHA --title "Identity Crisis $($package.version)" --generate-notes
