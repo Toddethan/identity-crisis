@@ -1,6 +1,6 @@
 [package]
 name = "identity-crisis"
-version = "3.1.1"
+version = "3.1.2"
 edition = "2021"
 rust-version = "1.95"
 description = "A multiplayer yes/no guessing game for local networks and the internet"
@@ -31,6 +31,7 @@ eframe = { version = "0.38", default-features = false, features = ["x11", "wayla
 
 # Windows only: plays the "your turn" chime and finds the mouse during a drag.
 [target.'cfg(windows)'.dependencies]
+rfd = { version = "0.18.0", default-features = false }
 windows-sys = { version = "0.61", features = ["Win32_Media_Audio", "Win32_UI_WindowsAndMessaging", "Win32_Foundation"] }
 
 # Keeps picture loading and lobby codes quick in debug builds.

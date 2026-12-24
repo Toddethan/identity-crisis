@@ -43,8 +43,9 @@ Click **Add pictures**, then drag an image file onto a character. Or click a
 character and press Ctrl+V to paste an image copied from the web. Dropping several
 files at once matches them by file name, such as `Mario.png`.
 
-You can also put a whole set in a folder called `characters` next to the game,
-sorted into folders if you like, with names such as `spider_man.png`.
+You can also use a whole folder of pictures with names such as `spider_man.png`,
+sorted into folders if you like. Call it `characters` and put it next to the game
+or in `Documents\identity-crisis`, or click **Choose folder** and pick any folder.
 
 Pictures added in the game are kept in the `pictures` folder and used first. Replaced and removed
 ones move to `pictures\_removed`.

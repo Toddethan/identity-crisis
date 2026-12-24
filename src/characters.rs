@@ -44,9 +44,13 @@ pub fn program_folder() -> Option<PathBuf> {
     Some(std::env::current_exe().ok()?.parent()?.to_path_buf())
 }
 
-/// Looks beside the program, then in the current folder (for `cargo run`).
+/// Looks beside the program, in the current folder (for `cargo run`), and in
+/// the `identity-crisis` folder in Documents, so the program also works when
+/// it is run straight from Downloads or the desktop.
 pub fn find_file(name: &str) -> Option<PathBuf> {
-    [program_folder(), std::env::current_dir().ok()]
+    let home = std::env::var_os("USERPROFILE").or_else(|| std::env::var_os("HOME"));
+    let documents = home.map(|home| PathBuf::from(home).join("Documents/identity-crisis"));
+    [program_folder(), std::env::current_dir().ok(), documents]
         .into_iter()
         .flatten()
         .map(|folder| folder.join(name))

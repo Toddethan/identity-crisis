@@ -49,6 +49,26 @@ pub fn find(names: &[String]) -> HashMap<usize, PathBuf> {
     found
 }
 
+/// Where the host's choice of folder is remembered between games.
+fn choice_file() -> Option<PathBuf> {
+    let base = std::env::var_os("APPDATA").map(PathBuf::from);
+    let base = base.or_else(|| Some(PathBuf::from(std::env::var_os("HOME")?).join(".config")))?;
+    Some(base.join("identity-crisis").join("characters-folder.txt"))
+}
+
+/// The folder the host picked, if it still exists.
+fn chosen_folder() -> Option<PathBuf> {
+    let text = std::fs::read_to_string(choice_file()?).ok()?;
+    Some(PathBuf::from(text.trim())).filter(|folder| folder.is_dir())
+}
+
+/// Uses this folder of pictures from now on.
+pub fn choose_folder(folder: &Path) -> io::Result<()> {
+    let file = choice_file().ok_or(io::ErrorKind::NotFound)?;
+    std::fs::create_dir_all(file.parent().unwrap_or(Path::new(".")))?;
+    std::fs::write(file, folder.to_string_lossy().as_bytes())
+}
+
 /// Every file in both folders, with the game's own pictures first.
 fn all_files() -> Vec<PathBuf> {
     fn collect(folder: &Path, depth: usize, files: &mut Vec<PathBuf>) {
@@ -64,7 +84,11 @@ fn all_files() -> Vec<PathBuf> {
         }
     }
     let mut files = Vec::new();
-    let set = if cfg!(test) { existing_folder().map(|f| f.with_extension("set")) } else { find_file(SET) };
+    let set = if cfg!(test) {
+        existing_folder().map(|f| f.with_extension("set"))
+    } else {
+        chosen_folder().or_else(|| find_file(SET))
+    };
     for folder in [existing_folder(), set].into_iter().flatten() {
         collect(&folder, 3, &mut files);
     }

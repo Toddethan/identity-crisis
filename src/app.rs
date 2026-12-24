@@ -356,8 +356,21 @@ impl App {
                     Err(e) => self.error = Some(e),
                 }
             }
-            ui.label(RichText::new(format!("{have} of {all} characters have one")).color(MUTED));
+            if ui.button("Choose folder").on_hover_text("Pick the folder that holds your character pictures").clicked() {
+                if let Some(folder) = pick_folder() {
+                    if let Err(e) = pictures::choose_folder(&folder) {
+                        self.error = Some(format!("Could not remember that folder: {e}"));
+                    }
+                    self.picture_check = None;
+                }
+            }
         });
+        let (text, color) = if have == 0 {
+            ("No pictures found, so players will only see initials. Click Choose folder to find yours.".to_string(), CORAL)
+        } else {
+            (format!("{have} of {all} characters have a picture"), MUTED)
+        };
+        ui.label(RichText::new(text).color(color));
         ui.add_space(8.0);
         if ui.add_enabled(ready, primary("Host a game")).clicked() {
             self.host(ctx);
@@ -558,6 +571,13 @@ impl Session {
     fn name(&self, character: usize) -> &str {
         self.cards.get(&character).map_or("", |c| &c.name)
     }
+}
+
+fn pick_folder() -> Option<std::path::PathBuf> {
+    #[cfg(windows)]
+    return rfd::FileDialog::new().set_title("Choose your character pictures folder").pick_folder();
+    #[cfg(not(windows))]
+    None
 }
 
 /// Makes the main menu grow and shrink with the window. Other screens use the
