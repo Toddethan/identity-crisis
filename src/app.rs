@@ -1,6 +1,7 @@
 //! The game window.
 
 use crate::art::{self, art, heading, heavy, icon_button, paint_icon, pattern, semibold};
+use crate::friends_window::{self, FriendsWindow};
 use crate::pictures_screen::PicturesScreen;
 use crate::screens::{self, Session};
 use crate::sound::{self, Effect, Track, Volume};
@@ -11,11 +12,13 @@ use eframe::egui::{
 };
 use identity_crisis::bots::Bots;
 use identity_crisis::characters::Database;
-use identity_crisis::game::{Mode, Phase, MAX_NAME, MAX_ROUNDS};
+use identity_crisis::friends::{Friends, Overview, Place};
+use identity_crisis::game::{Mode, Phase, MAX_NAME, MAX_PLAYERS, MAX_ROUNDS};
 use identity_crisis::net::{self, Client, Finder, FoundGame, FromServer, Me, Server, ToServer};
 use identity_crisis::online::{self, Invite};
 use identity_crisis::pictures;
 use identity_crisis::update::{self, Progress, Update};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 pub const BG: Color32 = Color32::from_rgb(0x0F, 0x12, 0x17);
@@ -62,6 +65,9 @@ pub struct App {
     picture_check: Option<Instant>,
     pictures: Option<PicturesScreen>,
     session: Option<Session>,
+    friends: Arc<Friends>,
+    friends_window: FriendsWindow,
+    friends_tried: Instant,
     finder: Option<Finder>,
     found: Vec<FoundGame>,
     my_ip: Option<String>,
@@ -71,8 +77,14 @@ impl App {
     pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
         art::load(&cc.egui_ctx);
         apply_theme(&cc.egui_ctx);
+        let friends = start_friends(&cc.egui_ctx);
+        let mut me = Me::new("");
+        me.friend = Some(friends.code());
         Self {
-            me: Me::new(""),
+            me,
+            friends,
+            friends_tried: Instant::now(),
+            friends_window: FriendsWindow::default(),
             place: String::new(),
             focus_name: true,
             dropped_from: None,
@@ -120,7 +132,7 @@ impl App {
                 let invite = self.setup.internet.then(|| {
                     Invite::open(server.port, online::public_network(), move || waker.request_repaint())
                 });
-                self.session = Some(Session::new(client, Some(server), invite.and_then(Result::ok), None).with_groups(groups));
+                self.session = Some(Session::new(client, Some(server), invite.and_then(Result::ok), None).with_groups(groups).with_friends(&self.friends));
                 self.entered();
             }
             Err(e) => self.error = Some(e),
@@ -130,7 +142,7 @@ impl App {
     fn join(&mut self, ctx: &egui::Context, place: &str) {
         let waker = ctx.clone();
         let client = Client::join(place, &self.me, move || waker.request_repaint());
-        self.session = Some(Session::new(client, None, None, None));
+        self.session = Some(Session::new(client, None, None, None).with_friends(&self.friends));
         self.entered();
         self.current_place = Some(place.to_string());
     }
@@ -160,7 +172,68 @@ impl App {
         }
     }
 
+    /// The game this player is in, if friends could join it by code.
+    fn place(&self) -> Option<Place> {
+        let session = self.session.as_ref().filter(|s| s.bots.is_none())?;
+        let view = session.view.as_ref().filter(|v| v.players.len() < MAX_PLAYERS)?;
+        let code = match &session.invite {
+            Some(invite) => (invite.status() == online::Status::Ready).then(|| invite.code().clone()),
+            None => online::Code::parse(self.current_place.as_deref()?),
+        }?;
+        Some(Place { code: code.text().into(), players: view.players.len(), started: view.phase != Phase::Lobby })
+    }
+
+    fn friends_layer(&mut self, ctx: &egui::Context) {
+        // After an update, the old copy can take a moment to close and let go.
+        if self.friends.busy && self.session.is_none() && self.friends_tried.elapsed() > Duration::from_secs(3) {
+            self.friends_tried = Instant::now();
+            self.friends = start_friends(ctx);
+            self.me.friend = Some(self.friends.code());
+        }
+        let here = self.place();
+        self.friends.set_place(here.clone());
+        if let Some(session) = &mut self.session {
+            self.friends_window.open |= std::mem::take(&mut session.invite_friends);
+        }
+        let overview = self.friends.overview();
+        if self.friends_window.has_news(&overview) {
+            sound::play(Effect::Join);
+            if !ctx.input(|i| i.focused) {
+                ctx.send_viewport_cmd(egui::ViewportCommand::RequestUserAttention(egui::UserAttentionType::Informational));
+            }
+        }
+        let joining = match &self.session {
+            Some(s) if s.server.is_some() => "Close my game and join",
+            Some(_) => "Leave this game and join",
+            None => "Join",
+        };
+        let friends = self.friends.clone();
+        if let Some(code) = self.friends_window.show(ctx, &friends, &overview, here.as_ref(), joining) {
+            self.join_friend(ctx, &code);
+        }
+    }
+
+    fn join_friend(&mut self, ctx: &egui::Context, code: &str) {
+        if self.session.is_some() {
+            self.back_to_menu();
+        }
+        self.settings = false;
+        self.pictures = None;
+        self.friends_window.open = false;
+        if self.me.name.trim().is_empty() {
+            self.me.name = self.friends.my_name();
+        }
+        if self.me.name.trim().is_empty() {
+            self.error = Some(format!("Type your name, then join with the code {code}."));
+            self.place = code.to_string();
+            self.focus_name = true;
+            return;
+        }
+        self.join(ctx, code);
+    }
+
     fn entered(&mut self) {
+        self.friends.set_name(&self.me.name);
         self.error = None;
         self.finder = None;
         self.dropped_from = None;
@@ -259,6 +332,9 @@ impl App {
                             .desired_width(ui.available_width())
                             .margin(10);
                         let field = ui.add(field);
+                        if field.lost_focus() {
+                            self.friends.set_name(&self.me.name);
+                        }
                         if std::mem::take(&mut self.focus_name) {
                             field.request_focus();
                         }
@@ -273,10 +349,17 @@ impl App {
                     });
                 });
                 ui.add_space(14.0);
-                if ui.add(Chunky::new("Settings", seat_color(5)).min_size(vec2(170.0, 42.0))).clicked() {
-                    self.settings = true;
-                    self.error = None;
-                }
+                ui.allocate_ui_with_layout(vec2(348.0, 48.0), Layout::left_to_right(Align::Center), |ui| {
+                    let overview = self.friends.overview();
+                    let friends = Chunky::new(&friends_window::button_text(&overview), seat_color(0)).min_size(vec2(170.0, 42.0));
+                    if ui.add(friends).clicked() {
+                        self.friends_window.open = !self.friends_window.open;
+                    }
+                    if ui.add(Chunky::new("Settings", seat_color(5)).min_size(vec2(170.0, 42.0))).clicked() {
+                        self.settings = true;
+                        self.error = None;
+                    }
+                });
             });
         });
     }
@@ -483,6 +566,12 @@ impl App {
                         });
                     }
                     sound_controls(ui);
+                    if session.bots.is_none() {
+                        let overview: Overview = self.friends.overview();
+                        if ui.button(friends_window::button_text(&overview)).clicked() {
+                            self.friends_window.open = !self.friends_window.open;
+                        }
+                    }
                     if view.phase == Phase::Playing {
                         let text = if self.show_notes { "Hide notes" } else { "Show notes" };
                         if ui.button(text).clicked() {
@@ -514,7 +603,8 @@ impl App {
                             return;
                         }
                         ui.label(RichText::new(format!("Round {} of {}", view.round, view.rounds)).size(17.0).color(MUTED));
-                        if let Some(group) = &view.group {
+                        // The category is also by the guess box, so it can go when space is short.
+                        if let Some(group) = view.group.as_ref().filter(|_| ui.available_width() > 130.0) {
                             Frame::new().fill(ACCENT).corner_radius(14).inner_margin(Margin::symmetric(14, 4)).show(ui, |ui| {
                                 let text = RichText::new(format!("Category: {group}")).font(semibold(16.0)).color(BG);
                                 ui.add(egui::Label::new(text).truncate());
@@ -552,6 +642,11 @@ impl App {
     }
 }
 
+fn start_friends(ctx: &egui::Context) -> Arc<Friends> {
+    let waker = ctx.clone();
+    Arc::new(Friends::start(Friends::file(), online::public_network(), move || waker.request_repaint()))
+}
+
 fn pick_folder() -> Option<std::path::PathBuf> {
     #[cfg(windows)]
     return rfd::FileDialog::new().set_title("Choose your character pictures folder").pick_folder();
@@ -580,6 +675,7 @@ impl eframe::App for App {
         let ctx = ui.ctx().clone();
         self.read_network(&ctx);
         self.screen(ui, frame);
+        self.friends_layer(&ctx);
         sound::music(match &self.session {
             Some(session) => session.music(),
             None => Some(Track::Menu),

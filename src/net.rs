@@ -39,6 +39,9 @@ pub enum ToServer {
         /// reconnects replaces their old connection.
         #[serde(default)]
         device: u64,
+        /// Lets the other players add this one as a friend.
+        #[serde(default)]
+        friend: Option<String>,
     },
     /// `categories` has the choice for each round. `None` is random.
     Start { mode: Mode, rounds: u32, turn_secs: u32, categories: Vec<Option<String>> },
@@ -280,7 +283,7 @@ fn run_game(
                 let Some(connection) = connections.get_mut(&id) else { continue };
                 match (connection.joined, message) {
                     (_, ToServer::Ping) => {}
-                    (false, ToServer::Hello { version, name, host_key: key, device }) => {
+                    (false, ToServer::Hello { version, name, host_key: key, device, friend }) => {
                         let result = if removed.contains(&device) && device != 0 {
                             Err("The host removed you from this game.".to_string())
                         } else if version == VERSION {
@@ -291,6 +294,7 @@ fn run_game(
                         match result {
                             Ok(()) => {
                                 connection.joined = true;
+                                game.set_friend_code(id, friend);
                                 connection.device = device;
                                 changed = true;
                                 let _ = connection.out.try_send(welcome.clone());
@@ -441,11 +445,13 @@ pub struct Me {
     pub name: String,
     /// Identifies this running copy of the game.
     pub device: u64,
+    /// This player's friend code.
+    pub friend: Option<String>,
 }
 
 impl Me {
     pub fn new(name: &str) -> Self {
-        Self { name: name.trim().to_string(), device: fastrand::u64(1..) }
+        Self { name: name.trim().to_string(), device: fastrand::u64(1..), friend: None }
     }
 }
 
@@ -491,7 +497,7 @@ impl Client {
     ) -> Self {
         let (out, lines) = mpsc::channel::<String>();
         let (news, inbox) = mpsc::channel();
-        let hello = ToServer::Hello { version: VERSION, name: me.name.clone(), host_key, device: me.device };
+        let hello = ToServer::Hello { version: VERSION, name: me.name.clone(), host_key, device: me.device, friend: me.friend.clone() };
         let _ = out.send(encode(&hello));
         let address = address.trim().to_string();
         thread::spawn(move || {

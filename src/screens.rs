@@ -12,11 +12,13 @@ use eframe::egui::{
     Sense, Stroke, TextEdit, TextureHandle, Ui, UiBuilder,
 };
 use identity_crisis::bots::Bots;
+use identity_crisis::friends::Friends;
 use identity_crisis::characters::{Category, Character, Group, Question};
 use identity_crisis::game::{Entry, Mode, Phase, Player, PlayerId, View};
 use identity_crisis::net::{Client, Server, ToServer};
 use identity_crisis::online::{Invite, Status};
 use std::collections::{HashMap, HashSet, VecDeque};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 /// A game this player is connected to, or connecting to.
@@ -29,6 +31,9 @@ pub struct Session {
     pub server: Option<Server>,
     pub invite: Option<Invite>,
     pub categories: Vec<Category>,
+    friends: Option<Arc<Friends>>,
+    /// The host clicked Invite friends.
+    pub invite_friends: bool,
     /// What rounds can be about. Only the host has this.
     groups: Vec<Group>,
     /// The category chosen for each round of this game. `None` is random.
@@ -102,6 +107,8 @@ impl Session {
             server,
             invite,
             categories: Vec::new(),
+            friends: None,
+            invite_friends: false,
             groups: Vec::new(),
             plan: Vec::new(),
             view: None,
@@ -115,6 +122,10 @@ impl Session {
             bubbles: Vec::new(),
             solved_at: HashMap::new(),
         }
+    }
+
+    pub fn with_friends(self, friends: &Arc<Friends>) -> Self {
+        Self { friends: Some(friends.clone()), ..self }
     }
 
     pub fn with_groups(self, groups: Vec<Group>) -> Self {
@@ -275,16 +286,33 @@ fn others(view: &View) -> Vec<Player> {
     (1..n).map(|step| view.players[(me + step) % n].clone()).collect()
 }
 
-/// The host's small menu on someone's card.
-fn host_menu(ui: &mut Ui, client: &Client, p: &Player, card: Pose) {
+/// The small menu on someone's card: adding them as a friend, and for the host,
+/// removing them.
+fn card_menu(ui: &mut Ui, session: &Session, p: &Player, card: Pose, host: bool) {
+    let friend = session.friends.as_ref().zip(p.friend.as_ref());
+    if !host && friend.is_none() {
+        return;
+    }
     let spot = Rect::from_center_size(card.rect().right_top() + vec2(-10.0, 10.0), vec2(28.0, 24.0));
     ui.scope_builder(UiBuilder::new().max_rect(spot).id_salt(("menu", p.id)), |ui| {
         ui.spacing_mut().button_padding = vec2(6.0, 2.0);
         ui.menu_button(RichText::new("...").size(14.0), |ui| {
-            ui.label(format!("Remove {} from the game?", p.name));
-            if ui.button("Remove player").clicked() {
-                client.send(ToServer::Remove(p.id));
-                ui.close();
+            if let Some((friends, code)) = friend {
+                if friends.knows(code) {
+                    ui.label(RichText::new(format!("{} is on your friends list", p.name)).color(MUTED));
+                } else if ui.button("Add friend").clicked() {
+                    // Can only fail if the list is full, which the window explains.
+                    let _ = friends.add(code, &p.name);
+                    ui.close();
+                }
+            }
+            if host {
+                ui.separator();
+                ui.label(format!("Remove {} from the game?", p.name));
+                if ui.button("Remove player").clicked() {
+                    session.client.send(ToServer::Remove(p.id));
+                    ui.close();
+                }
             }
         });
     });
@@ -448,8 +476,8 @@ pub fn lobby(ui: &mut Ui, session: &mut Session, view: &View, host: bool, addres
         }
         let name = if p.id == view.you { "You".to_string() } else { p.name.clone() };
         name_plate(ui.painter(), pose, &name, seat_color(p.id), p.id == view.you);
-        if host && p.id != view.you {
-            host_menu(ui, &session.client, p, pose);
+        if p.id != view.you {
+            card_menu(ui, session, p, pose, host);
         }
     }
 
@@ -504,10 +532,11 @@ fn test_panel(ui: &mut Ui, session: &mut Session, view: &View) {
     }
 }
 
-fn invite_panel(ui: &mut Ui, session: &Session, address: &str) {
+fn invite_panel(ui: &mut Ui, session: &mut Session, address: &str) {
     heading(ui, &art().lobby, "Invite players");
     if let Some(invite) = &session.invite {
         let code = invite.code().text();
+        let mut open_friends = false;
         match invite.status() {
             Status::Ready => {
                 ui.horizontal(|ui| {
@@ -515,6 +544,7 @@ fn invite_panel(ui: &mut Ui, session: &Session, address: &str) {
                     if ui.button("Copy").clicked() {
                         ui.ctx().copy_text(code.to_string());
                     }
+                    open_friends = ui.add(Chunky::new("Invite friends", seat_color(0)).min_size(vec2(130.0, 36.0)).font(14.5)).clicked();
                 });
             }
             Status::Connecting => {
@@ -527,6 +557,7 @@ fn invite_panel(ui: &mut Ui, session: &Session, address: &str) {
                 ui.label(RichText::new(why).color(CORAL));
             }
         }
+        session.invite_friends |= open_friends;
     }
     let text = format!("On the same Wi-Fi, your game appears by itself. If not, they can type {address}");
     ui.label(RichText::new(text).color(MUTED));
@@ -708,9 +739,7 @@ pub fn playing(ui: &mut Ui, session: &mut Session, view: &View) {
             }
             coin(ui.painter(), pose, p.score);
             name_plate(ui.painter(), pose, &p.name, seat_color(p.id), asking);
-            if host {
-                host_menu(ui, &session.client, p, pose);
-            }
+            card_menu(ui, session, p, pose, host);
         }
         if clicked && p.playing {
             session.board.focus = Some(p.id);
@@ -897,7 +926,13 @@ fn character_card(ui: &mut Ui, session: &mut Session, view: &View, player: &Play
             ui.horizontal(|ui| {
                 ui.label(RichText::new(who).size(15.0).color(MUTED));
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                    if ui.button(if answers { "Show details" } else { "Show answer sheet" }).clicked() {
+                    let text = match (answers, side.width() < 300.0) {
+                        (true, true) => "Details",
+                        (true, false) => "Show details",
+                        (false, true) => "Answers",
+                        (false, false) => "Show answer sheet",
+                    };
+                    if ui.button(text).clicked() {
                         session.board.show_answers = !answers;
                     }
                 });

@@ -48,6 +48,9 @@ pub struct Player {
     pub playing: bool,
     /// Points won this round, once they have named the character.
     pub solved: Option<u32>,
+    /// Their friend code, so others can add them.
+    #[serde(default)]
+    pub friend: Option<String>,
     /// Who they are this round. Left out of a view when that viewer must not know.
     pub character: Option<usize>,
 }
@@ -133,7 +136,7 @@ impl Game {
             return Err(format!("This game is full ({MAX_PLAYERS} players)."));
         }
         let name = self.free_name(name);
-        let mut player = Player { id, name: name.clone(), score: 0, host, playing: false, solved: None, character: None };
+        let mut player = Player { id, name: name.clone(), score: 0, host, playing: false, solved: None, friend: None, character: None };
         if let Some((round, old)) = self.away.remove(&name.to_lowercase()) {
             player.score = old.score;
             if round == self.round && self.phase == Phase::Playing {
@@ -143,6 +146,12 @@ impl Game {
         self.log.push(Entry::Note(format!("{name} joined")));
         self.players.push(player);
         Ok(())
+    }
+
+    pub fn set_friend_code(&mut self, id: PlayerId, code: Option<String>) {
+        if let Some(p) = self.players.iter_mut().find(|p| p.id == id) {
+            p.friend = code.filter(|c| c.len() == 64 && c.bytes().all(|b| b.is_ascii_hexdigit()));
+        }
     }
 
     fn free_name(&self, wanted: &str) -> String {

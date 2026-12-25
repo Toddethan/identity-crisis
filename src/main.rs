@@ -3,6 +3,7 @@
 
 mod app;
 mod art;
+mod friends_window;
 mod pictures_screen;
 mod screens;
 #[cfg_attr(not(windows), allow(dead_code))] // Only Windows has speakers hooked up.

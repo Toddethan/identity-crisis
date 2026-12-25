@@ -53,6 +53,21 @@ The menu music is Skyline Lounge and the game music is Shuffling Cards, both by
 dreamyBoulevard87. The sound effects are made by `assets/sounds/make_sounds.py`,
 which rebuilds them after you change it.
 
+## Friends
+
+Everyone plays with lobby codes just as before. Friends skip the typing.
+
+- In a game, click **...** on someone's card, then **Add friend**. Or click
+  **Friends**, then **Copy my friend code**, and send it to them to paste.
+- They have to accept. After that, you each see when the other is online.
+- Click **Join** beside a friend who's in a game, or **Invite** to bring them into
+  yours. You can only invite friends who have the game open.
+
+There's no account and no server that keeps your list. It's saved on your computer
+in `%APPDATA%\identity-crisis\friends.json`, which also holds the key that proves
+you're you, so don't share that file. Friends can see when you're online and can
+join any internet game you're in. Removing one stops both.
+
 ## Add pictures
 
 Only the host needs pictures. Players get them automatically.

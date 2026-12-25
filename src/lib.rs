@@ -2,6 +2,7 @@
 
 pub mod bots;
 pub mod characters;
+pub mod friends;
 pub mod game;
 pub mod net;
 pub mod online;
