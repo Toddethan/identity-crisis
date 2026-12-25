@@ -214,6 +214,36 @@ impl Database {
         Ok(())
     }
 
+    /// Facts that hint at who someone is without saying their name. Ones that
+    /// most of `rivals` share come last, because they give nothing away.
+    pub fn hints(&self, character: usize, rivals: &[usize]) -> Vec<String> {
+        let c = &self.characters[character];
+        let words = |text: &str| -> Vec<String> { text.split_whitespace().map(simplify).filter(|w| !w.is_empty()).collect() };
+        let names: Vec<String> = std::iter::once(&c.name).chain(&c.aliases).flat_map(|n| words(n).into_iter().chain([simplify(n)])).collect();
+        let gives_away = |text: &str| {
+            let (whole, parts) = (simplify(text), words(text));
+            names.iter().any(|name| match name.as_str() {
+                "the" | "of" | "and" | "a" | "in" | "mr" | "to" | "i" | "you" => false,
+                // Short names turn up inside ordinary words.
+                short if short.len() < 4 => parts.iter().any(|w| w == short),
+                long => whole.contains(long),
+            })
+        };
+        // Years and who drew them rarely help anyone.
+        let dull = |label: &str| matches!(label, "Created by" | "Performer" | "Type of media" | "Year created" | "Born");
+        let common = |fact: &(String, String)| rivals.iter().filter(|&&r| self.characters[r].details.contains(fact)).count() * 2 > rivals.len();
+        let mut facts: Vec<&(String, String)> = c.details.iter().filter(|(_, value)| !gives_away(value)).collect();
+        fastrand::shuffle(&mut facts);
+        facts.sort_by_key(|fact| dull(&fact.0) || (rivals.len() > 1 && common(fact)));
+        let mut hints: Vec<String> = facts.iter().map(|(label, value)| format!("{label}: {value}")).collect();
+        if !c.about.is_empty() && !gives_away(&c.about) {
+            // Better than a dull fact, but not than a good one.
+            let good = facts.iter().take_while(|f| !dull(&f.0) && !(rivals.len() > 1 && common(f))).count();
+            hints.insert(good, c.about.clone());
+        }
+        hints
+    }
+
     /// Works out who on the main or the history list a typed guess means,
     /// allowing nicknames and small typos.
     pub fn find(&self, guess: &str, extra: bool) -> Match {
@@ -386,5 +416,27 @@ mod tests {
         }
         assert_eq!(db.find("Abraham Lincoln", false), Match::Unknown);
         assert_eq!(db.find("Spider-Man", true), Match::Unknown);
+    }
+
+    #[test]
+    fn everyone_has_a_hint_that_keeps_their_name_secret() {
+        for pack in [Pack::PopCulture, Pack::History] {
+            let db = Database::built_in(pack);
+            let everyone = db.everyone(false);
+            for i in everyone.iter().copied() {
+                let c = &db.characters[i];
+                let hints = db.hints(i, &everyone);
+                assert!(!hints.is_empty(), "{} has no hint", c.name);
+                if std::env::var_os("SHOW_HINTS").is_some() {
+                    println!("{}\t{}", c.name, hints[0]);
+                }
+                for hint in hints {
+                    let fact = simplify(hint.split_once(": ").map_or(hint.as_str(), |(_, value)| value));
+                    let name = simplify(&c.name);
+                    // "Planet" doesn't give away E.T.
+                    assert!(if name.len() < 4 { fact != name } else { !fact.contains(&name) }, "{}: {hint}", c.name);
+                }
+            }
+        }
     }
 }

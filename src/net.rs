@@ -50,6 +50,8 @@ pub enum ToServer {
     Ask(usize),
     Guess(String),
     EndTurn,
+    /// Asks for this player's one hint of the round.
+    Hint,
     /// Asks for the picture of a character this player has been shown. Players
     /// fetch them one at a time, so pictures never hold up the game.
     Picture(usize),
@@ -289,7 +291,7 @@ fn run_game(
                         } else if version == VERSION {
                             game.join(id, &name, key == Some(host_key))
                         } else {
-                            Err("The host has a different version of the game. Everyone should press Check for updates on the main menu.".into())
+                            Err("The host has a different version of the game. Everyone should press Check for updates in Settings.".into())
                         };
                         match result {
                             Ok(()) => {
@@ -332,6 +334,12 @@ fn run_game(
                         }
                         changed = true;
                     }
+                    (true, ToServer::Hint) => {
+                        if let Some(notice) = game.hint(id) {
+                            let _ = connection.out.try_send(encode(&ToPlayer::Notice(notice)));
+                        }
+                        changed = true;
+                    }
                     (true, ToServer::Remove(target)) => {
                         if game.may_remove(id, target) {
                             if let Some(c) = connections.remove(&target) {
@@ -357,6 +365,7 @@ fn run_game(
                             ToServer::BackToLobby => game.back_to_lobby(id),
                             ToServer::Hello { .. }
                             | ToServer::Guess(_)
+                            | ToServer::Hint
                             | ToServer::Picture(_)
                             | ToServer::Remove(_)
                             | ToServer::Ping => {}

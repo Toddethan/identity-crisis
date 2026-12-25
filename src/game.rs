@@ -1,6 +1,6 @@
 //! The rules. Nothing here knows about windows or networks.
 
-use crate::characters::{Database, Match};
+use crate::characters::{Database, Match, Question};
 use serde::{Deserialize, Serialize};
 use std::collections::{HashMap, HashSet};
 use std::time::{Duration, Instant};
@@ -11,6 +11,8 @@ pub const MAX_NAME: usize = 18;
 pub const MAX_ROUNDS: u32 = 20;
 const MAX_GUESS: usize = 60;
 /// Points for each rival you beat to the answer.
+/// Taken off what a player earns for a character once they've had a hint.
+pub const HINT_COST: u32 = 10;
 pub const POINTS_PER_RIVAL: u32 = 100;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -48,6 +50,9 @@ pub struct Player {
     pub playing: bool,
     /// Points won this round, once they have named the character.
     pub solved: Option<u32>,
+    /// The hint they took this round. Only shown to them.
+    #[serde(default)]
+    pub hint: Option<String>,
     /// Their friend code, so others can add them.
     #[serde(default)]
     pub friend: Option<String>,
@@ -73,6 +78,9 @@ pub struct View {
     /// Answers given by the computer, by question number.
     pub answers: HashMap<usize, bool>,
     pub log: Vec<Entry>,
+    /// Whether this host can give hints. Older ones can't.
+    #[serde(default)]
+    pub hints: bool,
 }
 
 pub struct Game {
@@ -136,11 +144,12 @@ impl Game {
             return Err(format!("This game is full ({MAX_PLAYERS} players)."));
         }
         let name = self.free_name(name);
-        let mut player = Player { id, name: name.clone(), score: 0, host, playing: false, solved: None, friend: None, character: None };
+        let mut player = Player { id, name: name.clone(), score: 0, host, playing: false, solved: None, hint: None, friend: None, character: None };
         if let Some((round, old)) = self.away.remove(&name.to_lowercase()) {
             player.score = old.score;
             if round == self.round && self.phase == Phase::Playing {
                 (player.playing, player.solved, player.character) = (old.playing, old.solved, old.character);
+                player.hint = old.hint;
             }
         }
         self.log.push(Entry::Note(format!("{name} joined")));
@@ -283,6 +292,29 @@ impl Game {
 
     /// Checks a typed guess. A wrong one costs nothing and the turn goes on.
     /// Returns a message for the guesser alone.
+    /// Gives a player their one hint for the round, whoever's turn it is.
+    /// Returns a message if there isn't one to give.
+    pub fn hint(&mut self, id: PlayerId) -> Option<String> {
+        let ready = |p: &&Player| p.playing && p.solved.is_none() && p.hint.is_none();
+        let character = self.player(id).filter(ready).filter(|_| self.phase == Phase::Playing)?.character?;
+        let rivals = self.group.map_or_else(|| self.db.everyone(false), |g| self.members_of(g));
+        let hint = self.db.hints(character, &rivals).into_iter().next().or_else(|| {
+            // Custom characters may have no facts, so answers one of the questions.
+            let questions: Vec<&Question> = self.questions.iter().filter_map(|&n| self.db.questions().nth(n)).collect();
+            let is_yes = |q: &&&Question| self.db.characters[character].has(&q.id);
+            let q = questions.iter().find(is_yes).or(questions.first())?;
+            let answer = if self.db.characters[character].has(&q.id) { "Yes" } else { "No" };
+            Some(format!("{} {answer}", q.say.as_ref().unwrap_or(&q.text)))
+        });
+        let Some(hint) = hint else { return Some("There's no hint for this character, so it cost you nothing.".into()) };
+        let name = self.name_of(id);
+        if let Some(p) = self.players.iter_mut().find(|p| p.id == id) {
+            p.hint = Some(hint);
+        }
+        self.log.push(Entry::Note(format!("{name} used their hint")));
+        None
+    }
+
     pub fn guess(&mut self, id: PlayerId, text: &str, now: Instant) -> Option<String> {
         if self.phase != Phase::Playing || self.turn != Some(id) || text.trim().is_empty() {
             return None;
@@ -301,7 +333,8 @@ impl Game {
             return Some(message);
         }
         let place = 1 + self.solved_count();
-        let points = points_for(place, self.starters);
+        let hinted = self.player(id).is_some_and(|p| p.hint.is_some());
+        let points = points_for(place, self.starters).saturating_sub(if hinted { HINT_COST } else { 0 });
         if let Some(p) = self.players.iter_mut().find(|p| p.id == id) {
             p.solved = Some(points);
             p.score += points;
@@ -338,6 +371,9 @@ impl Game {
             if !known {
                 p.character = None;
             }
+            if p.id != id {
+                p.hint = None;
+            }
         }
         View {
             you: id,
@@ -352,6 +388,7 @@ impl Game {
             questions: self.questions.clone(),
             answers: self.answers.clone(),
             log: self.log.clone(),
+            hints: true,
         }
     }
 
@@ -387,6 +424,7 @@ impl Game {
         for (i, p) in self.players.iter_mut().enumerate() {
             p.playing = true;
             p.solved = None;
+            p.hint = None;
             // Characters only repeat if a custom list is too short.
             p.character = Some(if self.mode == Mode::Voice { dealt[i % dealt.len()] } else { shared });
         }
@@ -650,6 +688,45 @@ mod tests {
         g.start(1, Mode::Voice, 1, 0, now);
         assert_ne!(g.group, Some(0));
         assert!(matches!(&g.log[0], Entry::Note(n) if n.contains("random")));
+    }
+
+    #[test]
+    fn a_hint_costs_ten_points_and_stays_private() {
+        let now = Instant::now();
+        let mut g = Game::new(Database::built_in(Pack::PopCulture));
+        for id in 1..=4 {
+            g.join(id, &format!("P{id}"), id == 1).unwrap();
+        }
+        assert_eq!(g.hint(1), None);
+        assert!(g.players[0].hint.is_none(), "not in the lobby");
+        g.start(1, Mode::Voice, 2, 0, now);
+        // Out of turn is fine, and asking again gives nothing new.
+        g.hint(3);
+        let hint = g.players[2].hint.clone().expect("a hint");
+        g.hint(3);
+        assert_eq!(g.players[2].hint.as_ref(), Some(&hint));
+        assert_eq!(g.view_for(3, now).players[2].hint, Some(hint.clone()));
+        assert!(g.view_for(2, now).players.iter().all(|p| p.hint.is_none()));
+        assert_eq!(g.log.iter().filter(|e| matches!(e, Entry::Note(n) if n == "P3 used their hint")).count(), 1);
+        // It survives a dropped connection.
+        g.leave(3, now);
+        g.join(9, "P3", false).unwrap();
+        assert_eq!(g.view_for(9, now).players.last().unwrap().hint, Some(hint));
+
+        let solve = |g: &mut Game, id: PlayerId| {
+            let name = g.db.characters[g.player(id).unwrap().character.unwrap()].name.clone();
+            g.turn = Some(id);
+            assert_eq!(g.guess(id, &name, now), None);
+            g.player(id).unwrap().solved
+        };
+        assert_eq!(solve(&mut g, 1), Some(300), "no hint, full points");
+        assert_eq!(solve(&mut g, 9), Some(190), "200 without the hint");
+        g.hint(9);
+        g.hint(4);
+        assert_eq!(solve(&mut g, 4), Some(90));
+        assert_eq!(g.phase, Phase::Reveal);
+        g.next(1, now);
+        assert!(g.players.iter().all(|p| p.hint.is_none()), "a new hint each round");
     }
 
     #[test]

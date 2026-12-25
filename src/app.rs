@@ -414,35 +414,37 @@ impl App {
         ui.label(RichText::new("The game remembers this until you change it here.").color(MUTED));
     }
 
-    /// The version and update button in the menu's bottom corner.
-    fn update_corner(&mut self, ctx: &egui::Context) {
-        let progress = self.update.as_ref().map(Update::progress);
-        if let Some(Progress::Ready(program)) = &progress {
-            match std::process::Command::new(program).spawn() {
+    /// Restarts into a new version once it has been installed.
+    fn finish_update(&mut self, ctx: &egui::Context) {
+        if let Some(Progress::Ready(program)) = self.update.as_ref().map(Update::progress) {
+            match std::process::Command::new(&program).spawn() {
                 Ok(_) => ctx.send_viewport_cmd(egui::ViewportCommand::Close),
                 Err(_) => self.error = Some("The update is installed. Close the game and open it again.".into()),
             }
             self.update = None;
-            return;
         }
-        egui::Area::new(egui::Id::unique("update")).anchor(Align2::RIGHT_BOTTOM, vec2(-16.0, -14.0)).show(ctx, |ui| {
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                let busy = matches!(progress, Some(Progress::Checking | Progress::Downloading(..)));
-                if ui.add_enabled(!busy, Button::new("Check for updates")).clicked() {
-                    let waker = ctx.clone();
-                    self.update = Some(Update::start(move || waker.request_repaint()));
+    }
+
+    fn update_settings(&mut self, ui: &mut Ui) {
+        let progress = self.update.as_ref().map(Update::progress);
+        heading(ui, &art().timer, "Updates");
+        ui.horizontal(|ui| {
+            let busy = matches!(progress, Some(Progress::Checking | Progress::Downloading(..)));
+            let button = Chunky::new("Check for updates", ACCENT).min_size(vec2(170.0, 42.0)).font(15.0);
+            if ui.add_enabled(!busy, button).clicked() {
+                let waker = ui.ctx().clone();
+                self.update = Some(Update::start(move || waker.request_repaint()));
+            }
+            let (text, color) = match progress {
+                None | Some(Progress::Ready(_)) => (format!("You have version {}", update::VERSION), MUTED),
+                Some(Progress::Checking) => ("Checking for updates".into(), MUTED),
+                Some(Progress::UpToDate) => (format!("You have the latest version, {}", update::VERSION), GREEN),
+                Some(Progress::Downloading(version, done)) => {
+                    (format!("Updating to {version}: {:.0}%. The game will restart.", done * 100.0), GREEN)
                 }
-                let (text, color) = match progress {
-                    None | Some(Progress::Ready(_)) => (format!("Version {}", update::VERSION), MUTED),
-                    Some(Progress::Checking) => ("Checking for updates".into(), MUTED),
-                    Some(Progress::UpToDate) => (format!("You have the latest version, {}", update::VERSION), GREEN),
-                    Some(Progress::Downloading(version, done)) => {
-                        (format!("Updating to {version}: {:.0}%. The game will restart.", done * 100.0), GREEN)
-                    }
-                    Some(Progress::Failed(why)) => (why, CORAL),
-                };
-                ui.label(RichText::new(text).color(color));
-            });
+                Some(Progress::Failed(why)) => (why, CORAL),
+            };
+            ui.add(egui::Label::new(RichText::new(text).color(color)).wrap());
         });
     }
 
@@ -475,7 +477,7 @@ impl App {
         ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
             ui.vertical_centered(|ui| {
                 ui.set_max_width(620.0);
-                ui.add_space(((ui.available_height() - 640.0) / 2.0).max(0.0));
+                ui.add_space(((ui.available_height() - 730.0) / 2.0).max(0.0));
                 ui.label(RichText::new("Settings").font(heavy(40.0)).color(ACCENT));
                 ui.add_space(12.0);
                 if let Some(error) = &self.error {
@@ -494,17 +496,23 @@ impl App {
                         self.test_with_bots(&ctx);
                     }
                 });
-                ui.add_space(18.0);
-                if ui.add(primary("Back").min_size(vec2(170.0, 44.0))).clicked() || ui.input(|i| i.key_pressed(egui::Key::Escape)) {
-                    if !self.new_name.trim().is_empty() {
-                        self.me.name = self.new_name.clone();
-                        self.keep_name();
-                    }
-                    self.settings = false;
-                    self.error = None;
-                }
+                ui.add_space(12.0);
+                card(ui, |ui| self.update_settings(ui));
+                ui.add_space(12.0);
             });
         });
+        // Stays put while the page scrolls.
+        let back = egui::Area::new(egui::Id::unique("back")).anchor(Align2::LEFT_TOP, vec2(16.0, 16.0)).show(&ctx, |ui| {
+            ui.add(primary("Back").min_size(vec2(110.0, 38.0))).clicked()
+        });
+        if back.inner || ctx.input(|i| i.key_pressed(egui::Key::Escape)) {
+            if !self.new_name.trim().is_empty() {
+                self.me.name = self.new_name.clone();
+                self.keep_name();
+            }
+            self.settings = false;
+            self.error = None;
+        }
     }
 
     fn picture_settings(&mut self, ui: &mut Ui, ctx: &egui::Context) {
@@ -776,7 +784,7 @@ impl App {
                     self.home(ui);
                 }
                 egui::Area::new(egui::Id::unique("sound")).anchor(Align2::RIGHT_TOP, vec2(-16.0, 16.0)).show(&ctx, sound_controls);
-                return self.update_corner(&ctx);
+                return self.finish_update(&ctx);
             };
             if screen.show(ui) {
                 self.pictures = None;

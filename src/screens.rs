@@ -14,7 +14,7 @@ use eframe::egui::{
 use identity_crisis::bots::Bots;
 use identity_crisis::friends::Friends;
 use identity_crisis::characters::{Category, Character, Group, Question};
-use identity_crisis::game::{Entry, Mode, Phase, Player, PlayerId, View};
+use identity_crisis::game::{Entry, Mode, Phase, Player, PlayerId, View, HINT_COST};
 use identity_crisis::net::{Client, Server, ToServer};
 use identity_crisis::online::{Invite, Status};
 use std::collections::{HashMap, HashSet, VecDeque};
@@ -74,6 +74,8 @@ pub struct Board {
     known: Vec<(String, bool)>,
     notes: String,
     suggestion: Option<usize>,
+    /// The hint is popped up.
+    hint_open: bool,
     suggested: HashSet<usize>,
     show_answers: bool,
     /// The picture is showing at full size.
@@ -163,6 +165,12 @@ impl Session {
         if started && !ctx.input(|i| i.focused) {
             // Flashes the taskbar button.
             ctx.send_viewport_cmd(egui::ViewportCommand::RequestUserAttention(egui::UserAttentionType::Informational));
+        }
+        let hint = |v: &View| v.players.iter().find(|p| p.id == v.you).and_then(|p| p.hint.clone());
+        if view.phase == Phase::Playing && hint(&view).is_some() && old.as_ref().is_none_or(|v| hint(v).is_none()) {
+            self.board.hint_open = true;
+            self.board.suggestion = None;
+            sound::play_at(Effect::Flip, 0.0, 1.0, -0.3);
         }
         self.turn_ends = view.turn_ms_left.map(|ms| Instant::now() + Duration::from_millis(ms));
         self.view = Some(view);
@@ -339,7 +347,15 @@ pub fn notes(ui: &mut Ui, session: &mut Session, view: &View) {
     heading(ui, &art().clue, "What I know");
     let known = part * 1.2 - 44.0;
     ScrollArea::vertical().id_salt("known").max_height(known).min_scrolled_height(known).auto_shrink([false, false]).show(ui, |ui| {
-        if board.known.is_empty() {
+        let hint = view.players.iter().find(|p| p.id == view.you).and_then(|p| p.hint.as_ref());
+        if let Some(hint) = hint {
+            Frame::new().fill(RAISED).stroke(Stroke::new(1.5, GOLD)).corner_radius(10).inner_margin(Margin::symmetric(9, 6)).show(ui, |ui| {
+                ui.set_width(ui.available_width());
+                ui.label(RichText::new("Hint").font(semibold(13.0)).color(GOLD));
+                ui.label(RichText::new(hint).size(14.5));
+            });
+        }
+        if board.known.is_empty() && hint.is_none() {
             ui.label(RichText::new("Answers to suggested questions show up here.").color(MUTED));
         }
         let mut remove = None;
@@ -391,6 +407,7 @@ pub fn notes(ui: &mut Ui, session: &mut Session, view: &View) {
 }
 
 fn next_suggestion(board: &mut Board, view: &View) {
+    board.hint_open = false;
     let fresh: Vec<usize> = view.questions.iter().copied().filter(|q| !board.suggested.contains(q)).collect();
     // The most useful questions come first, with a little variety.
     board.suggestion = fresh.get(fastrand::usize(..fresh.len().clamp(1, 6))).copied();
@@ -398,6 +415,27 @@ fn next_suggestion(board: &mut Board, view: &View) {
         Some(q) => drop(board.suggested.insert(q)),
         None => board.notice = Some("That was every suggestion for this round.".into()),
     }
+}
+
+/// The hint this player took, above the button that shows it.
+fn hint_popup(ctx: &egui::Context, session: &mut Session, hint: &str, above: egui::Pos2) {
+    if !session.board.hint_open {
+        return;
+    }
+    egui::Area::new(egui::Id::unique("hint")).pivot(Align2::LEFT_BOTTOM).fixed_pos(above).order(egui::Order::Foreground).show(ctx, |ui| {
+        plate_frame().fill(BG).stroke(Stroke::new(3.0, GOLD)).show(ui, |ui| {
+            ui.set_width(330.0);
+            heading(ui, &art().clue, "Your hint");
+            ui.label(RichText::new(hint).size(20.0));
+            ui.add_space(6.0);
+            ui.horizontal(|ui| {
+                if ui.add(Button::new("Close").min_size(vec2(70.0, 34.0))).clicked() {
+                    session.board.hint_open = false;
+                }
+                ui.label(RichText::new("It's also under What I know.").color(MUTED));
+            });
+        });
+    });
 }
 
 fn suggestion_popup(ctx: &egui::Context, session: &mut Session, view: &View, above: egui::Pos2) {
@@ -648,14 +686,14 @@ fn how_to_play(ui: &mut Ui, host: bool, setup: &Setup) {
             "Everyone gets a secret character. You see everyone's except your own.",
             "On your turn, ask yes or no questions out loud and type who you think you are.",
             "Press Next turn when you're done. Wrong guesses cost nothing.",
-            "The first to get it scores the most, and the last scores nothing.",
+            "The first to get it scores the most, and the last scores nothing. One hint a round costs 10 points.",
         ]
     } else {
         [
             "Everyone hunts the same hidden character.",
             "On your turn, click a question for the computer to answer, or type a guess.",
             "Wrong guesses cost nothing.",
-            "The first to get it scores the most, and the last scores nothing.",
+            "The first to get it scores the most, and the last scores nothing. One hint a round costs 10 points.",
         ]
     };
     for (i, step) in steps.into_iter().enumerate() {
@@ -775,7 +813,26 @@ fn dock(ui: &mut Ui, session: &mut Session, view: &View, area: Rect, time: f64) 
     if suggest.clicked() {
         next_suggestion(&mut session.board, view);
     }
-    suggestion_popup(ui.ctx(), session, view, pos2(button.left(), area.top()));
+    let above = pos2(button.left(), area.top());
+    suggestion_popup(ui.ctx(), session, view, above);
+    if let Some(p) = me.filter(|p| view.hints && p.playing && (p.solved.is_none() || p.hint.is_some())) {
+        let spot = button.translate(vec2(0.0, -56.0));
+        let text = if p.hint.is_some() { "Show my hint".to_string() } else { format!("Hint (-{HINT_COST} points)") };
+        let button = Chunky::new(&text, GOLD).min_size(vec2(178.0, 44.0)).font(14.5);
+        let tip = "One fact about your character. You get one each round.";
+        if ui.put(spot, button).on_hover_text(tip).clicked() {
+            match p.hint {
+                Some(_) => {
+                    session.board.hint_open = !session.board.hint_open;
+                    session.board.suggestion = None;
+                }
+                None => session.client.send(ToServer::Hint),
+            }
+        }
+        if let Some(hint) = &p.hint {
+            hint_popup(ui.ctx(), session, hint, above);
+        }
+    }
 
     let wide = 96.0;
     let spot = pos2(button.right() + 22.0 + wide / 2.0, area.bottom() - 12.0 - wide * TALL / 2.0);

@@ -10,8 +10,8 @@ are.
 
 ## Play
 
-1. Everyone downloads the game, and presses **Check for updates** if they already
-   have it, so all players are on the same version.
+1. Everyone downloads the game, and presses **Check for updates** in **Settings** if
+   they already have it, so all players are on the same version.
 2. Type your name the first time you open the game. It's remembered after that, and
    you can change it in **Settings**.
 3. One person clicks **Host a game**. If Windows Firewall asks, allow access.
@@ -30,6 +30,9 @@ are.
 - Wrong guesses cost nothing. Small typos and nicknames are fine.
 - You earn 100 points for each player you beat. With four players that is 300,
   200, 100 and 0. The round ends when only one player is left.
+- **Hint** gives you one true fact about your character. You get one each round, at
+  any time, and it takes 10 points off what you earn for that character. Everyone
+  sees that you used it, but not what it said.
 - **Suggest a question** pops up an idea. Press Yes or No to save the answer under
   **What I know**. **My notes** is for anything else.
 - Click a player's card to see their character. Click the picture to enlarge it, or
@@ -87,7 +90,7 @@ ones move to `pictures\_removed`.
 
 ## Updates
 
-**Check for updates** on the main menu looks for a newer version. If there is one,
+**Check for updates** in **Settings** looks for a newer version. If there is one,
 it downloads, installs and restarts by itself. Pictures are left alone.
 
 ## How internet play works
