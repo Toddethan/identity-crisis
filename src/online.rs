@@ -42,31 +42,42 @@ pub struct Code(String);
 impl Code {
     /// A fresh one for each game.
     pub fn new() -> Self {
-        // The key generator is a convenient source of secure random bytes.
-        let random = SecretKey::generate().to_bytes();
-        Self(random[..CODE_LENGTH].iter().map(|b| LETTERS[usize::from(b % 32)] as char).collect())
+        Self(random_letters(CODE_LENGTH))
     }
 
     /// Reads a typed code, in any case and with any spaces or dashes.
     pub fn parse(text: &str) -> Option<Self> {
-        let clean: String =
-            text.chars().filter(|c| !c.is_whitespace() && *c != '-').map(|c| c.to_ascii_uppercase()).collect();
-        let valid = clean.len() == CODE_LENGTH && clean.bytes().all(|b| LETTERS.contains(&b));
-        valid.then_some(Self(clean))
+        read_letters(text, CODE_LENGTH).map(Self)
     }
 
     pub fn text(&self) -> &str {
         &self.0
     }
 
-    /// Slow on purpose, so nobody can quickly try every code to find games.
     fn key(&self) -> SecretKey {
-        let mut key = [0; 32];
-        argon2::Argon2::default()
-            .hash_password_into(self.0.as_bytes(), b"who-am-i lobby", &mut key)
-            .expect("the settings are valid");
-        SecretKey::from_bytes(&key)
+        key_from(&self.0, b"who-am-i lobby")
     }
+}
+
+pub(crate) fn random_letters(length: usize) -> String {
+    // The key generator is a convenient source of secure random bytes.
+    let random = SecretKey::generate().to_bytes();
+    random[..length].iter().map(|b| LETTERS[usize::from(b % 32)] as char).collect()
+}
+
+pub(crate) fn read_letters(text: &str, length: usize) -> Option<String> {
+    let clean: String =
+        text.chars().filter(|c| !c.is_whitespace() && *c != '-').map(|c| c.to_ascii_uppercase()).collect();
+    let valid = clean.len() == length && clean.bytes().all(|b| LETTERS.contains(&b));
+    valid.then_some(clean)
+}
+
+/// Turns a code into a key. Slow on purpose, so nobody can quickly try every
+/// code to find people.
+pub(crate) fn key_from(code: &str, purpose: &[u8]) -> SecretKey {
+    let mut key = [0; 32];
+    argon2::Argon2::default().hash_password_into(code.as_bytes(), purpose, &mut key).expect("the settings are valid");
+    SecretKey::from_bytes(&key)
 }
 
 impl Default for Code {

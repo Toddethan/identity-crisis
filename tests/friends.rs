@@ -25,7 +25,7 @@ fn wait<T>(what: &str, mut get: impl FnMut() -> Option<T>) -> T {
 }
 
 fn state(friends: &Friends, of: &Friends) -> Option<State> {
-    friends.overview().rows.into_iter().find(|r| r.id == of.code()).map(|r| r.state)
+    friends.overview().rows.into_iter().find(|r| r.id == of.id()).map(|r| r.state)
 }
 
 fn until(what: &str, friends: &Friends, of: &Friends, wanted: Option<State>) {
@@ -77,47 +77,53 @@ fn friends_meet_invite_and_part() {
     }
 
     // Nonsense is turned away.
-    assert!(todd.add("hello", "x").is_err());
-    assert!(todd.add(&todd.code(), "me").is_err());
+    assert!(todd.add_code("hello").is_err());
+    assert!(todd.add_code("K7M4QX").unwrap_err().contains("lobby code"));
+    assert!(todd.add_code(&todd.code()).is_err());
+    assert!(todd.add(&todd.id(), "me").is_err());
+    assert_eq!(todd.code().len(), 9, "8 characters and a dash");
 
     // Todd asks, Priya sees who it is and says yes.
-    todd.add(&format!(" {} ", priya.code().to_uppercase()), "Priya").unwrap();
-    assert_eq!(state(&todd, &priya), Some(State::Waiting));
+    let typed = priya.code().to_lowercase().replace('-', " ");
+    todd.add_code(&typed).unwrap();
+    assert!(todd.add_code(&typed).is_err(), "asking twice does nothing");
+    let row = todd.overview().rows.remove(0);
+    assert_eq!((row.name, row.state), (priya.code(), State::Waiting));
     until("request arrives", &priya, &todd, Some(State::Request));
     assert_eq!(priya.overview().rows[0].name, "Todd");
     assert_eq!(priya.overview().news, 1);
-    priya.add(&todd.code(), "").unwrap();
+    priya.add(&todd.id(), "").unwrap();
     until("Todd sees Priya", &todd, &priya, Some(State::Online(None)));
     until("Priya sees Todd", &priya, &todd, Some(State::Online(None)));
 
     // Someone who only knows the code learns nothing until they're accepted.
-    mallory.add(&todd.code(), "Todd").unwrap();
+    mallory.add(&todd.id(), "Todd").unwrap();
     until("Mallory asks", &todd, &mallory, Some(State::Request));
     assert_eq!(state(&mallory, &todd), Some(State::Waiting));
-    todd.remove(&mallory.code());
+    todd.remove(&mallory.id());
     until("Mallory is turned down", &mallory, &todd, None);
-    mallory.add(&todd.code(), "Todd").unwrap();
-    std::thread::sleep(Duration::from_millis(1500));
+    mallory.add(&todd.id(), "Todd").unwrap();
+    until("Mallory is turned down again", &mallory, &todd, None);
     assert_eq!(state(&todd, &mallory), None, "no pestering");
 
     // Todd hosts. Priya sees the game, gets invited, and joins it.
-    assert!(!todd.invite(&priya.code()), "no game to invite to yet");
+    assert!(!todd.invite(&priya.id()), "no game to invite to yet");
     let server = Server::start(0, Database::built_in(Pack::PopCulture), "Todd").unwrap();
     let mut me = Me::new("Todd");
-    me.friend = Some(todd.code());
+    me.friend = Some(todd.id());
     let host = Client::connect(&format!("127.0.0.1:{}", server.port), &me, Some(server.host_key), || {});
     let lobby = Invite::open(server.port, network.clone(), || {}).unwrap();
     wait("lobby open", || (lobby.status() == online::Status::Ready).then_some(()));
     let place = Place { code: lobby.code().text().into(), players: 1, started: false };
     todd.set_place(Some(place.clone()));
     until("Priya sees the game", &priya, &todd, Some(State::Online(Some(place.clone()))));
-    assert!(todd.invite(&priya.code()));
+    assert!(todd.invite(&priya.id()));
     let invitation: Invitation = wait("invitation", || priya.overview().invitations.pop());
     assert_eq!((invitation.name.as_str(), &invitation.code), ("Todd", &place.code));
     priya.dismiss(&invitation);
     assert!(priya.overview().invitations.is_empty());
     let mut me = Me::new("Priya");
-    me.friend = Some(priya.code());
+    me.friend = Some(priya.id());
     let joined = Client::join_online(Code::parse(&invitation.code).unwrap(), &me, network.clone(), || {});
     let view: Box<View> = wait("both in the game", || match host.inbox.try_recv() {
         Ok(FromServer::State(v)) if v.players.len() == 2 => Some(v),
@@ -125,8 +131,8 @@ fn friends_meet_invite_and_part() {
     });
     // Players can be added from the game, since it passes the codes along.
     let codes: Vec<_> = view.players.iter().map(|p| p.friend.clone()).collect();
-    assert_eq!(codes, [Some(todd.code()), Some(priya.code())]);
-    assert!(todd.knows(&priya.code()) && !todd.knows(&mallory.code()));
+    assert_eq!(codes, [Some(todd.id()), Some(priya.id())]);
+    assert!(todd.knows(&priya.id()) && !todd.knows(&mallory.id()));
     drop(joined);
     todd.set_place(None);
     until("game over", &priya, &todd, Some(State::Online(None)));
@@ -137,14 +143,30 @@ fn friends_meet_invite_and_part() {
     drop(twin);
 
     // Leaving shows quickly, and coming back finds friends again by itself.
-    let code = todd.code();
+    let code = todd.id();
     drop(todd);
     let offline = |f: &Friends| f.overview().rows.iter().find(|r| r.id == code).map(|r| r.state.clone()) == Some(State::Offline);
     wait("Todd left", || offline(&priya).then_some(()));
     let todd = Friends::start(folder.file("Todd"), network.clone(), || {});
-    assert_eq!((todd.code(), todd.my_name()), (code, "Todd".to_string()), "same code as before");
+    assert_eq!((todd.id(), todd.my_name()), (code, "Todd".to_string()), "same code as before");
     until("Todd is back", &priya, &todd, Some(State::Online(None)));
     until("Priya is there", &todd, &priya, Some(State::Online(None)));
+
+    // A code typed while its owner is away waits for them. Others can be cancelled.
+    let late_code = {
+        let late = start("Late");
+        late.code()
+    };
+    todd.add_code(&late_code).unwrap();
+    todd.add_code("ABCD-EFGH").unwrap();
+    todd.remove("ABCD-EFGH");
+    assert_eq!(todd.overview().rows.len(), 2);
+    std::thread::sleep(Duration::from_secs(2));
+    let late = start("Late");
+    assert_eq!(late.code(), late_code, "friend codes are permanent");
+    until("the late request arrives", &late, &todd, Some(State::Request));
+    todd.remove(&late.id());
+    until("and is taken back", &late, &todd, None);
 
     // Unfriending works both ways, even if the other one was away.
     drop(priya);

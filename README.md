@@ -60,7 +60,7 @@ which rebuilds them after you change it.
 Everyone plays with lobby codes just as before. Friends skip the typing.
 
 - In a game, click **...** on someone's card, then **Add friend**. Or click
-  **Friends**, then **Copy my friend code**, and send it to them to paste.
+  **Friends** and tell them your friend code, such as K7M4-QX9P. Yours never changes.
 - They have to accept. After that, you each see when the other is online.
 - Click **Join** beside a friend who's in a game, or **Invite** to bring them into
   yours. You can only invite friends who have the game open.

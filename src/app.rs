@@ -12,7 +12,7 @@ use eframe::egui::{
 };
 use identity_crisis::bots::Bots;
 use identity_crisis::characters::Database;
-use identity_crisis::friends::{Friends, Overview, Place};
+use identity_crisis::friends::{self, Friends, Overview, Place};
 use identity_crisis::game::{Mode, Phase, MAX_NAME, MAX_PLAYERS, MAX_ROUNDS};
 use identity_crisis::net::{self, Client, Finder, FoundGame, FromServer, Me, Server, ToServer};
 use identity_crisis::online::{self, Invite};
@@ -84,7 +84,7 @@ impl App {
         let friends = start_friends(&cc.egui_ctx);
         let mut me = Me::new(&friends.my_name());
         let naming = me.name.is_empty();
-        me.friend = Some(friends.code());
+        me.friend = Some(friends.id());
         Self {
             me,
             friends,
@@ -147,6 +147,10 @@ impl App {
     }
 
     fn join(&mut self, ctx: &egui::Context, place: &str) {
+        if friends::friend_code(place).is_some() {
+            self.error = Some("That's a friend code. Add it under Friends. Lobby codes have 6 characters.".into());
+            return;
+        }
         let waker = ctx.clone();
         let client = Client::join(place, &self.me, move || waker.request_repaint());
         self.session = Some(Session::new(client, None, None, None).with_friends(&self.friends));
@@ -195,7 +199,7 @@ impl App {
         if self.friends.busy && self.session.is_none() && self.friends_tried.elapsed() > Duration::from_secs(3) {
             self.friends_tried = Instant::now();
             self.friends = start_friends(ctx);
-            self.me.friend = Some(self.friends.code());
+            self.me.friend = Some(self.friends.id());
         }
         let here = self.place();
         self.friends.set_place(here.clone());

@@ -154,7 +154,16 @@ impl FriendsWindow {
 
     fn add_by_code(&mut self, ui: &mut Ui, friends: &Friends) {
         ui.horizontal(|ui| {
-            let field = TextEdit::singleline(&mut self.code).hint_text("Paste a friend code").desired_width(232.0).margin(8);
+            ui.set_min_height(34.0);
+            ui.label(RichText::new("Your friend code").color(MUTED));
+            ui.label(RichText::new(friends.code()).font(heavy(20.0)).color(ACCENT));
+            if ui.button("Copy").clicked() {
+                ui.ctx().copy_text(friends.code());
+                self.message = Some(("Copied.".into(), GREEN));
+            }
+        });
+        ui.horizontal(|ui| {
+            let field = TextEdit::singleline(&mut self.code).hint_text("Type a friend's code").desired_width(232.0).margin(8);
             let field = ui.add(field);
             let enter = field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
             let ready = !self.code.trim().is_empty();
@@ -163,7 +172,7 @@ impl FriendsWindow {
                 let result = if friends.my_name().is_empty() {
                     Err("Save your name on the main menu first, so they know who's asking.".into())
                 } else {
-                    friends.add(&self.code, "New friend")
+                    friends.add_code(&self.code)
                 };
                 if result.is_ok() {
                     self.code.clear();
@@ -171,10 +180,6 @@ impl FriendsWindow {
                 self.report(result, "Request sent. They'll see it when they're online.");
             }
         });
-        if ui.add(Button::new("Copy my friend code").min_size(vec2(170.0, 32.0))).clicked() {
-            ui.ctx().copy_text(friends.code());
-            self.message = Some(("Copied. Send it to a friend to paste here.".into(), GREEN));
-        }
         if let Some((text, color)) = &self.message {
             ui.label(RichText::new(text).size(13.5).color(*color));
         }

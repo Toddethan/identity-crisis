@@ -1,17 +1,21 @@
 //! The friends list.
 //!
 //! There's no server of ours that knows who is online. Each copy of the game
-//! has a permanent key pair, and the public half is the player's friend code.
-//! While the game is open it stays reachable under that code, and friends'
-//! copies connect to each other to say who's online, what they're playing, and
+//! has a permanent key pair, and the public half is the player's ID. While the
+//! game is open it stays reachable under that ID, and friends' copies connect to each other to say who's online, what they're playing, and
 //! to send invitations. Friends join games with the ordinary lobby code, which
 //! is passed along for them.
+//!
+//! IDs are too long to read out, so each player also has a short friend code.
+//! Both sides turn it into the same key pair, as with lobby codes. The player's
+//! game waits there too, and tells whoever asks what the real ID is. The code
+//! isn't used again after that.
 //!
 //! These connections always go through a relay, so adding someone doesn't show
 //! them your IP address.
 
 use crate::game::MAX_NAME;
-use crate::online::{Code, Network, Worker};
+use crate::online::{key_from, random_letters, read_letters, Code, Network, Worker};
 use iroh::endpoint::{Connection, RecvStream};
 use iroh::{Endpoint, PublicKey, SecretKey};
 use serde::{Deserialize, Serialize};
@@ -26,9 +30,14 @@ use tokio::sync::Notify;
 use tokio::time::timeout;
 
 const PROTOCOL: &[u8] = b"identity-crisis/friends/1";
+/// For asking who a friend code belongs to.
+const LOOKUP: &[u8] = b"identity-crisis/friend-code/1";
+const SHORT_LENGTH: usize = 8;
 const DIAL_LIMIT: Duration = Duration::from_secs(15);
 /// Friends who come online connect by themselves, so this is only a backup.
 const DIAL_EVERY: Duration = Duration::from_secs(25);
+/// Someone is probably waiting, having just read their code out.
+const LOOKUP_EVERY: Duration = Duration::from_secs(10);
 const PING_EVERY: Duration = Duration::from_secs(6);
 const GIVE_UP_AFTER: Duration = Duration::from_secs(20);
 const INVITE_LASTS: Duration = Duration::from_secs(120);
@@ -37,6 +46,8 @@ const MAX_FRIENDS: usize = 200;
 /// Strangers' requests waiting for an answer.
 const MAX_REQUESTS: usize = 20;
 const MAX_LINKS: usize = 300;
+/// Friend codes typed in and not found online yet.
+const MAX_LOOKUPS: usize = 20;
 
 /// A game that friends can join.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -85,11 +96,18 @@ struct Book {
     name: String,
     #[serde(default)]
     people: Vec<Saved>,
+    /// This player's own friend code, without the dash.
+    #[serde(default)]
+    short: String,
+    /// Friend codes this player typed in, whose owners haven't been online yet.
+    #[serde(default)]
+    lookups: Vec<String>,
 }
 
 /// One line of the friends list.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Row {
+    /// Their ID, or their friend code until that's known.
     pub id: String,
     pub name: String,
     pub state: State,
@@ -107,7 +125,7 @@ pub enum State {
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Invitation {
-    /// The friend code of whoever sent it.
+    /// The ID of whoever sent it.
     pub from: String,
     pub name: String,
     pub code: String,
@@ -153,7 +171,7 @@ pub struct Friends {
     /// Another window has the list.
     pub busy: bool,
     _worker: Option<Worker>,
-    /// Held while running, so two copies on one computer don't fight over one code.
+    /// Held while running, so two copies on one computer don't fight over one ID.
     _lock: Option<File>,
 }
 
@@ -163,7 +181,22 @@ fn tidy(name: &str) -> String {
     if name.is_empty() { "Player".into() } else { name }
 }
 
-/// Reads a pasted friend code.
+/// Reads a typed friend code.
+pub fn friend_code(text: &str) -> Option<String> {
+    read_letters(text, SHORT_LENGTH)
+}
+
+/// Adds the dash that makes a friend code easier to read.
+fn dashed(short: &str) -> String {
+    let (a, b) = short.split_at(SHORT_LENGTH / 2);
+    format!("{a}-{b}")
+}
+
+async fn lookup_key(short: String) -> SecretKey {
+    tokio::task::spawn_blocking(move || key_from(&short, b"identity-crisis friend")).await.expect("making a key can't fail")
+}
+
+/// Reads an ID.
 fn parse(code: &str) -> Option<PublicKey> {
     let code: String = code.chars().filter(|c| !c.is_whitespace()).collect();
     (code.len() == 64).then(|| code.to_lowercase().parse().ok()).flatten()
@@ -172,7 +205,7 @@ fn parse(code: &str) -> Option<PublicKey> {
 impl Book {
     fn new() -> Self {
         let key = SecretKey::generate().to_bytes().iter().map(|b| format!("{b:02x}")).collect();
-        Self { key, name: String::new(), people: Vec::new() }
+        Self { key, name: String::new(), people: Vec::new(), short: random_letters(SHORT_LENGTH), lookups: Vec::new() }
     }
 
     fn load(file: &PathBuf) -> Self {
@@ -244,6 +277,26 @@ impl Shared {
         self.send(id, &self.here());
     }
 
+    fn add(&mut self, id: PublicKey, name: &str) -> Result<(), &'static str> {
+        self.declined.retain(|d| *d != id);
+        match self.bond(id) {
+            Some(Bond::Friends) => return Err("You're already friends."),
+            Some(Bond::Asked) => return Err(ALREADY_ASKED),
+            Some(Bond::AskedMe) => {
+                let name = self.person(id).map(|p| p.name.clone()).unwrap_or_default();
+                self.send(id, &Message::Yes { name: self.name() });
+                self.befriend(id, &name);
+            }
+            None if self.book.people.len() >= MAX_FRIENDS => return Err("Your friends list is full."),
+            None => {
+                self.book.people.push(Saved { id, name: tidy(name), bond: Bond::Asked });
+                self.save();
+                self.send(id, &Message::Ask { name: self.name() });
+            }
+        }
+        Ok(())
+    }
+
     /// What to say first to someone.
     fn greeting(&self, id: PublicKey) -> Message {
         match self.bond(id) {
@@ -269,8 +322,13 @@ impl Shared {
                 }
             }
             (Message::Ask { name }, None) => {
+                if self.declined.contains(&id) {
+                    // Also stops their game from asking again by itself.
+                    self.send(id, &Message::No);
+                    return true;
+                }
                 let waiting = self.book.people.iter().filter(|p| p.bond == Bond::AskedMe).count();
-                if self.declined.contains(&id) || waiting >= MAX_REQUESTS {
+                if waiting >= MAX_REQUESTS {
                     return false;
                 }
                 self.book.people.push(Saved { id, name: tidy(&name), bond: Bond::AskedMe });
@@ -294,7 +352,8 @@ impl Shared {
             (Message::Here { .. }, None) => {
                 self.send(id, &Message::No);
             }
-            (Message::No, Some(Bond::Friends | Bond::Asked)) => self.forget(id),
+            // Turned down, unfriended, or they took back their request.
+            (Message::No, Some(_)) => self.forget(id),
             (Message::Invite { code }, Some(Bond::Friends)) => {
                 if let Some(code) = Code::parse(&code) {
                     self.invitations.retain(|(from, ..)| *from != id);
@@ -307,6 +366,8 @@ impl Shared {
         true
     }
 }
+
+const ALREADY_ASKED: &str = "You already asked them. They'll see it when they're online.";
 
 fn open(shared: &Mutex<Shared>) -> MutexGuard<'_, Shared> {
     shared.lock().unwrap_or_else(|broken| broken.into_inner())
@@ -331,8 +392,15 @@ impl Friends {
                 lock = Some(held);
             }
         }
-        let is_new = file.as_ref().is_some_and(|f| !f.exists());
-        let book = file.as_ref().map_or_else(Book::new, Book::load);
+        let mut book = file.as_ref().map_or_else(Book::new, Book::load);
+        // Checked after loading, which moves a damaged list out of the way.
+        let mut is_new = file.as_ref().is_some_and(|f| !f.exists());
+        if friend_code(&book.short).is_none() {
+            // Lists from before there were short codes.
+            book.short = random_letters(SHORT_LENGTH);
+            is_new = true;
+        }
+        book.lookups.retain(|c| friend_code(c).is_some());
         let key: SecretKey = book.key.parse().expect("checked when it was loaded");
         let status = if busy { Status::Failed("Friends are already open in another window.".into()) } else { Status::Connecting };
         let shared = Shared {
@@ -365,9 +433,14 @@ impl Friends {
         Self { id, shared, dial, busy, _worker: worker, _lock: lock }
     }
 
+    /// This player's permanent ID, which games pass to the other players.
+    pub fn id(&self) -> String {
+        self.id.to_string()
+    }
+
     /// The code to give to someone who wants to add this player.
     pub fn code(&self) -> String {
-        self.id.to_string()
+        dashed(&open(&self.shared).book.short)
     }
 
     pub fn overview(&self) -> Overview {
@@ -388,6 +461,7 @@ impl Friends {
                 },
             })
             .collect();
+        rows.extend(shared.book.lookups.iter().map(|c| Row { id: dashed(c), name: dashed(c), state: State::Waiting }));
         rows.sort_by_key(|r| {
             let order = match r.state {
                 State::Request => 0,
@@ -429,44 +503,65 @@ impl Friends {
         }
     }
 
-    /// Asks someone to be friends, or accepts if they asked first.
-    pub fn add(&self, code: &str, name: &str) -> Result<(), String> {
-        let id = parse(code).ok_or("That isn't a friend code. It's 64 letters and numbers.")?;
-        if id == self.id {
+    /// Asks whoever has this friend code to be friends, once they're online.
+    pub fn add_code(&self, text: &str) -> Result<(), String> {
+        if parse(text).is_some() {
+            // The long codes from before still work.
+            return self.add(text, "New friend");
+        }
+        let Some(code) = friend_code(text) else {
+            return Err(match Code::parse(text) {
+                Some(_) => "That's a lobby code. Type it under Join a game.".into(),
+                None => "That isn't a friend code. They look like K7M4-QX9P.".into(),
+            });
+        };
+        let mut shared = open(&self.shared);
+        if code == shared.book.short {
             return Err("That's your own friend code.".into());
         }
-        let mut shared = open(&self.shared);
-        shared.declined.retain(|d| *d != id);
-        match shared.bond(id) {
-            Some(Bond::Friends) => return Err("You're already friends.".into()),
-            Some(Bond::Asked) => return Err("You already asked them. They'll see it when they're online.".into()),
-            Some(Bond::AskedMe) => {
-                let name = shared.person(id).map(|p| p.name.clone()).unwrap_or_default();
-                shared.send(id, &Message::Yes { name: shared.name() });
-                shared.befriend(id, &name);
-            }
-            None if shared.book.people.len() >= MAX_FRIENDS => return Err("Your friends list is full.".into()),
-            None => {
-                shared.book.people.push(Saved { id, name: tidy(name), bond: Bond::Asked });
-                shared.save();
-                shared.send(id, &Message::Ask { name: shared.name() });
-            }
+        if shared.book.lookups.contains(&code) {
+            return Err(ALREADY_ASKED.into());
         }
+        if shared.book.lookups.len() >= MAX_LOOKUPS {
+            return Err("Too many requests are waiting. Cancel one first.".into());
+        }
+        shared.book.lookups.push(code);
+        shared.save();
+        drop(shared);
+        self.dial.notify_one();
+        Ok(())
+    }
+
+    /// Asks someone to be friends, or accepts if they asked first.
+    pub fn add(&self, id: &str, name: &str) -> Result<(), String> {
+        let id = parse(id).ok_or("That isn't a player.")?;
+        if id == self.id {
+            return Err("That's you.".into());
+        }
+        let mut shared = open(&self.shared);
+        shared.add(id, name)?;
         drop(shared);
         self.dial.notify_one();
         Ok(())
     }
 
     /// Whether they're a friend, or have been asked.
-    pub fn knows(&self, code: &str) -> bool {
-        let Some(id) = parse(code) else { return true };
+    pub fn knows(&self, id: &str) -> bool {
+        let Some(id) = parse(id) else { return true };
         id == self.id || matches!(open(&self.shared).bond(id), Some(Bond::Friends | Bond::Asked))
     }
 
     /// Removes a friend, takes back a request, or turns one down.
-    pub fn remove(&self, code: &str) {
-        let Some(id) = parse(code) else { return };
+    pub fn remove(&self, id: &str) {
         let mut shared = open(&self.shared);
+        let Some(id) = parse(id) else {
+            // Someone who was never found, so there's only their friend code.
+            if let Some(code) = friend_code(id) {
+                shared.book.lookups.retain(|c| *c != code);
+                shared.save();
+            }
+            return;
+        };
         if shared.bond(id) == Some(Bond::AskedMe) {
             shared.declined.push(id);
         }
@@ -475,9 +570,9 @@ impl Friends {
     }
 
     /// Invites a friend to the game this player is in. False if that isn't possible.
-    pub fn invite(&self, code: &str) -> bool {
+    pub fn invite(&self, id: &str) -> bool {
         let shared = open(&self.shared);
-        match (parse(code), &shared.place) {
+        match (parse(id), &shared.place) {
             (Some(id), Some(place)) => shared.send(id, &Message::Invite { code: place.code.clone() }),
             _ => false,
         }
@@ -499,6 +594,7 @@ struct Service {
 impl Service {
     async fn run(self, key: SecretKey, network: Network, stop: Arc<Notify>) {
         // No direct addresses: friends only ever meet at a relay.
+        let door = network.clone();
         let builder = network().secret_key(key).alpns(vec![PROTOCOL.to_vec()]).clear_ip_transports();
         let endpoint = match builder.bind().await {
             Ok(endpoint) => endpoint,
@@ -508,6 +604,7 @@ impl Service {
             _ = stop.notified() => {}
             _ = self.answer(&endpoint) => {}
             _ = self.keep_dialing(&endpoint) => {}
+            _ = self.answer_lookups(door, endpoint.id()) => {}
             _ = async {
                 if timeout(Duration::from_secs(20), endpoint.online()).await.is_err() {
                     self.set_status(Status::Failed("Can't reach the internet. Still trying.".into()));
@@ -535,6 +632,54 @@ impl Service {
         }
     }
 
+    /// Waits under this player's friend code, and gives callers the real ID.
+    async fn answer_lookups(&self, network: Network, id: PublicKey) {
+        let short = open(&self.shared).book.short.clone();
+        let key = lookup_key(short).await;
+        loop {
+            let builder = network().secret_key(key.clone()).alpns(vec![LOOKUP.to_vec()]).clear_ip_transports();
+            if let Ok(endpoint) = builder.bind().await {
+                while let Some(incoming) = endpoint.accept().await {
+                    tokio::spawn(timeout(DIAL_LIMIT, async move {
+                        let Ok(connection) = incoming.await else { return };
+                        let Ok(mut send) = connection.open_uni().await else { return };
+                        if send.write_all(id.to_string().as_bytes()).await.is_ok() && send.finish().is_ok() {
+                            connection.closed().await;
+                        }
+                    }));
+                }
+            }
+            tokio::time::sleep(DIAL_EVERY).await;
+        }
+    }
+
+    /// Finds out who a friend code belongs to, if they're online, and asks them.
+    async fn look_up(&self, endpoint: &Endpoint, short: String) {
+        let found = timeout(DIAL_LIMIT, async {
+            let door = lookup_key(short.clone()).await.public();
+            let connection = endpoint.connect(door, LOOKUP).await.ok()?;
+            let answer = connection.accept_uni().await.ok()?.read_to_end(64).await.ok()?;
+            connection.close(0u32.into(), b"thanks");
+            parse(std::str::from_utf8(&answer).ok()?)
+        });
+        let Ok(Some(id)) = found.await else { return };
+        {
+            let mut shared = open(&self.shared);
+            // They may have cancelled while this was looking.
+            if !shared.book.lookups.contains(&short) {
+                return;
+            }
+            shared.book.lookups.retain(|c| *c != short);
+            if id != endpoint.id() {
+                // Already being friends is fine: the code has done its job.
+                let _ = shared.add(id, &dashed(&short));
+            }
+            shared.save();
+        }
+        self.dial.notify_one();
+        (self.wake)();
+    }
+
     async fn keep_dialing(&self, endpoint: &Endpoint) {
         loop {
             let missing: Vec<PublicKey> = {
@@ -542,6 +687,12 @@ impl Service {
                 let people = shared.book.people.iter().filter(|p| p.bond != Bond::AskedMe);
                 people.map(|p| p.id).filter(|id| !shared.links.contains_key(id)).collect()
             };
+            let lookups = open(&self.shared).book.lookups.clone();
+            let wait = if lookups.is_empty() { DIAL_EVERY } else { LOOKUP_EVERY };
+            for short in lookups {
+                let (service, endpoint) = (self.clone(), endpoint.clone());
+                tokio::spawn(async move { service.look_up(&endpoint, short).await });
+            }
             for id in missing {
                 let (service, endpoint) = (self.clone(), endpoint.clone());
                 tokio::spawn(async move {
@@ -550,7 +701,7 @@ impl Service {
                     }
                 });
             }
-            let _ = timeout(DIAL_EVERY, self.dial.notified()).await;
+            let _ = timeout(wait, self.dial.notified()).await;
         }
     }
 
