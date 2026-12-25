@@ -2247,7 +2247,7 @@ dependencies = [
 
 [[package]]
 name = "identity-crisis"
-version = "3.4.0"
+version = "3.5.0"
 dependencies = [
  "argon2",
  "base64 0.23.1",

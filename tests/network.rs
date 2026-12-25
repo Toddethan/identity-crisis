@@ -67,8 +67,8 @@ fn four_friends_play_a_voice_match() {
     let mut players: Vec<Tester> =
         ["Ana", "Ben", "Cy", "Di"].iter().enumerate().map(|(i, n)| Tester::join(&server, n, i == 0)).collect();
     players[0].until("everyone in", |t| t.view().players.len() == 4);
-    players[1].client.send(ToServer::Start { mode: Mode::Voice, rounds: 9, turn_secs: 0 }); // not the host
-    players[0].client.send(ToServer::Start { mode: Mode::Voice, rounds: 2, turn_secs: 0 });
+    players[1].client.send(ToServer::Start { mode: Mode::Voice, rounds: 9, turn_secs: 0, categories: vec![] }); // not the host
+    players[0].client.send(ToServer::Start { mode: Mode::Voice, rounds: 2, turn_secs: 0, categories: vec![] });
 
     for round in 1..=2 {
         for p in &mut players {
@@ -122,7 +122,7 @@ fn bad_traffic_and_departures_do_not_stop_the_game() {
     let mut guest = Tester::join(&server, "Guest", false);
     let third = Tester::join(&server, "Third", false);
     host.until("guests in", |t| t.view().players.len() == 3);
-    host.client.send(ToServer::Start { mode: Mode::Voice, rounds: 1, turn_secs: 0 });
+    host.client.send(ToServer::Start { mode: Mode::Voice, rounds: 1, turn_secs: 0, categories: vec![] });
     host.until("playing", |t| t.view().phase == Phase::Playing);
     drop(third);
     host.until("third gone", |t| t.view().players.len() == 2);
@@ -198,7 +198,7 @@ fn bots_play_a_whole_match_and_answer_questions() {
         bots.add();
     }
     host.until("bots in", |t| t.view().players.len() == 4);
-    host.client.send(ToServer::Start { mode: Mode::Voice, rounds: 2, turn_secs: 0 });
+    host.client.send(ToServer::Start { mode: Mode::Voice, rounds: 2, turn_secs: 0, categories: vec![] });
     host.until("started", |t| t.view().phase == Phase::Playing);
 
     let you = host.view().you;

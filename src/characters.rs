@@ -16,15 +16,6 @@ pub enum Pack {
 }
 
 impl Pack {
-    pub const ALL: [Self; 2] = [Self::PopCulture, Self::History];
-
-    pub fn title(self) -> &'static str {
-        match self {
-            Self::PopCulture => "Pop culture",
-            Self::History => "History and legends",
-        }
-    }
-
     fn file(self) -> &'static str {
         match self {
             Self::PopCulture => "my-characters.json",
@@ -80,7 +71,15 @@ pub struct Category {
 pub struct Group {
     pub name: String,
     pub tag: String,
+    /// From the history list. The host can choose it, but it never comes up
+    /// at random.
+    #[serde(default)]
+    pub extra: bool,
 }
+
+/// Starts every tag and question id from the history list, and is itself a tag
+/// that everyone on that list has.
+const EXTRA: &str = "h:";
 
 #[derive(Clone, Debug, Default, Serialize, Deserialize)]
 pub struct Character {
@@ -109,6 +108,9 @@ pub struct Database {
     pub groups: Vec<Group>,
     pub categories: Vec<Category>,
     pub characters: Vec<Character>,
+    /// How many of the characters are on the main list. They come first.
+    #[serde(skip)]
+    main: usize,
 }
 
 #[derive(Debug, PartialEq, Eq)]
@@ -130,6 +132,48 @@ impl Database {
         Self::parse(&text).map_err(|e| format!("There is a problem in {}: {e}", path.display()))
     }
 
+    /// Both lists together.
+    pub fn load_all() -> Result<Self, String> {
+        let mut db = Self::load(Pack::PopCulture)?;
+        db.add_extras(Self::load(Pack::History)?);
+        Ok(db)
+    }
+
+    /// Adds the history list. Its tags and questions are marked, because the
+    /// two lists don't answer each other's questions.
+    fn add_extras(&mut self, extras: Self) {
+        let mark = |tag: &str| format!("{EXTRA}{tag}");
+        for mut category in extras.categories {
+            for q in &mut category.questions {
+                q.id = mark(&q.id);
+                q.needs = q.needs.as_deref().map(mark);
+            }
+            self.categories.push(category);
+        }
+        for g in extras.groups {
+            let taken = self.groups.iter().any(|other| other.name == g.name);
+            let name = if taken { format!("{} in history", g.name) } else { g.name };
+            self.groups.push(Group { name, tag: mark(&g.tag), extra: true });
+        }
+        for mut c in extras.characters {
+            c.yes = c.yes.iter().map(|tag| mark(tag)).chain([EXTRA.to_string()]).collect();
+            let name = simplify(&c.name);
+            match self.characters.iter_mut().find(|other| simplify(&other.name) == name) {
+                Some(same) => same.yes.append(&mut c.yes),
+                None => self.characters.push(c),
+            }
+        }
+    }
+
+    /// Everyone on the main list, or on the history list.
+    pub fn everyone(&self, extra: bool) -> Vec<usize> {
+        if extra { self.members(EXTRA) } else { (0..self.main).collect() }
+    }
+
+    pub fn is_extra(question: &Question) -> bool {
+        question.id.starts_with(EXTRA)
+    }
+
     pub fn names(&self) -> Vec<String> {
         self.characters.iter().map(|c| c.name.clone()).collect()
     }
@@ -146,7 +190,8 @@ impl Database {
     pub fn parse(text: &str) -> Result<Self, String> {
         // Notepad can save a byte order mark, which JSON does not allow.
         let text = text.trim_start_matches('\u{feff}');
-        let db: Self = serde_json::from_str(text).map_err(|e| e.to_string())?;
+        let mut db: Self = serde_json::from_str(text).map_err(|e| e.to_string())?;
+        db.main = db.characters.len();
         db.check()?;
         Ok(db)
     }
@@ -169,8 +214,9 @@ impl Database {
         Ok(())
     }
 
-    /// Works out who a typed guess means, allowing nicknames and small typos.
-    pub fn find(&self, guess: &str) -> Match {
+    /// Works out who on the main or the history list a typed guess means,
+    /// allowing nicknames and small typos.
+    pub fn find(&self, guess: &str, extra: bool) -> Match {
         let guess = simplify(guess);
         if guess.is_empty() {
             return Match::Unknown;
@@ -178,14 +224,15 @@ impl Database {
         // Full names and nicknames, then single words that fit only one
         // character, such as "Hermione" or "Flintstone".
         let mut known: Vec<(String, usize)> = Vec::new();
-        for (i, c) in self.characters.iter().enumerate() {
+        let listed: Vec<(usize, &Character)> = self.everyone(extra).into_iter().map(|i| (i, &self.characters[i])).collect();
+        for &(i, c) in &listed {
             known.extend(std::iter::once(&c.name).chain(&c.aliases).map(|n| (simplify(n), i)));
         }
         if let Some((_, i)) = known.iter().find(|(name, _)| *name == guess) {
             return Match::Found(*i);
         }
         let mut words: HashMap<String, Option<usize>> = HashMap::new();
-        for (i, c) in self.characters.iter().enumerate() {
+        for &(i, c) in &listed {
             for word in c.name.split([' ', '-']).map(simplify).filter(|w| w.chars().count() >= 4) {
                 words.entry(word).and_modify(|only| *only = only.filter(|o| *o == i)).or_insert(Some(i));
             }
@@ -300,18 +347,44 @@ mod tests {
             ("BABY YODA", "Grogu"),
             ("joker", "The Joker"),
         ] {
-            match db.find(guess) {
+            match db.find(guess, false) {
                 Match::Found(i) => assert_eq!(db.characters[i].name, name, "for {guess}"),
                 other => panic!("{guess}: {other:?}"),
             }
         }
         for guess in ["", "asdfgh", "bob the builder", "x"] {
-            assert_eq!(db.find(guess), Match::Unknown, "for {guess}");
+            assert_eq!(db.find(guess, false), Match::Unknown, "for {guess}");
         }
-        assert_eq!(db.find("simpson"), Match::Unclear);
+        assert_eq!(db.find("simpson", false), Match::Unclear);
         // Every name has to be accepted as itself.
         for (i, c) in db.characters.iter().enumerate() {
-            assert_eq!(db.find(&c.name), Match::Found(i), "{}", c.name);
+            assert_eq!(db.find(&c.name, false), Match::Found(i), "{}", c.name);
         }
+    }
+
+    #[test]
+    fn history_joins_the_main_list_without_mixing_with_it() {
+        let main = Database::built_in(Pack::PopCulture);
+        let history = Database::built_in(Pack::History);
+        let mut db = main.clone();
+        db.add_extras(history.clone());
+        db.check().unwrap();
+        assert_eq!(db.names()[..main.characters.len()], main.names());
+        assert_eq!(db.everyone(false).len(), main.characters.len());
+        assert_eq!(db.everyone(true).len(), history.characters.len());
+        let mut names = HashSet::new();
+        assert!(db.groups.iter().all(|g| names.insert(&g.name)), "every category has its own name");
+        for (old, new) in history.groups.iter().zip(&db.groups[main.groups.len()..]) {
+            assert!(new.extra);
+            let who = |db: &Database, tag: &str| -> HashSet<String> {
+                db.members(tag).into_iter().map(|i| db.characters[i].name.clone()).collect()
+            };
+            assert_eq!(who(&history, &old.tag), who(&db, &new.tag));
+        }
+        for i in db.everyone(true) {
+            assert_eq!(db.find(&db.characters[i].name, true), Match::Found(i));
+        }
+        assert_eq!(db.find("Abraham Lincoln", false), Match::Unknown);
+        assert_eq!(db.find("Spider-Man", true), Match::Unknown);
     }
 }

@@ -19,8 +19,10 @@ are.
 
 ## Rules
 
-- Each round has a random category, such as Super fast or Video games. Everyone's
-  character fits it. No category repeats until all of them have been used.
+- Each round has a category, such as Super fast or Video games, and everyone's
+  character fits it. The host can leave them all on **Random**, where none repeats
+  until all have been used, or click **Choose for each round**. The next category
+  can also be changed between rounds. History and legends only come up when chosen.
 - On your turn, ask the others questions out loud and type who you think you are.
   Press **Next turn** when you're done.
 - Wrong guesses cost nothing. Small typos and nicknames are fine.
@@ -37,7 +39,7 @@ computer answers the questions. It also works for one player.
 
 ## Try it alone
 
-Click **Test with bots** on the main menu. Three bots join a game only you can see.
+Click **Settings**, then **Test with bots**. Three bots join a game only you can see.
 They take turns, guess, and answer your suggested questions. **Peek at my card**
 shows your own character. You can add more bots in the lobby.
 
@@ -55,7 +57,7 @@ which rebuilds them after you change it.
 
 Only the host needs pictures. Players get them automatically.
 
-Click **Add pictures**, then drag an image file onto a character. Or click a
+Click **Settings**, then **Add pictures**, and drag an image file onto a character. Or click a
 character and press Ctrl+V to paste an image copied from the web. Dropping several
 files at once matches them by file name, such as `Mario.png`.
 

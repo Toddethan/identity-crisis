@@ -8,6 +8,7 @@ use std::time::{Duration, Instant};
 pub type PlayerId = u64;
 pub const MAX_PLAYERS: usize = 12;
 pub const MAX_NAME: usize = 18;
+pub const MAX_ROUNDS: u32 = 20;
 const MAX_GUESS: usize = 60;
 /// Points for each rival you beat to the answer.
 pub const POINTS_PER_RIVAL: u32 = 100;
@@ -82,6 +83,8 @@ pub struct Game {
     turn: Option<PlayerId>,
     deadline: Option<Instant>,
     group: Option<usize>,
+    /// The host's choice of category for each round. `None` is random.
+    plan: Vec<Option<usize>>,
     /// Categories still to come before any repeats.
     group_deck: Vec<usize>,
     /// Characters dealt lately, avoided while there are others to deal.
@@ -110,6 +113,7 @@ impl Game {
             turn: None,
             deadline: None,
             group: None,
+            plan: Vec::new(),
             group_deck: Vec::new(),
             used: HashSet::new(),
             questions: Vec::new(),
@@ -181,7 +185,7 @@ impl Game {
             return; // nobody to answer the questions
         }
         self.mode = mode;
-        self.rounds = rounds.clamp(1, 20);
+        self.rounds = rounds.clamp(1, MAX_ROUNDS);
         self.turn_time = (turn_secs > 0).then(|| Duration::from_secs(turn_secs.clamp(10, 600).into()));
         self.round = 0;
         self.away.clear();
@@ -189,6 +193,29 @@ impl Game {
             p.score = 0;
         }
         self.begin_round(now);
+    }
+
+    /// Chooses the category for each round of the next game, by name. Anything
+    /// left out or unknown is random.
+    pub fn choose_all(&mut self, id: PlayerId, categories: &[Option<String>]) {
+        if self.is_host(id) && matches!(self.phase, Phase::Lobby | Phase::Final) {
+            self.plan = categories.iter().take(MAX_ROUNDS as usize).map(|c| self.group_named(c.as_deref())).collect();
+        }
+    }
+
+    /// Changes the category of a round that hasn't begun. Rounds count from 1.
+    pub fn choose(&mut self, id: PlayerId, round: u32, category: Option<&str>) {
+        if self.is_host(id) && round > self.round && round <= self.rounds {
+            let at = round as usize - 1;
+            if self.plan.len() <= at {
+                self.plan.resize(at + 1, None);
+            }
+            self.plan[at] = self.group_named(category);
+        }
+    }
+
+    fn group_named(&self, name: Option<&str>) -> Option<usize> {
+        self.db.groups.iter().position(|g| Some(g.name.as_str()) == name)
     }
 
     pub fn next(&mut self, id: PlayerId, now: Instant) {
@@ -252,10 +279,10 @@ impl Game {
             return None;
         }
         let text: String = text.trim().chars().take(MAX_GUESS).collect();
-        let found = match self.db.find(&text) {
+        let found = match self.db.find(&text, self.extra_round()) {
             Match::Found(i) => i,
             Match::Unclear => return Some(format!("\"{text}\" could be more than one character. Try the full name.")),
-            Match::Unknown => return Some(format!("There's no \"{text}\" in the game. Check the spelling?")),
+            Match::Unknown => return Some(format!("There's no \"{text}\" in this round. Check the spelling?")),
         };
         let player = self.name_of(id);
         if self.player(id).and_then(|p| p.character) != Some(found) {
@@ -323,12 +350,16 @@ impl Game {
 
     fn begin_round(&mut self, now: Instant) {
         let needed = if self.mode == Mode::Voice { self.players.len() } else { 1 };
-        self.group = self.pick_group(needed);
+        let chosen = self.plan.get(self.round as usize).copied().flatten();
+        let fits = chosen.filter(|g| self.members_of(*g).len() >= needed);
+        self.group = fits.or_else(|| self.pick_group(needed));
+        // A chosen category has had its turn, so random rounds skip it too.
+        self.group_deck.retain(|g| Some(*g) != fits);
         let pool = match self.group {
-            Some(g) => self.db.members(&self.db.groups[g].tag),
-            None => (0..self.db.characters.len()).collect(),
+            Some(g) => self.members_of(g),
+            None => self.db.everyone(false),
         };
-        self.questions = self.useful_questions(&pool);
+        self.questions = self.useful_questions(&pool, self.extra_round());
 
         let mut dealt = pool.clone();
         fastrand::shuffle(&mut dealt);
@@ -339,6 +370,10 @@ impl Game {
         self.phase = Phase::Playing;
         self.answers.clear();
         self.log.clear();
+        if let Some(small) = chosen.filter(|_| fits.is_none()) {
+            let name = &self.db.groups[small].name;
+            self.log.push(Entry::Note(format!("{name} doesn't have enough characters for everyone, so this round is random")));
+        }
         self.starters = self.players.len() as u32;
         for (i, p) in self.players.iter_mut().enumerate() {
             p.playing = true;
@@ -360,22 +395,38 @@ impl Game {
     fn pick_group(&mut self, needed: usize) -> Option<usize> {
         let big_enough = |g: &usize| self.db.members(&self.db.groups[*g].tag).len() >= needed;
         if !self.group_deck.iter().any(big_enough) {
-            let mut deck: Vec<usize> = (0..self.db.groups.len()).filter(|g| Some(*g) != self.group).collect();
+            let mut deck: Vec<usize> = (0..self.db.groups.len()).filter(|g| Some(*g) != self.group && !self.db.groups[*g].extra).collect();
             fastrand::shuffle(&mut deck);
             // Last resort, for lists with only one category that fits.
-            deck.splice(0..0, self.group);
+            deck.splice(0..0, self.group.filter(|g| !self.db.groups[*g].extra));
             self.group_deck = deck;
         }
-        let at = self.group_deck.iter().rposition(big_enough)?;
+        // Leaves the ones the host has chosen for later rounds, if it can.
+        let later = self.plan.get(self.round as usize + 1..).unwrap_or_default();
+        let free = |g: &usize| big_enough(g) && !later.contains(&Some(*g));
+        let deck = &self.group_deck;
+        let at = deck.iter().rposition(free).or_else(|| deck.iter().rposition(big_enough))?;
         Some(self.group_deck.remove(at))
+    }
+
+    fn members_of(&self, group: usize) -> Vec<usize> {
+        self.db.members(&self.db.groups[group].tag)
+    }
+
+    /// True when this round's characters come from the history list.
+    fn extra_round(&self) -> bool {
+        self.group.is_some_and(|g| self.db.groups[g].extra)
     }
 
     /// Questions that split this round's characters, so nobody is told to ask
     /// something the category already answers.
-    fn useful_questions(&self, pool: &[usize]) -> Vec<usize> {
+    fn useful_questions(&self, pool: &[usize], extra: bool) -> Vec<usize> {
         let share = |tag: &str| pool.iter().filter(|&&c| self.db.characters[c].has(tag)).count() as f32 / pool.len() as f32;
         let mut ranked: Vec<(f32, usize)> = Vec::new();
         for (number, q) in self.db.questions().enumerate() {
+            if Database::is_extra(q) != extra {
+                continue;
+            }
             if q.needs.as_ref().is_some_and(|tag| share(tag) < 1.0) {
                 continue;
             }
@@ -538,11 +589,66 @@ mod tests {
     }
 
     #[test]
+    fn the_host_can_choose_each_category() {
+        let now = Instant::now();
+        let mut g = Game::new(Database::load_all().unwrap());
+        let history: Vec<usize> = (0..g.db.groups.len()).filter(|&i| g.db.groups[i].extra).collect();
+        assert!(history.len() >= 8);
+        for (id, name) in [(1, "A"), (2, "B"), (3, "C")] {
+            g.join(id, name, id == 1).unwrap();
+        }
+        let name = |g: &Game| g.view_for(2, now).group.unwrap();
+        let pick = |s: &str| Some(s.to_string());
+        g.choose_all(2, &[pick("Memes")]); // not the host
+        assert!(g.plan.is_empty());
+        g.choose_all(1, &[pick("Green"), None, pick("Rulers and leaders"), pick("No such thing")]);
+        g.start(1, Mode::Voice, 20, 0, now);
+        assert_eq!(name(&g), "Green");
+        g.choose(1, 1, Some("Memes")); // already under way
+        g.choose(2, 5, Some("Red")); // not the host
+        g.choose(1, 5, Some("Memes"));
+        let mut seen = vec![name(&g)];
+        for round in 2..=20 {
+            g.end_round(1);
+            g.next(1, now);
+            assert_eq!(g.round, round);
+            let group = g.group.unwrap();
+            assert!(g.players.iter().all(|p| g.db.characters[p.character.unwrap()].has(&g.db.groups[group].tag)));
+            assert_eq!(g.extra_round(), round == 3, "history only comes up when it's chosen");
+            assert!(g.questions.len() >= 5);
+            let extra = g.db.questions().map(Database::is_extra).collect::<Vec<_>>();
+            assert!(g.questions.iter().all(|&q| extra[q] == (round == 3)));
+            seen.push(name(&g));
+        }
+        assert_eq!((seen[2].as_str(), seen[4].as_str()), ("Rulers and leaders", "Memes"));
+        let different: HashSet<&String> = seen.iter().collect();
+        assert_eq!(different.len(), 20, "random rounds steer around the chosen ones");
+    }
+
+    #[test]
+    fn a_choice_too_small_for_everyone_becomes_random() {
+        let now = Instant::now();
+        let mut db = Database::built_in(Pack::PopCulture);
+        let tag = db.groups[0].tag.clone();
+        for c in db.characters.iter_mut().filter(|c| c.has(&tag)).skip(2) {
+            c.yes.retain(|t| *t != tag);
+        }
+        let mut g = Game::new(db);
+        for id in 1..=3 {
+            g.join(id, "P", id == 1).unwrap();
+        }
+        g.choose_all(1, &[Some(g.db.groups[0].name.clone())]);
+        g.start(1, Mode::Voice, 1, 0, now);
+        assert_ne!(g.group, Some(0));
+        assert!(matches!(&g.log[0], Entry::Note(n) if n.contains("random")));
+    }
+
+    #[test]
     fn suggestions_never_repeat_the_category() {
         let g = Game::new(Database::built_in(Pack::PopCulture));
         let ids: Vec<&str> = g.db.questions().map(|q| q.id.as_str()).collect();
         for group in &g.db.groups {
-            let questions = g.useful_questions(&g.db.members(&group.tag));
+            let questions = g.useful_questions(&g.db.members(&group.tag), false);
             assert!(questions.len() >= 12, "{} has only {}", group.name, questions.len());
             assert!(questions.iter().all(|&q| ids[q] != group.tag), "{}", group.name);
         }

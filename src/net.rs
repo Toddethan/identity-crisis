@@ -40,7 +40,10 @@ pub enum ToServer {
         #[serde(default)]
         device: u64,
     },
-    Start { mode: Mode, rounds: u32, turn_secs: u32 },
+    /// `categories` has the choice for each round. `None` is random.
+    Start { mode: Mode, rounds: u32, turn_secs: u32, categories: Vec<Option<String>> },
+    /// Changes the category of a coming round.
+    Choose { round: u32, category: Option<String> },
     Ask(usize),
     Guess(String),
     EndTurn,
@@ -338,7 +341,11 @@ fn run_game(
                     }
                     (true, message) => {
                         match message {
-                            ToServer::Start { mode, rounds, turn_secs } => game.start(id, mode, rounds, turn_secs, now),
+                            ToServer::Start { mode, rounds, turn_secs, categories } => {
+                                game.choose_all(id, &categories);
+                                game.start(id, mode, rounds, turn_secs, now);
+                            }
+                            ToServer::Choose { round, category } => game.choose(id, round, category.as_deref()),
                             ToServer::Ask(question) => game.ask(id, question, now),
                             ToServer::EndTurn => game.end_turn(id, now),
                             ToServer::Next => game.next(id, now),

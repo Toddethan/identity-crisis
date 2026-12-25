@@ -10,8 +10,8 @@ use eframe::egui::{
     Stroke, TextEdit, TextureHandle, Ui,
 };
 use identity_crisis::bots::Bots;
-use identity_crisis::characters::{Database, Pack};
-use identity_crisis::game::{Mode, Phase, MAX_NAME};
+use identity_crisis::characters::Database;
+use identity_crisis::game::{Mode, Phase, MAX_NAME, MAX_ROUNDS};
 use identity_crisis::net::{self, Client, Finder, FoundGame, FromServer, Me, Server, ToServer};
 use identity_crisis::online::{self, Invite};
 use identity_crisis::pictures;
@@ -31,13 +31,15 @@ pub const GOLD: Color32 = Color32::from_rgb(0xE8, 0xBC, 0x62);
 pub const GREEN: Color32 = ACCENT;
 pub const CORAL: Color32 = Color32::from_rgb(0xFF, 0x7D, 0x72);
 
-#[derive(Clone, Copy)]
 pub struct Setup {
-    pack: Pack,
     internet: bool,
     pub mode: Mode,
     pub rounds: u32,
     pub turn_secs: u32,
+    /// Whether the host picks categories. Otherwise they're all random.
+    pub choosing: bool,
+    /// The category picked for each round. `None` is random.
+    pub categories: Vec<Option<String>>,
 }
 
 pub struct App {
@@ -51,9 +53,11 @@ pub struct App {
     current_place: Option<String>,
     error: Option<String>,
     setup: Setup,
+    /// The settings page is open.
+    settings: bool,
     show_notes: bool,
     update: Option<Update>,
-    /// How many characters in the chosen pack have a picture.
+    /// How many characters have a picture.
     picture_count: (usize, usize),
     picture_check: Option<Instant>,
     pictures: Option<PicturesScreen>,
@@ -74,7 +78,15 @@ impl App {
             dropped_from: None,
             current_place: None,
             error: None,
-            setup: Setup { pack: Pack::PopCulture, internet: true, mode: Mode::Voice, rounds: 5, turn_secs: 0 },
+            setup: Setup {
+                internet: true,
+                mode: Mode::Voice,
+                rounds: 5,
+                turn_secs: 0,
+                choosing: false,
+                categories: vec![None; MAX_ROUNDS as usize],
+            },
+            settings: false,
             show_notes: true,
             update: None,
             picture_count: (0, 0),
@@ -88,8 +100,9 @@ impl App {
     }
 
     fn host(&mut self, ctx: &egui::Context) {
-        let started = Database::load(self.setup.pack).and_then(|db| {
-            Server::start(net::GAME_PORT, db, self.me.name.trim()).map_err(|e| {
+        let started = Database::load_all().and_then(|db| {
+            let groups = db.groups.clone();
+            Server::start(net::GAME_PORT, db, self.me.name.trim()).map(|server| (server, groups)).map_err(|e| {
                 if e.kind() == std::io::ErrorKind::AddrInUse {
                     "This computer is already hosting a game. Join that one, or close it first.".to_string()
                 } else {
@@ -98,7 +111,7 @@ impl App {
             })
         });
         match started {
-            Ok(server) => {
+            Ok((server, groups)) => {
                 self.my_ip = net::local_ip();
                 let address = format!("127.0.0.1:{}", server.port);
                 let waker = ctx.clone();
@@ -107,7 +120,7 @@ impl App {
                 let invite = self.setup.internet.then(|| {
                     Invite::open(server.port, online::public_network(), move || waker.request_repaint())
                 });
-                self.session = Some(Session::new(client, Some(server), invite.and_then(Result::ok), None));
+                self.session = Some(Session::new(client, Some(server), invite.and_then(Result::ok), None).with_groups(groups));
                 self.entered();
             }
             Err(e) => self.error = Some(e),
@@ -124,7 +137,7 @@ impl App {
 
     /// Starts a game on this computer alone, with bots as the other players.
     fn test_with_bots(&mut self, ctx: &egui::Context) {
-        let started = Database::load(self.setup.pack)
+        let started = Database::load_all()
             .and_then(|db| Ok((Server::start_private(db.clone()).map_err(|e| format!("Could not start a test game: {e}"))?, db)));
         match started {
             Ok((server, db)) => {
@@ -135,11 +148,12 @@ impl App {
                 let waker = ctx.clone();
                 let address = format!("127.0.0.1:{}", server.port);
                 let client = Client::connect(&address, &me, Some(server.host_key), move || waker.request_repaint());
+                let groups = db.groups.clone();
                 let mut bots = Bots::new(server.port, db, 1.0);
                 for _ in 0..3 {
                     bots.add();
                 }
-                self.session = Some(Session::new(client, Some(server), None, Some(bots)));
+                self.session = Some(Session::new(client, Some(server), None, Some(bots)).with_groups(groups));
                 self.entered();
             }
             Err(e) => self.error = Some(e),
@@ -258,6 +272,11 @@ impl App {
                         card(&mut col[1], |ui| self.join_card(ui, &ctx, ready));
                     });
                 });
+                ui.add_space(14.0);
+                if ui.add(Chunky::new("Settings", seat_color(5)).min_size(vec2(170.0, 42.0))).clicked() {
+                    self.settings = true;
+                    self.error = None;
+                }
             });
         });
     }
@@ -298,51 +317,83 @@ impl App {
         heading(ui, &art().settings, "Host a game");
         ui.label(RichText::new("The game runs on this computer. Keep it open while everyone plays.").color(MUTED));
         ui.add_space(6.0);
-        ui.horizontal(|ui| {
-            for pack in Pack::ALL {
-                if ui.selectable_value(&mut self.setup.pack, pack, pack.title()).changed() {
-                    self.picture_check = None;
-                }
-            }
-        });
         ui.checkbox(&mut self.setup.internet, "Let friends join over the internet");
-        // Checks again every couple of seconds, so new files are counted.
+        self.count_pictures();
+        if self.picture_count.0 == 0 {
+            ui.label(RichText::new("No pictures found, so players will only see initials. Add them in Settings.").color(CORAL));
+        }
+        ui.add_space(8.0);
+        if ui.add_enabled(ready, primary("Host a game").min_size(vec2(170.0, 46.0)).font(19.0)).clicked() {
+            self.host(ctx);
+        }
+    }
+
+    /// Checks again every couple of seconds, so new files are counted.
+    fn count_pictures(&mut self) {
         if self.picture_check.is_none_or(|t| t.elapsed() > Duration::from_secs(2)) {
             self.picture_check = Some(Instant::now());
-            let names = Database::load(self.setup.pack).map(|db| db.names()).unwrap_or_default();
+            let names = Database::load_all().map(|db| db.names()).unwrap_or_default();
             self.picture_count = (pictures::find(&names).len(), names.len());
         }
+    }
+
+    fn settings_page(&mut self, ui: &mut Ui) {
+        let ctx = ui.ctx().clone();
+        ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
+            ui.vertical_centered(|ui| {
+                ui.set_max_width(620.0);
+                ui.add_space((ui.available_height() * 0.12).min(110.0));
+                ui.label(RichText::new("Settings").font(heavy(40.0)).color(ACCENT));
+                ui.add_space(12.0);
+                if let Some(error) = &self.error {
+                    ui.label(RichText::new(error).color(CORAL));
+                    ui.add_space(8.0);
+                }
+                card(ui, |ui| self.picture_settings(ui, &ctx));
+                ui.add_space(12.0);
+                card(ui, |ui| {
+                    heading(ui, &art().lobby, "Test with bots");
+                    ui.label(RichText::new("Try the game without another player. Three bots join a game only you can see.").color(MUTED));
+                    ui.add_space(6.0);
+                    if ui.add(Chunky::new("Test with bots", seat_color(2)).min_size(vec2(170.0, 42.0))).clicked() {
+                        self.test_with_bots(&ctx);
+                    }
+                });
+                ui.add_space(18.0);
+                if ui.add(primary("Back").min_size(vec2(170.0, 44.0))).clicked() || ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+                    self.settings = false;
+                    self.error = None;
+                }
+            });
+        });
+    }
+
+    fn picture_settings(&mut self, ui: &mut Ui, ctx: &egui::Context) {
+        self.count_pictures();
+        heading(ui, &art().settings, "Character pictures");
         let (have, all) = self.picture_count;
+        let (text, color) = if have == 0 {
+            ("No pictures found, so players will only see initials. Click Choose folder to find yours.".to_string(), CORAL)
+        } else {
+            (format!("{have} of {all} characters have a picture. Only the host needs them."), MUTED)
+        };
+        ui.label(RichText::new(text).color(color));
+        ui.add_space(6.0);
         ui.horizontal(|ui| {
-            if ui.button("Add pictures").clicked() {
-                match PicturesScreen::open(self.setup.pack, ctx) {
+            if ui.add(Chunky::new("Add pictures", seat_color(5)).min_size(vec2(170.0, 42.0))).clicked() {
+                match PicturesScreen::open(ctx) {
                     Ok(screen) => self.pictures = Some(screen),
                     Err(e) => self.error = Some(e),
                 }
             }
-            if ui.button("Choose folder").on_hover_text("Pick the folder that holds your character pictures").clicked() {
+            let folder = Button::new("Choose folder").min_size(vec2(130.0, 42.0));
+            if ui.add(folder).on_hover_text("Pick the folder that holds your character pictures").clicked() {
                 if let Some(folder) = pick_folder() {
                     if let Err(e) = pictures::choose_folder(&folder) {
                         self.error = Some(format!("Could not remember that folder: {e}"));
                     }
                     self.picture_check = None;
                 }
-            }
-        });
-        let (text, color) = if have == 0 {
-            ("No pictures found, so players will only see initials. Click Choose folder to find yours.".to_string(), CORAL)
-        } else {
-            (format!("{have} of {all} characters have a picture"), MUTED)
-        };
-        ui.label(RichText::new(text).color(color));
-        ui.add_space(8.0);
-        ui.horizontal(|ui| {
-            if ui.add_enabled(ready, primary("Host a game").min_size(vec2(170.0, 46.0)).font(19.0)).clicked() {
-                self.host(ctx);
-            }
-            let test = Chunky::new("Test with bots", seat_color(2)).min_size(vec2(150.0, 46.0));
-            if ui.add(test).on_hover_text("Try the game without another player").clicked() {
-                self.test_with_bots(ctx);
             }
         });
     }
@@ -567,12 +618,15 @@ impl App {
                 pattern(ui.painter(), whole, &art().grid, 0.4);
             }
             let Some(screen) = &mut self.pictures else {
-                self.home(ui);
+                if self.settings {
+                    self.settings_page(ui);
+                } else {
+                    self.home(ui);
+                }
                 egui::Area::new(egui::Id::unique("sound")).anchor(Align2::RIGHT_TOP, vec2(-16.0, 16.0)).show(&ctx, sound_controls);
                 return self.update_corner(&ctx);
             };
             if screen.show(ui) {
-                self.setup.pack = screen.pack();
                 self.pictures = None;
                 self.picture_check = None;
             }

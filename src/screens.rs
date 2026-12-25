@@ -12,7 +12,7 @@ use eframe::egui::{
     Sense, Stroke, TextEdit, TextureHandle, Ui, UiBuilder,
 };
 use identity_crisis::bots::Bots;
-use identity_crisis::characters::{Category, Character, Question};
+use identity_crisis::characters::{Category, Character, Group, Question};
 use identity_crisis::game::{Entry, Mode, Phase, Player, PlayerId, View};
 use identity_crisis::net::{Client, Server, ToServer};
 use identity_crisis::online::{Invite, Status};
@@ -29,6 +29,10 @@ pub struct Session {
     pub server: Option<Server>,
     pub invite: Option<Invite>,
     pub categories: Vec<Category>,
+    /// What rounds can be about. Only the host has this.
+    groups: Vec<Group>,
+    /// The category chosen for each round of this game. `None` is random.
+    plan: Vec<Option<String>>,
     pub view: Option<View>,
     turn_ends: Option<Instant>,
     /// The full length of this turn in seconds, for the timer ring.
@@ -98,6 +102,8 @@ impl Session {
             server,
             invite,
             categories: Vec::new(),
+            groups: Vec::new(),
+            plan: Vec::new(),
             view: None,
             turn_ends: None,
             turn_length: 0.0,
@@ -109,6 +115,10 @@ impl Session {
             bubbles: Vec::new(),
             solved_at: HashMap::new(),
         }
+    }
+
+    pub fn with_groups(self, groups: Vec<Group>) -> Self {
+        Self { groups, ..self }
     }
 
     /// Takes in the latest state.
@@ -463,6 +473,10 @@ pub fn lobby(ui: &mut Ui, session: &mut Session, view: &View, host: bool, addres
                     col[0].add_space(8.0);
                     plate(&mut col[0], |ui| settings_panel(ui, session, view, setup));
                 }
+                if host {
+                    plate(&mut col[1], |ui| category_panel(ui, &session.groups, setup));
+                    col[1].add_space(8.0);
+                }
                 plate(&mut col[1], |ui| how_to_play(ui, host, setup));
             });
             ui.add_space(12.0);
@@ -518,7 +532,53 @@ fn invite_panel(ui: &mut Ui, session: &Session, address: &str) {
     ui.label(RichText::new(text).color(MUTED));
 }
 
-fn settings_panel(ui: &mut Ui, session: &Session, view: &View, setup: &mut Setup) {
+/// Where the host chooses what each round is about.
+fn category_panel(ui: &mut Ui, groups: &[Group], setup: &mut Setup) {
+    heading(ui, &art().clue, "Categories");
+    ui.horizontal(|ui| {
+        ui.selectable_value(&mut setup.choosing, false, "Random");
+        ui.selectable_value(&mut setup.choosing, true, "Choose for each round");
+    });
+    if !setup.choosing {
+        ui.label(RichText::new("A surprise category every round, with no repeats.").color(MUTED));
+        return;
+    }
+    ui.add_space(4.0);
+    let across = if ui.available_width() > 420.0 { 2 } else { 1 };
+    let width = ui.available_width() / across as f32 - 68.0;
+    egui::Grid::new("categories").num_columns(across * 2).min_col_width(20.0).spacing(vec2(8.0, 8.0)).show(ui, |ui| {
+        for (i, choice) in setup.categories.iter_mut().take(setup.rounds as usize).enumerate() {
+            ui.label(RichText::new(format!("Round {}", i + 1)).font(semibold(14.0)));
+            category_picker(ui, i, groups, choice, width);
+            if (i + 1) % across == 0 {
+                ui.end_row();
+            }
+        }
+    });
+    ui.label(RichText::new("Rounds left on Random get a surprise category.").color(MUTED));
+}
+
+/// A drop-down list of every category. Returns true when the choice changes.
+fn category_picker(ui: &mut Ui, id: usize, groups: &[Group], choice: &mut Option<String>, width: f32) -> bool {
+    let before = choice.clone();
+    let shown = choice.clone().unwrap_or_else(|| "Random".into());
+    egui::ComboBox::from_id_salt(("category", id)).selected_text(shown).width(width).height(360.0).truncate().show_ui(ui, |ui| {
+        ui.set_min_width(230.0);
+        ui.selectable_value(choice, None, RichText::new("Random").font(semibold(15.0)).color(ACCENT));
+        for extra in [false, true] {
+            if extra && groups.iter().any(|g| g.extra) {
+                ui.add_space(6.0);
+                ui.label(RichText::new("History and legends").size(13.0).color(MUTED));
+            }
+            for g in groups.iter().filter(|g| g.extra == extra) {
+                ui.selectable_value(choice, Some(g.name.clone()), &g.name);
+            }
+        }
+    });
+    *choice != before
+}
+
+fn settings_panel(ui: &mut Ui, session: &mut Session, view: &View, setup: &mut Setup) {
     heading(ui, &art().settings, "Game settings");
     ui.horizontal(|ui| {
         ui.selectable_value(&mut setup.mode, Mode::Voice, "Voice chat");
@@ -540,7 +600,10 @@ fn settings_panel(ui: &mut Ui, session: &Session, view: &View, setup: &mut Setup
     let ready = view.players.len() >= 2 || setup.mode == Mode::Computer;
     let size = vec2(ui.available_width(), 50.0);
     if ui.add_enabled(ready, primary("Start game").min_size(size).font(21.0)).clicked() {
-        session.client.send(ToServer::Start { mode: setup.mode, rounds: setup.rounds, turn_secs: setup.turn_secs });
+        let mut categories = if setup.choosing { setup.categories.clone() } else { Vec::new() };
+        categories.resize(setup.rounds as usize, None);
+        session.plan = categories.clone();
+        session.client.send(ToServer::Start { mode: setup.mode, rounds: setup.rounds, turn_secs: setup.turn_secs, categories });
     }
     if !ready {
         ui.label(RichText::new("Waiting for another player").color(MUTED));
@@ -970,6 +1033,28 @@ pub fn reveal(ui: &mut Ui, session: &mut Session, view: &View, host: bool) {
             session.client.send(ToServer::Next);
         }
     });
+
+    if host && !last && !session.groups.is_empty() {
+        let next = view.round as usize;
+        let middle = bottom.top() + 26.0;
+        let right = area.center().x - 115.0 - 18.0;
+        let label = pos2(right - 226.0, middle);
+        ui.painter().text(label, Align2::RIGHT_CENTER, "Next category", semibold(15.0), TEXT);
+        let mut choice = session.plan.get(next).cloned().flatten();
+        let spot = Rect::from_min_max(pos2(right - 216.0, middle - 17.0), pos2(right, middle + 17.0));
+        let changed = ui
+            .scope_builder(UiBuilder::new().max_rect(spot).layout(Layout::left_to_right(Align::Center)), |ui| {
+                category_picker(ui, next, &session.groups, &mut choice, 216.0)
+            })
+            .inner;
+        if changed {
+            if session.plan.len() <= next {
+                session.plan.resize(next + 1, None);
+            }
+            session.plan[next] = choice.clone();
+            session.client.send(ToServer::Choose { round: next as u32 + 1, category: choice });
+        }
+    }
 
     // Clicking a card opens its details here too.
     let focus = session.board.focus.and_then(|f| view.players.iter().find(|p| p.id == f));

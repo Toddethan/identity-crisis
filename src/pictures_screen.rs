@@ -6,13 +6,12 @@ use eframe::egui::{self, vec2, Button, Color32, CornerRadius, FontId, Rect, Rich
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::mpsc::{self, Receiver, Sender};
-use identity_crisis::characters::{simplify, Database, Pack};
+use identity_crisis::characters::{simplify, Database};
 use identity_crisis::pictures;
 
 type Loaded = (usize, u32, Option<image::RgbaImage>);
 
 pub struct PicturesScreen {
-    pack: Pack,
     names: Vec<String>,
     /// Section titles, each with its characters.
     sections: Vec<(String, Vec<usize>)>,
@@ -30,8 +29,8 @@ pub struct PicturesScreen {
 }
 
 impl PicturesScreen {
-    pub fn open(pack: Pack, ctx: &egui::Context) -> Result<Self, String> {
-        let db = Database::load(pack)?;
+    pub fn open(ctx: &egui::Context) -> Result<Self, String> {
+        let db = Database::load_all()?;
         let names = db.names();
         // The first groups say where characters are from and don't overlap, so
         // they make good sections. Stop when they start to repeat people.
@@ -45,9 +44,11 @@ impl PicturesScreen {
             placed.extend(members.iter().copied());
             sections.push((group.name.clone(), members));
         }
-        let rest: Vec<usize> = (0..names.len()).filter(|i| !placed.contains(i)).collect();
-        if !rest.is_empty() {
-            sections.push(("Everyone else".into(), rest));
+        for (title, everyone) in [("Everyone else", db.everyone(false)), ("History and legends", db.everyone(true))] {
+            let rest: Vec<usize> = everyone.into_iter().filter(|i| placed.insert(*i)).collect();
+            if !rest.is_empty() {
+                sections.push((title.into(), rest));
+            }
         }
         let (jobs, todo) = mpsc::channel::<(usize, u32, PathBuf)>();
         let (done, loaded) = mpsc::channel();
@@ -61,7 +62,6 @@ impl PicturesScreen {
             }
         });
         Ok(Self {
-            pack,
             files: pictures::find(&names),
             names,
             sections,
@@ -268,10 +268,6 @@ impl PicturesScreen {
         if let Err(e) = opened {
             self.message = Some((format!("Could not open the pictures folder: {e}"), CORAL));
         }
-    }
-
-    pub fn pack(&self) -> Pack {
-        self.pack
     }
 }
 
