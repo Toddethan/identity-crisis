@@ -1,7 +1,7 @@
 //! Music and sound effects.
 //!
-//! The sounds are made by `assets/sounds/make_sounds.py`. Everything is mixed
-//! here, and handed to the speakers by a thread of its own.
+//! The menu song is Skyline Lounge. `assets/sounds/make_sounds.py` makes the
+//! rest. Everything is mixed here, and handed to the speakers by a thread of its own.
 
 use std::path::PathBuf;
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard};
@@ -371,9 +371,9 @@ mod tests {
         for (i, clip) in mixer.effects.iter().enumerate() {
             assert!(clip.as_ref().is_some_and(|c| c.len() > 4_000), "effect {i}");
         }
-        // 40 bars at 116 and 84 beats a minute, to the sample.
+        // 80 bars at 113 beats a minute and 40 at 84, to the sample.
         let lengths: Vec<usize> = mixer.songs.iter().map(|s| s.clip.as_ref().unwrap().len()).collect();
-        assert_eq!(lengths, [3_649_655, 5_040_000]);
+        assert_eq!(lengths, [7_493_097, 5_040_000]);
         assert_eq!(loudest(&run(&mut mixer, 0.5, 48_000.0)), 0.0, "silent until asked");
         for effect in [Effect::Click, Effect::Turn, Effect::Fanfare] {
             mixer.play(effect, 0.5, 1.0, 0.0);

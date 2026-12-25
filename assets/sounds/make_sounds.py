@@ -1,4 +1,6 @@
-"""Composes the game's music and sound effects from scratch.
+"""Composes the in-game music and the sound effects from scratch.
+
+The menu music, menu.ogg, is a finished song and isn't made here.
 
 Everything here is original and made with math, so there are no samples to
 license. Run `python make_sounds.py` in this folder to rebuild the .ogg files.
@@ -127,12 +129,6 @@ def pad(note, length, vel=1.0):
     return np.stack(sides)
 
 
-def snap():
-    t = times(0.2)
-    x = sum(a * np.exp(-np.maximum(t - d, 0) * 95) * (t >= d) for d, a in ((0, 0.5), (0.011, 1)))
-    return filt("bandpass", (1500, 3600), rng.normal(size=t.size)) * x * 1.5
-
-
 def hat(vel, decay=60):
     t = times(0.16)
     return filt("highpass", 7200, rng.normal(size=t.size)) * np.exp(-t * decay) * vel
@@ -219,125 +215,6 @@ CHORDS = {
     "F": ("F2", "C2", ["E3", "A3", "C4", "G4"]),
     "Asus": ("A2", "E2", ["G3", "B3", "D4", "E4"]),
 }
-
-A_CHORDS = [["Dm9"], ["Dm6"], ["Gm9"], ["A7"], ["Dm9"], ["Bb"], ["Em", "A7"], ["Dm6"]]
-B_CHORDS = [["Gm9"], ["C9"], ["F"], ["Bb"], ["Em"], ["A7"], ["Dm9"], ["A7"]]
-
-# (bar, beat, length, note). The tune asks a question, then answers it.
-A_TUNE = [
-    (0, 0, 0.5, "D5"), (0, 0.5, 0.5, "F5"), (0, 1, 1, "A5"), (0, 2.5, 0.5, "G#5"), (0, 3, 1, "A5"),
-    (1, 1.5, 0.5, "F5"), (1, 2, 1.5, "D5"),
-    (2, 0, 0.5, "D5"), (2, 0.5, 0.5, "G5"), (2, 1, 1, "Bb5"), (2, 2.5, 0.5, "A5"), (2, 3, 1, "Bb5"),
-    (3, 1.5, 0.5, "G5"), (3, 2, 1, "E5"), (3, 3, 1, "C#5"),
-    (4, 0, 0.5, "D5"), (4, 0.5, 0.5, "F5"), (4, 1, 1, "A5"), (4, 2.5, 0.5, "G#5"), (4, 3, 1, "A5"),
-    (5, 0, 1, "D6"), (5, 1.5, 0.5, "Bb5"), (5, 2, 0.5, "A5"), (5, 2.5, 0.5, "G5"), (5, 3, 1, "F5"),
-    (6, 0, 0.5, "G5"), (6, 0.5, 0.5, "Bb5"), (6, 1, 0.5, "G5"), (6, 1.5, 0.5, "E5"),
-    (6, 2, 0.5, "C#5"), (6, 2.5, 0.5, "E5"), (6, 3, 0.5, "Bb4"), (6, 3.5, 0.5, "A4"),
-    (7, 0, 1.5, "D5"), (7, 2.5, 0.5, "A4"), (7, 3, 0.5, "D5"),
-]  # fmt: skip
-B_TUNE = [
-    (0, 0, 1.4, "Bb5"), (0, 1.5, 0.45, "A5"), (0, 2, 0.95, "G5"), (0, 3, 0.95, "F5"),
-    (1, 0, 1.8, "E5"), (1, 2, 0.95, "G5"), (1, 3, 0.95, "Bb5"),
-    (2, 0, 1.4, "A5"), (2, 1.5, 0.45, "G5"), (2, 2, 0.95, "F5"), (2, 3, 0.95, "E5"),
-    (3, 0, 2.2, "D5"), (3, 2.5, 0.45, "F5"), (3, 3, 0.95, "A5"),
-    (4, 0, 1.4, "G5"), (4, 1.5, 0.45, "F5"), (4, 2, 0.95, "E5"), (4, 3, 0.95, "D5"),
-    (5, 0, 0.95, "C#5"), (5, 1, 0.95, "E5"), (5, 2, 0.95, "G5"), (5, 3, 0.95, "Bb5"),
-    (6, 0, 3.2, "A5"),
-    (7, 1.5, 0.45, "E5"), (7, 2, 0.45, "G5"), (7, 2.5, 0.45, "E5"), (7, 3, 0.8, "C#5"),
-]  # fmt: skip
-
-
-def chord_at(chords, bar, beat):
-    parts = chords[bar % len(chords)]
-    return parts[int(beat // (4 / len(parts)))]
-
-
-def walk(song, start, chords, gain, following):
-    """A walking bass line that steps into each new chord."""
-    for bar in range(8):
-        parts = chords[bar]
-        after = chords[bar + 1][0] if bar < 7 else following
-        for i, name in enumerate(parts):
-            root, fifth, _ = CHORDS[name]
-            target = midi(CHORDS[parts[i + 1] if i + 1 < len(parts) else after][0])
-            at = start + bar * 4 + i * 4 / len(parts)
-            lead = target - 1 if midi(root) < target else target + 1
-            if len(parts) == 2:
-                line = [(0, midi(root)), (1, lead)]
-            else:
-                line = [(0, midi(root)), (1, midi(fifth)), (2, midi(root) + (12 if midi(root) < 41 else 0)), (3, lead)]
-            for beat, note in line:
-                song.put(at + beat, bass(note, song.beat * 0.86, 1.0 if beat == 0 else 0.85), gain, 0, 0.05)
-            if bar % 4 == 3 and len(parts) == 1:
-                song.put(at + 2.5, bass(midi(root), song.beat * 0.25, 0.5), gain, 0, 0.05)
-
-
-def groove(song, start, bars, full):
-    for bar in range(bars):
-        at = start + bar * 4
-        for beat in (1, 3):
-            song.put(at + beat, snap(), 0.40, 0.15, 0.5)
-        if full:
-            for beat, vel in ((0, 0.5), (1, 0.8), (1.5, 0.45), (2, 0.5), (3, 0.8), (3.5, 0.45)):
-                song.put(at + beat, hat(vel), 0.20, -0.3, 0.12)
-            song.put(at, kick(1.0), 0.40, 0, 0.02)
-            song.put(at + 2.5, kick(0.6), 0.40, 0, 0.02)
-            for beat in (1, 3):
-                song.put(at + beat, brush(0.8), 0.30, -0.1, 0.3)
-        else:
-            song.put(at, kick(0.8), 0.42, 0, 0.02)
-            song.put(at + 3.5, hat(0.4), 0.20, -0.3, 0.12)
-
-
-def comp(song, start, chords, gain, hits=((0, 0.9), (1.5, 0.35))):
-    for bar in range(8):
-        for beat, length in hits:
-            for i, note in enumerate(CHORDS[chord_at(chords, bar, beat)][2]):
-                song.put(start + bar * 4 + beat, keys(note, length * song.beat, 0.8), gain, -0.25 + 0.12 * i, 0.25)
-        if len(chords[bar]) == 2:
-            for i, note in enumerate(CHORDS[chords[bar][1]][2]):
-                song.put(start + bar * 4 + 2, keys(note, song.beat * 0.9, 0.8), gain, -0.25 + 0.12 * i, 0.25)
-
-
-def tune(song, start, notes, instrument, gain, pan=0.0, shift=0, echo=0.35):
-    for bar, beat, length, note in notes:
-        vel = 1.0 if beat in (0, 1, 3) else 0.85
-        song.put(start + bar * 4 + beat, instrument(midi(note) + shift, length * song.beat, vel), gain, pan, echo)
-
-
-def menu_music():
-    song = Song(116, 40, swing=0.62)
-    # A sneaky start: bass and finger snaps, with a hint of the tune.
-    walk(song, 0, A_CHORDS, 0.27, "Dm9")
-    groove(song, 0, 8, False)
-    for bar in (1, 3, 5):
-        name = A_CHORDS[bar][0]
-        for i, note in enumerate(CHORDS[name][2][1:]):
-            song.put(bar * 4 + 2.5 + i * 0.5, vibes(midi(note) + 12, 0.6), 0.20, 0.3, 0.6)
-    for i, note in enumerate(["A4", "C#5", "E5", "G5"]):
-        song.put(7 * 4 + 2 + i * 0.5, marimba(note, 0.4), 0.26, 0.1, 0.4)
-    for part, (chords, notes) in enumerate([(A_CHORDS, A_TUNE), (A_CHORDS, A_TUNE), (B_CHORDS, B_TUNE), (A_CHORDS, A_TUNE)]):
-        start = 32 + part * 32
-        walk(song, start, chords, 0.26, "Gm9" if part == 1 else "Dm9")
-        groove(song, start, 8, True)
-        comp(song, start, chords, 0.105)
-        if part == 2:
-            tune(song, start, notes, whistle, 0.15, 0.05, 0, 0.45)
-            for bar in range(8):
-                voicing = CHORDS[chords[bar][0]][2]
-                for i in range(8):
-                    note = voicing[[0, 1, 2, 3, 2, 1, 2, 1][i]]
-                    song.put(start + bar * 4 + i * 0.5, pizz(note, 0.3, 0.9 if i % 2 == 0 else 0.6), 0.15, 0.4, 0.3)
-        else:
-            tune(song, start, notes, marimba, 0.30, 0.08)
-        if part in (1, 3):
-            # Plucked strings answer in the gaps.
-            for bar, beat, note in ((1, 3, "A4"), (1, 3.5, "B4"), (3, 0, "G4"), (3, 0.5, "Bb4"), (5, 0, "D4"), (5, 1, "F4"), (7, 1.5, "F4"), (7, 2, "E4")):
-                song.put(start + bar * 4 + beat, pizz(note, 0.3), 0.25, -0.45, 0.4)
-        if part == 3:
-            tune(song, start, notes, vibes, 0.075, 0.35, 12, 0.6)
-    return song.mix(0.15)
-
 
 def game_music():
     """Calm and sparse, so people can talk over it."""
@@ -538,8 +415,6 @@ def save(name, sound, quality):
 
 if __name__ == "__main__":
     wanted = sys.argv[1:]
-    if not wanted or "menu" in wanted:
-        save("menu", menu_music(), 5)
     if not wanted or "game" in wanted:
         save("game", game_music(), 4)
     if not wanted or "effects" in wanted:

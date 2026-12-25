@@ -46,8 +46,9 @@ shows your own character. You can add more bots in the lobby.
 **Sound** has separate volumes for the music, the sound effects and the bells that
 say it's your turn. The game remembers them.
 
-The music and sounds were composed for this game by
-`assets/sounds/make_sounds.py`, which rebuilds them after you change it.
+The menu music is Skyline Lounge by dreamyBoulevard87. The in-game music and
+sounds are made by `assets/sounds/make_sounds.py`, which rebuilds them after you
+change it.
 
 ## Add pictures
 
