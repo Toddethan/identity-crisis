@@ -1,7 +1,7 @@
 //! Music and sound effects.
 //!
-//! The menu song is Skyline Lounge. `assets/sounds/make_sounds.py` makes the
-//! rest. Everything is mixed here, and handed to the speakers by a thread of its own.
+//! The songs are Skyline Lounge and Shuffling Cards. `assets/sounds/make_sounds.py`
+//! makes the rest. Everything is mixed here, and handed to the speakers by a thread of its own.
 
 use std::path::PathBuf;
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard};
@@ -51,6 +51,8 @@ const TRACKS: [&[u8]; 2] = [include_bytes!("../assets/sounds/menu.ogg"), include
 /// How loud each kind of sound is, from 0 to 1.
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub struct Volume {
+    /// Turns everything up or down together.
+    pub all: f32,
     pub music: f32,
     pub effects: f32,
     /// The bells that say it's your turn.
@@ -60,7 +62,7 @@ pub struct Volume {
 impl Default for Volume {
     fn default() -> Self {
         // Music starts low because people are talking over it.
-        Self { music: 0.45, effects: 0.6, turn: 0.7 }
+        Self { all: 1.0, music: 0.45, effects: 0.6, turn: 0.7 }
     }
 }
 
@@ -77,6 +79,7 @@ impl Volume {
             let Ok(value) = value.trim().parse::<f32>() else { continue };
             let value = if value.is_finite() { (value / 100.0).clamp(0.0, 1.0) } else { continue };
             match name.trim() {
+                "all" => volume.all = value,
                 "music" => volume.music = value,
                 "effects" => volume.effects = value,
                 "turn" => volume.turn = value,
@@ -87,7 +90,8 @@ impl Volume {
     }
 
     fn write(&self) -> String {
-        format!("music={:.0}\neffects={:.0}\nturn={:.0}\n", self.music * 100.0, self.effects * 100.0, self.turn * 100.0)
+        let lines = [("all", self.all), ("music", self.music), ("effects", self.effects), ("turn", self.turn)];
+        lines.map(|(name, level)| format!("{name}={:.0}\n", level * 100.0)).concat()
     }
 
     pub fn load() -> Self {
@@ -145,6 +149,8 @@ pub struct Mixer {
     voices: Vec<Voice>,
     /// Follows `volume.music`, so moving the slider doesn't crackle.
     music_now: f32,
+    /// Follows `volume.all` the same way.
+    all_now: f32,
     /// How far the music is turned down under a big moment.
     duck: f32,
 }
@@ -167,6 +173,7 @@ impl Mixer {
         let step = RATE / rate;
         let glide = (1.0 / (0.03 * rate)) as f32;
         self.music_now += (self.volume.music - self.music_now) * glide;
+        self.all_now += (self.volume.all - self.all_now) * glide;
         let quiet = self.voices.iter().any(|v| matches!(v.effect, Effect::Win | Effect::Fanfare) && v.at > 0.0);
         self.duck += (if quiet { 0.25 } else { 1.0 } - self.duck) * (1.0 / (0.25 * rate)) as f32;
 
@@ -205,7 +212,7 @@ impl Mixer {
             true
         });
         // Rounds off the very loudest moments instead of crackling.
-        out.map(|s| if s.abs() < 0.7 { s } else { s.signum() * (0.7 + 0.3 * ((s.abs() - 0.7) / 0.3).tanh()) })
+        out.map(|s| s * self.all_now * self.all_now).map(|s| if s.abs() < 0.7 { s } else { s.signum() * (0.7 + 0.3 * ((s.abs() - 0.7) / 0.3).tanh()) })
     }
 
     fn play(&mut self, effect: Effect, delay: f32, gain: f32, side: f32) {
@@ -371,9 +378,9 @@ mod tests {
         for (i, clip) in mixer.effects.iter().enumerate() {
             assert!(clip.as_ref().is_some_and(|c| c.len() > 4_000), "effect {i}");
         }
-        // 80 bars at 113 beats a minute and 40 at 84, to the sample.
+        // 80 and 88 bars at 113 beats a minute, to the sample.
         let lengths: Vec<usize> = mixer.songs.iter().map(|s| s.clip.as_ref().unwrap().len()).collect();
-        assert_eq!(lengths, [7_493_097, 5_040_000]);
+        assert_eq!(lengths, [7_493_097, 8_242_407]);
         assert_eq!(loudest(&run(&mut mixer, 0.5, 48_000.0)), 0.0, "silent until asked");
         for effect in [Effect::Click, Effect::Turn, Effect::Fanfare] {
             mixer.play(effect, 0.5, 1.0, 0.0);
@@ -392,12 +399,12 @@ mod tests {
         mixer.track = Some(Track::Game);
         run(&mut mixer, 2.0, 48_000.0);
         assert_eq!((mixer.songs[0].level, mixer.songs[1].level), (0.0, 1.0));
-        mixer.songs[1].at = 5_040_000.0 - 1000.0;
+        mixer.songs[1].at = 8_242_407.0 - 1000.0;
         let across = run(&mut mixer, 0.1, 44_100.0);
         assert!(mixer.songs[1].at < 4_000.0, "back at the start");
         let jump = across.windows(2).map(|w| (w[0][0] - w[1][0]).abs()).fold(0.0, f32::max);
         assert!(jump < 0.08, "no click at the seam: {jump}");
-        mixer.volume.music = 0.0;
+        mixer.volume.all = 0.0;
         run(&mut mixer, 1.0, 48_000.0);
         assert!(loudest(&run(&mut mixer, 0.5, 48_000.0)) < 0.0001);
     }
@@ -405,7 +412,7 @@ mod tests {
     #[test]
     fn everything_at_once_never_crackles() {
         let mut mixer = loaded();
-        mixer.volume = Volume { music: 1.0, effects: 1.0, turn: 1.0 };
+        mixer.volume = Volume { all: 1.0, music: 1.0, effects: 1.0, turn: 1.0 };
         mixer.track = Some(Track::Menu);
         run(&mut mixer, 17.0, 44_100.0);
         for effect in [Effect::Fanfare, Effect::Win, Effect::Turn, Effect::Solved, Effect::Wrong, Effect::Deal, Effect::Flip] {
@@ -416,7 +423,7 @@ mod tests {
 
     #[test]
     fn volume_is_remembered_and_nonsense_ignored() {
-        let volume = Volume { music: 0.2, effects: 0.0, turn: 1.0 };
+        let volume = Volume { all: 0.5, music: 0.2, effects: 0.0, turn: 1.0 };
         assert_eq!(Volume::read(&volume.write()), volume);
         assert_eq!(Volume::read("music=lots\nwhat\nturn=NaN\neffects=900"), Volume { effects: 1.0, ..Default::default() });
     }

@@ -431,7 +431,7 @@ impl App {
                             }
                         });
                     }
-                    sound_button(ui);
+                    sound_controls(ui);
                     if view.phase == Phase::Playing {
                         let text = if self.show_notes { "Hide notes" } else { "Show notes" };
                         if ui.button(text).clicked() {
@@ -537,7 +537,7 @@ impl eframe::App for App {
         let clicked = ctx.output(|o| {
             o.events.iter().any(|event| match event {
                 egui::output::OutputEvent::Clicked(info) => {
-                    !matches!(info.role, egui::Role::Label | egui::Role::TextInput | egui::Role::MultilineTextInput | egui::Role::ListItem)
+                    !matches!(info.role, egui::Role::Label | egui::Role::Slider | egui::Role::TextInput | egui::Role::MultilineTextInput | egui::Role::ListItem)
                 }
                 _ => false,
             })
@@ -568,7 +568,7 @@ impl App {
             }
             let Some(screen) = &mut self.pictures else {
                 self.home(ui);
-                egui::Area::new(egui::Id::unique("sound")).anchor(Align2::RIGHT_TOP, vec2(-16.0, 16.0)).show(&ctx, sound_button);
+                egui::Area::new(egui::Id::unique("sound")).anchor(Align2::RIGHT_TOP, vec2(-16.0, 16.0)).show(&ctx, sound_controls);
                 return self.update_corner(&ctx);
             };
             if screen.show(ui) {
@@ -580,11 +580,34 @@ impl App {
     }
 }
 
-/// Opens the volume sliders.
-fn sound_button(ui: &mut Ui) {
+/// The volume slider, beside a button for finer control.
+fn sound_controls(ui: &mut Ui) {
     let mut volume = sound::volume();
-    let on = volume.music + volume.effects + volume.turn > 0.0;
-    let button = icon_button(ui, &art().audio, "Sound", vec2(98.0, 34.0), on);
+    let on = volume.all > 0.0;
+    Frame::new().fill(PANEL).stroke(Stroke::new(1.0, HOVER)).corner_radius(10).inner_margin(Margin::symmetric(4, 0)).show(ui, |ui| {
+        // Reads left to right even in the right-aligned top bar.
+        ui.allocate_ui_with_layout(vec2(196.0, 36.0), Layout::left_to_right(Align::Center), |ui| {
+            let button = icon_button(ui, &art().audio, "Sound", vec2(92.0, 32.0), on);
+            sound_menu(button, volume);
+            volume = sound::volume();
+            ui.spacing_mut().slider_width = 88.0;
+            ui.visuals_mut().selection.bg_fill = ACCENT;
+            let slider = ui.add(egui::Slider::new(&mut volume.all, 0.0..=1.0).show_value(false).trailing_fill(true));
+            if slider.changed() {
+                sound::set_volume(volume);
+            }
+            if slider.drag_stopped() || (slider.changed() && !slider.dragged()) {
+                volume.save();
+                sound::play_at(Effect::Click, 0.05, 1.0, 0.0);
+            }
+            slider.on_hover_text(format!("Volume {:.0}%", volume.all * 100.0));
+        });
+    });
+}
+
+/// Separate levels for the music and the sounds.
+fn sound_menu(button: egui::Response, mut volume: Volume) {
+    let on = volume.all > 0.0;
     egui::Popup::menu(&button).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).frame(plate_frame()).show(|ui| {
         ui.set_width(250.0);
         let before = volume;
@@ -623,10 +646,10 @@ fn sound_button(ui: &mut Ui) {
             // Unmuting goes back to what it was.
             let earlier = egui::Id::unique("volume before muting");
             if on {
-                ui.data_mut(|d| d.insert_temp(earlier, volume));
-                volume = Volume { music: 0.0, effects: 0.0, turn: 0.0 };
+                ui.data_mut(|d| d.insert_temp(earlier, volume.all));
+                volume.all = 0.0;
             } else {
-                volume = ui.data(|d| d.get_temp(earlier)).unwrap_or_default();
+                volume.all = ui.data(|d| d.get_temp(earlier)).unwrap_or(1.0);
             }
             done = true;
         }

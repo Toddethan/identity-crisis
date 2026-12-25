@@ -1,13 +1,12 @@
-"""Composes the in-game music and the sound effects from scratch.
+"""Makes the sound effects from scratch.
 
-The menu music, menu.ogg, is a finished song and isn't made here.
+The music, menu.ogg and game.ogg, isn't made here.
 
 Everything here is original and made with math, so there are no samples to
 license. Run `python make_sounds.py` in this folder to rebuild the .ogg files.
 Needs numpy, scipy and ffmpeg.
 """
 import subprocess
-import sys
 
 import numpy as np
 from scipy.signal import butter, fftconvolve, lfilter, sosfilt
@@ -114,26 +113,6 @@ def whistle(note, length, vel=1.0):
     return fade_ends((x + breath) * env, 0.004, 0.03) * vel
 
 
-def pad(note, length, vel=1.0):
-    """Slow, soft strings. Returns left and right."""
-    f, t = hz(note), times(length + 1.4)
-    env = np.minimum(1, t / 0.9) * np.where(t > length, np.exp(-(t - length) * 2.6), 1)
-    sides = []
-    for spread in ((-9, 3, 8), (-7, -2, 10)):
-        x = np.zeros(t.size)
-        for cents in spread:
-            g = f * 2 ** (cents / 1200)
-            for k in range(1, 6):
-                x += np.sin(TAU * g * k * t + k * cents) / k ** 2.1
-        sides.append(fade_ends(x / 3 * env, 0.01, 0.2) * vel)
-    return np.stack(sides)
-
-
-def hat(vel, decay=60):
-    t = times(0.16)
-    return filt("highpass", 7200, rng.normal(size=t.size)) * np.exp(-t * decay) * vel
-
-
 def brush(vel):
     t = times(0.26)
     env = np.minimum(1, t / 0.03) * np.exp(-t * 15)
@@ -150,108 +129,6 @@ def block(note, vel):
     """A soft woodblock, used as a ticking clock."""
     f, t = hz(note), times(0.12)
     return fade_ends((np.sin(TAU * f * t) + 0.4 * np.sin(TAU * f * 2.7 * t)) * np.exp(-t * 60), 0.001) * vel
-
-
-# -------------------------------------------------------------------- Songs
-
-
-class Song:
-    """A loop. Anything ringing past the end carries on at the start, so it
-    repeats without a seam."""
-
-    def __init__(self, bpm, bars, swing=0.5):
-        self.beat = 60 / bpm
-        self.size = int(round(bars * 4 * self.beat * RATE))
-        self.swing = swing
-        self.dry = np.zeros((2, self.size))
-        self.wet = np.zeros((2, self.size))
-
-    def secs(self, beats):
-        whole = np.floor(beats)
-        part = beats - whole
-        # Pushes off-beats later for a shuffle.
-        bent = part * 2 * self.swing if part < 0.5 else self.swing + (part - 0.5) * 2 * (1 - self.swing)
-        return (whole + bent) * self.beat
-
-    def put(self, beats, sound, gain=1.0, pan=0.0, echo=0.2, loose=0.004):
-        at = int((self.secs(beats) + rng.normal() * loose) * RATE)
-        if sound.ndim == 1:
-            angle = (pan + 1) * np.pi / 4
-            sound = np.stack([sound * np.cos(angle), sound * np.sin(angle)]) * 1.25
-        where = (at + np.arange(sound.shape[1])) % self.size
-        self.dry[:, where] += sound * gain
-        self.wet[:, where] += sound * gain * echo
-
-    def mix(self, loud, room=1.5):
-        t = times(room * 1.6)
-        shape = np.exp(-t * 6.9 / room) * np.minimum(1, t / 0.012)
-        out = self.dry.copy()
-        for side in range(2):
-            impulse = filt("bandpass", (220, 5200), rng.normal(size=t.size)) * shape
-            impulse /= np.sqrt((impulse**2).sum())
-            pulse = np.zeros(self.size)
-            pulse[: t.size] = impulse
-            # Multiplying spectra wraps round, just like the loop does.
-            out[side] += np.fft.irfft(np.fft.rfft(self.wet[side]) * np.fft.rfft(pulse), self.size)
-        spectrum = np.fft.rfft(out)
-        freq = np.fft.rfftfreq(self.size, 1 / RATE)
-        spectrum[:, freq < 32] = 0
-        # A little extra air on top.
-        spectrum *= 1 + 0.6 * freq**2 / (freq**2 + 3000.0**2)
-        out = np.fft.irfft(spectrum, self.size)
-        out *= loud / np.sqrt((out**2).mean())
-        return np.tanh(out * 1.1) / 1.1
-
-
-CHORDS = {
-    # name: bass root, fifth, voicing
-    "Dm9": ("D2", "A2", ["F3", "A3", "C4", "E4"]),
-    "Dm6": ("D2", "A2", ["F3", "A3", "B3", "E4"]),
-    "Gm9": ("G2", "D2", ["F3", "Bb3", "D4", "A4"]),
-    "A7": ("A2", "E2", ["G3", "Bb3", "C#4", "E4"]),
-    "Bb": ("Bb2", "F2", ["F3", "A3", "D4", "F4"]),
-    "Em": ("E2", "Bb2", ["G3", "Bb3", "D4", "E4"]),
-    "C9": ("C2", "G2", ["E3", "Bb3", "D4", "G4"]),
-    "F": ("F2", "C2", ["E3", "A3", "C4", "G4"]),
-    "Asus": ("A2", "E2", ["G3", "B3", "D4", "E4"]),
-}
-
-def game_music():
-    """Calm and sparse, so people can talk over it."""
-    song = Song(84, 40, swing=0.54)
-    calm = [["Dm9"], ["Bb"], ["Gm9"], ["Asus"], ["Dm9"], ["F"], ["Gm9"], ["A7"]]
-    lift = [["Bb"], ["C9"], ["F"], ["Dm9"], ["Gm9"], ["C9"], ["Bb"], ["Asus"]]
-    for part, chords in enumerate([calm, calm, lift, calm, calm]):
-        start = part * 32
-        for bar in range(8):
-            at = start + bar * 4
-            root, fifth, voicing = CHORDS[chords[bar][0]]
-            for i, note in enumerate(voicing):
-                song.put(at, pad(note, song.beat * 3.7, 0.8), 0.055, 0, 0.5)
-            song.put(at, bass(root, song.beat * 1.9), 0.19, 0, 0.05)
-            song.put(at + 2.5, bass(root, song.beat * 0.4, 0.6), 0.19, 0, 0.05)
-            song.put(at + 3, bass(fifth, song.beat * 0.8, 0.7), 0.19, 0, 0.05)
-            # The clock.
-            if part != 0 or bar >= 4:
-                for i in range(4):
-                    song.put(at + i, block("A5" if i % 2 == 0 else "E5", 0.7 if i == 0 else 0.5), 0.13, 0.5 if i % 2 else -0.5, 0.5, 0)
-            if part in (1, 2, 4):
-                for beat, vel in ((0.5, 0.4), (1, 0.7), (1.5, 0.4), (2.5, 0.4), (3, 0.7), (3.5, 0.4)):
-                    song.put(at + beat, hat(vel, 85), 0.08, 0.25, 0.1)
-                song.put(at, kick(0.7), 0.22, 0, 0.02)
-                song.put(at + 2, kick(0.45), 0.22, 0, 0.02)
-            # Soft broken chords, busier later on.
-            pattern = [(0, 0), (1.5, 2), (2, 3), (3, 1)] if part % 2 == 0 else [(0, 0), (0.5, 1), (1.5, 3), (2, 2), (3, 1), (3.5, 2)]
-            for beat, i in pattern:
-                song.put(at + beat, keys(voicing[i], song.beat * 1.1, 0.8), 0.15, -0.3 + 0.2 * i, 0.4)
-        # Now and then, a memory of the menu tune.
-        hints = [(1, 1, "A5"), (1, 2, "G5"), (1, 2.5, "F5"), (3, 1, "E5"), (3, 2, "D5"), (5, 1, "C5"), (5, 1.5, "E5"), (5, 2, "A5"), (7, 1, "G5"), (7, 2, "E5"), (7, 3, "C#5")]
-        if part == 2:
-            hints = [(0, 1, "D5"), (0, 2, "F5"), (1, 0, "E5"), (2, 1, "G5"), (2, 2, "A5"), (3, 0, "F5"), (4, 1, "Bb5"), (4, 2, "A5"), (5, 0, "G5"), (6, 1, "F5"), (6, 2, "D5"), (7, 0, "E5")]
-        if part != 0:
-            for bar, beat, note in hints:
-                song.put(start + bar * 4 + beat, vibes(note, song.beat * 1.4, 0.8), 0.13, 0.2 if bar % 2 else -0.2, 0.9)
-    return song.mix(0.11, room=2.4)
 
 
 # ------------------------------------------------------------------ Effects
@@ -303,6 +180,27 @@ def tap(freq, decay, length=0.12):
     return fade_ends(np.sin(TAU * freq * (t + 0.004 * (1 - np.exp(-t * 90)))) * np.exp(-t * decay), 0.001)
 
 
+def blip(note, length):
+    """One character of code: a tiny hollow computer beep."""
+    f, t = hz(note), times(length)
+    x = sum(np.sin(TAU * f * k * t) / k for k in (1, 3, 5) if f * k < 15000)
+    return fade_ends(x * np.exp(-t * 55), 0.001, 0.006)
+
+
+def zap(high, low, length):
+    """A laser-like fall in pitch, with a metallic ring to it."""
+    t = times(length)
+    freq = low + (high - low) * np.exp(-t * 42)
+    p = TAU * np.cumsum(freq) / RATE
+    return fade_ends(np.sin(p + 1.6 * np.exp(-t * 25) * np.sin(p * 1.41)) * np.exp(-t * 26), 0.001)
+
+
+def thump(length):
+    t = times(length)
+    p = TAU * np.cumsum(70 + 130 * np.exp(-t * 60)) / RATE
+    return fade_ends(np.sin(p) * np.exp(-t * 28), 0.002)
+
+
 def paper(vel, low=1800, decay=120):
     t = times(0.09)
     return filt("bandpass", (low, 9000), rng.normal(size=t.size)) * np.exp(-t * decay) * vel
@@ -311,10 +209,16 @@ def paper(vel, low=1800, decay=120):
 def effects():
     made = {}
 
-    x = stereo(0.12)
-    lay(x, 0, tap(620, 70), 1)
-    lay(x, 0, paper(0.25, 2500, 260))
-    made["click"] = finish(x, 0.30)
+    # Buttons: a burst of falling code, ending in a deep digital thump.
+    x = stereo(0.34)
+    for i, note in enumerate(["A6", "E7", "D6", "A5", "E6"]):
+        lay(x, i * 0.017, blip(note, 0.03), 0.62 - 0.07 * i, 0.5 - 0.25 * i)
+    lay(x, 0, zap(2600, 160, 0.13), 0.45)
+    lay(x, 0.012, thump(0.16), 0.9)
+    # The same code again, quieter, like an echo down a corridor.
+    for i, note in enumerate(["E7", "A6", "E6"]):
+        lay(x, 0.115 + i * 0.022, blip(note, 0.03), 0.13, -0.6 + 0.6 * i)
+    made["click"] = finish(airy(x, 0.07, 0.3), 0.34)
 
     x = stereo(0.30)
     lay(x, 0, whoosh(0.17, 900, 5200, 0.7), 1.0)
@@ -414,9 +318,5 @@ def save(name, sound, quality):
 
 
 if __name__ == "__main__":
-    wanted = sys.argv[1:]
-    if not wanted or "game" in wanted:
-        save("game", game_music(), 4)
-    if not wanted or "effects" in wanted:
-        for name, sound in effects().items():
-            save(name, sound, 4)
+    for name, sound in effects().items():
+        save(name, sound, 4)
