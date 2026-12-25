@@ -117,7 +117,15 @@ impl Drop for Server {
 
 impl Server {
     pub fn start(port: u16, db: Database, host_name: &str) -> io::Result<Self> {
-        let listener = TcpListener::bind(("0.0.0.0", port))?;
+        Self::launch(TcpListener::bind(("0.0.0.0", port))?, db, Some(host_name))
+    }
+
+    /// A game only this computer can join, for playing with bots.
+    pub fn start_private(db: Database) -> io::Result<Self> {
+        Self::launch(TcpListener::bind(("127.0.0.1", 0))?, db, None)
+    }
+
+    fn launch(listener: TcpListener, db: Database, announce_as: Option<&str>) -> io::Result<Self> {
         listener.set_nonblocking(true)?;
         let port = listener.local_addr()?.port();
         let stop = Arc::new(AtomicBool::new(false));
@@ -133,8 +141,8 @@ impl Server {
             let (stop, players) = (stop.clone(), players.clone());
             thread::spawn(move || run_game(db, events, inbox, host_key, stop, players))
         };
-        {
-            let (stop, name) = (stop.clone(), host_name.to_string());
+        if let Some(name) = announce_as {
+            let (stop, name) = (stop.clone(), name.to_string());
             thread::spawn(move || answer_finders(name, port, stop, players));
         }
         Ok(Self { port, host_key, stop, game: Some(game) })

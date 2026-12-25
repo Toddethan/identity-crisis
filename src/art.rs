@@ -10,18 +10,15 @@ pub struct Art {
     pub banner: TextureHandle,
     pub logo: TextureHandle,
     pub ask: TextureHandle,
-    pub guess: TextureHandle,
     pub clue: TextureHandle,
     pub timer: TextureHandle,
     pub rank: TextureHandle,
     pub lobby: TextureHandle,
     pub settings: TextureHandle,
     pub audio: TextureHandle,
-    pub reveal: TextureHandle,
     pub grid: TextureHandle,
     pub masks: TextureHandle,
     pub shards: TextureHandle,
-    pub prints: TextureHandle,
 }
 
 static ART: OnceLock<Art> = OnceLock::new();
@@ -47,18 +44,15 @@ pub fn load(ctx: &egui::Context) {
         banner: file!("banner", smooth),
         logo: file!("logo", smooth),
         ask: file!("ask", smooth),
-        guess: file!("guess", smooth),
         clue: file!("clue", smooth),
         timer: file!("timer", smooth),
         rank: file!("rank", smooth),
         lobby: file!("lobby", smooth),
         settings: file!("settings", smooth),
         audio: file!("audio", smooth),
-        reveal: file!("reveal", smooth),
         grid: file!("grid", tiled),
         masks: file!("masks", tiled),
         shards: file!("shards", tiled),
-        prints: file!("prints", tiled),
     });
 
     // Montserrat, falling back to the usual fonts for symbols it lacks.
@@ -143,20 +137,4 @@ pub fn icon_button(ui: &mut Ui, texture: &TextureHandle, text: &str, size: egui:
     let color = if on { crate::app::TEXT } else { crate::app::MUTED };
     ui.painter().text(pos2(icon.right() + 10.0, rect.center().y), Align2::LEFT_CENTER, text, font, color);
     response.on_hover_cursor(egui::CursorIcon::PointingHand)
-}
-
-/// The corner marks from the logo.
-pub fn brackets(painter: &Painter, rect: Rect) {
-    let rect = rect.shrink(9.0);
-    let long = 14.0;
-    for (corner, side, color) in [
-        (rect.right_top(), vec2(-1.0, 1.0), crate::app::ACCENT),
-        (rect.right_bottom(), vec2(-1.0, -1.0), crate::app::ACCENT),
-        (rect.left_top(), vec2(1.0, 1.0), crate::app::HOVER),
-        (rect.left_bottom(), vec2(1.0, -1.0), crate::app::HOVER),
-    ] {
-        let stroke = Stroke::new(1.5, color);
-        painter.line_segment([corner, corner + vec2(side.x * long, 0.0)], stroke);
-        painter.line_segment([corner, corner + vec2(0.0, side.y * long)], stroke);
-    }
 }

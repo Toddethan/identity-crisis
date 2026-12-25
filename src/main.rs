@@ -4,7 +4,9 @@
 mod app;
 mod art;
 mod pictures_screen;
+mod screens;
 mod sound;
+mod table;
 
 fn main() -> eframe::Result {
     identity_crisis::update::clean_up();

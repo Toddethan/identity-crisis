@@ -4,6 +4,7 @@ use std::collections::HashMap;
 use std::io::{Read, Write};
 use std::net::TcpStream;
 use std::time::{Duration, Instant};
+use identity_crisis::bots::Bots;
 use identity_crisis::characters::{Character, Database, Pack};
 use identity_crisis::game::{Mode, Phase, View};
 use identity_crisis::net::{Client, FromServer, Me, Server, ToServer, VERSION};
@@ -185,4 +186,41 @@ fn someone_who_reconnects_replaces_their_old_connection() {
     let watcher = Tester::join(&server, "Watcher", false);
     let names: Vec<&str> = watcher.view().players.iter().map(|p| p.name.as_str()).collect();
     assert_eq!(names, ["Sam", "Watcher"]);
+}
+
+#[test]
+fn bots_play_a_whole_match_and_answer_questions() {
+    let db = Database::built_in(Pack::PopCulture);
+    let server = Server::start_private(db.clone()).unwrap();
+    let mut host = Tester::join(&server, "Me", true);
+    let mut bots = Bots::new(server.port, db.clone(), 0.01);
+    for _ in 0..3 {
+        bots.add();
+    }
+    host.until("bots in", |t| t.view().players.len() == 4);
+    host.client.send(ToServer::Start { mode: Mode::Voice, rounds: 2, turn_secs: 0 });
+    host.until("started", |t| t.view().phase == Phase::Playing);
+
+    let you = host.view().you;
+    std::thread::sleep(Duration::from_millis(200));
+    let me = db.characters.iter().find(|c| Some(&c.name) == bots.peek(you).as_ref()).expect("the bots can see me");
+    assert!(db.questions().all(|q| bots.answer(you, &q.id) == Some(me.has(&q.id))));
+
+    let deadline = Instant::now() + Duration::from_secs(60);
+    let mut passed = None;
+    while host.view().phase != Phase::Final {
+        assert!(Instant::now() < deadline, "the bots never finished");
+        host.read();
+        let v = host.view().clone();
+        if v.phase == Phase::Reveal {
+            // I never guess, so the bots take every point.
+            assert_eq!(v.players.iter().filter(|p| p.solved.is_some()).count(), 3);
+            host.client.send(ToServer::Next);
+            host.until("moved on", |t| t.view().phase != Phase::Reveal);
+        } else if v.turn == Some(you) && passed != Some((v.round, v.log.len())) {
+            passed = Some((v.round, v.log.len()));
+            host.client.send(ToServer::EndTurn);
+        }
+        std::thread::sleep(Duration::from_millis(1));
+    }
 }

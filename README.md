@@ -1,4 +1,4 @@
-![Identity Crisis](assets/banner.webp)
+![Identity Crisis](assets/readme-banner.webp)
 
 # Identity Crisis
 
@@ -28,12 +28,18 @@ are.
   200, 100 and 0. The round ends when only one player is left.
 - **Suggest a question** pops up an idea. Press Yes or No to save the answer under
   **What I know**. **My notes** is for anything else.
-- Click a player to see their character, or **Show answer sheet** for quick yes/no
-  answers.
+- Click a player's card to see their character. Click the picture to enlarge it, or
+  **Show answer sheet** for quick yes/no answers.
 - If your connection drops, click **Rejoin** to get your score and character back.
 
 In **Computer answers** mode, everyone hunts the same hidden character and the
 computer answers the questions. It also works for one player.
+
+## Try it alone
+
+Click **Test with bots** on the main menu. Three bots join a game only you can see.
+They take turns, guess, and answer your suggested questions. **Peek at my card**
+shows your own character. You can add more bots in the lobby.
 
 ## Add pictures
 
@@ -64,7 +70,7 @@ no uptime guarantee.
 
 The lobby code is new for each game. Anyone who has it can join, and players who
 connect directly can see each other's IP address, so share it with people you
-trust. The host can remove a player with the **...** button next to their name.
+trust. The host can remove a player with the **...** button on their card.
 
 ## Work on it in VS Code
 

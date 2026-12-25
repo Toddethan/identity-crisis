@@ -1,5 +1,6 @@
 //! Game rules and networking. The window itself lives in `main.rs` and `app.rs`.
 
+pub mod bots;
 pub mod characters;
 pub mod game;
 pub mod net;
