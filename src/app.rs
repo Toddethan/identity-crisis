@@ -49,6 +49,10 @@ pub struct App {
     me: Me,
     /// The lobby code or address box. Always empty on returning to the menu.
     place: String,
+    /// Nobody has set a name on this computer yet, so the menu asks for one.
+    naming: bool,
+    /// The name box in Settings.
+    new_name: String,
     /// Puts the cursor in the name box when the game opens.
     focus_name: bool,
     /// Where to rejoin after a dropped connection.
@@ -78,7 +82,8 @@ impl App {
         art::load(&cc.egui_ctx);
         apply_theme(&cc.egui_ctx);
         let friends = start_friends(&cc.egui_ctx);
-        let mut me = Me::new("");
+        let mut me = Me::new(&friends.my_name());
+        let naming = me.name.is_empty();
         me.friend = Some(friends.code());
         Self {
             me,
@@ -86,6 +91,8 @@ impl App {
             friends_tried: Instant::now(),
             friends_window: FriendsWindow::default(),
             place: String::new(),
+            naming,
+            new_name: String::new(),
             focus_name: true,
             dropped_from: None,
             current_place: None,
@@ -233,7 +240,7 @@ impl App {
     }
 
     fn entered(&mut self) {
-        self.friends.set_name(&self.me.name);
+        self.keep_name();
         self.error = None;
         self.finder = None;
         self.dropped_from = None;
@@ -323,23 +330,15 @@ impl App {
                         return;
                     }
                 }
-                ui.allocate_ui(vec2(840.0, 40.0), |ui| {
-                    ui.allocate_ui_with_layout(vec2(840.0, 40.0), Layout::left_to_right(Align::Center), |ui| {
-                        ui.label(RichText::new("Your name").size(17.0));
-                        let field = TextEdit::singleline(&mut self.me.name)
-                            .hint_text("Enter your name to host or join")
-                            .char_limit(MAX_NAME)
-                            .desired_width(ui.available_width())
-                            .margin(10);
-                        let field = ui.add(field);
-                        if field.lost_focus() {
-                            self.friends.set_name(&self.me.name);
-                        }
-                        if std::mem::take(&mut self.focus_name) {
-                            field.request_focus();
-                        }
-                    });
-                });
+                if self.naming {
+                    self.first_name(ui);
+                } else {
+                    let mut line = egui::text::LayoutJob::default();
+                    let part = |font, color| egui::TextFormat { font_id: font, color, valign: Align::Center, ..Default::default() };
+                    line.append("Playing as ", 0.0, part(FontId::proportional(18.0), MUTED));
+                    line.append(&self.me.name, 0.0, part(heavy(22.0), ACCENT));
+                    ui.label(line).on_hover_text("You can change your name in Settings");
+                }
                 ui.add_space(16.0);
                 let ready = !self.me.name.trim().is_empty();
                 ui.allocate_ui(vec2(840.0, 300.0), |ui| {
@@ -357,11 +356,58 @@ impl App {
                     }
                     if ui.add(Chunky::new("Settings", seat_color(5)).min_size(vec2(170.0, 42.0))).clicked() {
                         self.settings = true;
+                        self.new_name = self.me.name.clone();
                         self.error = None;
                     }
                 });
             });
         });
+    }
+
+    /// Asks for a name, the first time only.
+    fn first_name(&mut self, ui: &mut Ui) {
+        ui.allocate_ui_with_layout(vec2(840.0, 48.0), Layout::left_to_right(Align::Center), |ui| {
+            ui.label(RichText::new("Your name").size(17.0));
+            let field = TextEdit::singleline(&mut self.me.name)
+                .hint_text("Type your name once and the game remembers it")
+                .char_limit(MAX_NAME)
+                .desired_width(ui.available_width() - 130.0)
+                .margin(10);
+            let field = ui.add(field);
+            if std::mem::take(&mut self.focus_name) {
+                field.request_focus();
+            }
+            let enter = field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+            let ready = !self.me.name.trim().is_empty();
+            let saved = ui.add_enabled(ready, primary("Save").min_size(vec2(92.0, 38.0))).clicked();
+            if ready && (enter || saved) {
+                self.keep_name();
+            }
+        });
+    }
+
+    /// Remembers the name for good.
+    fn keep_name(&mut self) {
+        self.me.name = self.me.name.trim().to_string();
+        if !self.me.name.is_empty() {
+            self.friends.set_name(&self.me.name);
+            self.naming = false;
+        }
+    }
+
+    fn name_settings(&mut self, ui: &mut Ui) {
+        heading(ui, &art().audio, "Your name");
+        ui.horizontal(|ui| {
+            let field = ui.add(TextEdit::singleline(&mut self.new_name).char_limit(MAX_NAME).desired_width(300.0).margin(10));
+            let changed = !self.new_name.trim().is_empty() && self.new_name.trim() != self.me.name;
+            let enter = field.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter));
+            let clicked = ui.add_enabled(changed, primary("Save").min_size(vec2(92.0, 38.0))).clicked();
+            if changed && (enter || clicked) {
+                self.me.name = self.new_name.clone();
+                self.keep_name();
+            }
+        });
+        ui.label(RichText::new("The game remembers this until you change it here.").color(MUTED));
     }
 
     /// The version and update button in the menu's bottom corner.
@@ -425,13 +471,15 @@ impl App {
         ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
             ui.vertical_centered(|ui| {
                 ui.set_max_width(620.0);
-                ui.add_space((ui.available_height() * 0.12).min(110.0));
+                ui.add_space(((ui.available_height() - 640.0) / 2.0).max(0.0));
                 ui.label(RichText::new("Settings").font(heavy(40.0)).color(ACCENT));
                 ui.add_space(12.0);
                 if let Some(error) = &self.error {
                     ui.label(RichText::new(error).color(CORAL));
                     ui.add_space(8.0);
                 }
+                card(ui, |ui| self.name_settings(ui));
+                ui.add_space(12.0);
                 card(ui, |ui| self.picture_settings(ui, &ctx));
                 ui.add_space(12.0);
                 card(ui, |ui| {
@@ -444,6 +492,10 @@ impl App {
                 });
                 ui.add_space(18.0);
                 if ui.add(primary("Back").min_size(vec2(170.0, 44.0))).clicked() || ui.input(|i| i.key_pressed(egui::Key::Escape)) {
+                    if !self.new_name.trim().is_empty() {
+                        self.me.name = self.new_name.clone();
+                        self.keep_name();
+                    }
                     self.settings = false;
                     self.error = None;
                 }

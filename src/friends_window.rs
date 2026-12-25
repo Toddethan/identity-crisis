@@ -161,7 +161,7 @@ impl FriendsWindow {
             let clicked = ui.add_enabled(ready, primary("Add").min_size(vec2(70.0, 34.0)).font(15.0)).clicked();
             if ready && (enter || clicked) {
                 let result = if friends.my_name().is_empty() {
-                    Err("Type your name on the main menu first, so they know who's asking.".into())
+                    Err("Save your name on the main menu first, so they know who's asking.".into())
                 } else {
                     friends.add(&self.code, "New friend")
                 };

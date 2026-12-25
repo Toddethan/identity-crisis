@@ -12,10 +12,12 @@ are.
 
 1. Everyone downloads the game, and presses **Check for updates** if they already
    have it, so all players are on the same version.
-2. One person clicks **Host a game**. If Windows Firewall asks, allow access.
-3. The host reads out the 6-character lobby code, and friends type it under **Join
+2. Type your name the first time you open the game. It's remembered after that, and
+   you can change it in **Settings**.
+3. One person clicks **Host a game**. If Windows Firewall asks, allow access.
+4. The host reads out the 6-character lobby code, and friends type it under **Join
    a game**. On the same network, the game appears there by itself.
-4. The host clicks **Start game**.
+5. The host clicks **Start game**.
 
 ## Rules
 
