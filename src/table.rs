@@ -1,4 +1,4 @@
-//! The card table: cards, seats, turn arrows, speech bubbles and effects.
+//! Drawing the game: cards, seats, turn arrows, speech bubbles and effects.
 
 use crate::app::{ACCENT, BG, CORAL, GOLD, PANEL, TEXT};
 use crate::art::{art, heavy, semibold};
@@ -293,23 +293,10 @@ pub fn room(painter: &Painter, rect: Rect) {
 
 const SQUARE: f32 = 2.7;
 
-/// The table. When `turning`, arrows run around the rim in turn order.
-pub fn table(painter: &Painter, rect: Rect, turning: Option<f64>) {
-    let (center, radius) = (rect.center(), rect.size() / 2.0);
-    let rim = 26.0;
-    for (drop, grow, dark) in [(26.0, 16.0, 50), (14.0, 6.0, 90)] {
-        oval(painter, center + vec2(0.0, drop), radius + Vec2::splat(grow), SQUARE, Color32::from_black_alpha(dark), Color32::from_black_alpha(dark));
-    }
-    let wood = Color32::from_rgb(0x18, 0x22, 0x2B);
-    painter.add(Shape::convex_polygon(oval_line(center, radius, SQUARE), wood, Stroke::new(3.0, Color32::from_rgb(0x34, 0x47, 0x55))));
-    let felt = radius - Vec2::splat(rim);
-    oval(painter, center, felt, SQUARE, Color32::from_rgb(0x1E, 0x8A, 0x66), Color32::from_rgb(0x0C, 0x3B, 0x33));
-    for (width, strength) in [(9.0, 0.12), (5.0, 0.3), (2.0, 1.0)] {
-        painter.add(Shape::closed_line(oval_line(center, felt, SQUARE), Stroke::new(width, ACCENT.gamma_multiply(strength))));
-    }
-    let Some(time) = turning else { return };
+/// Arrows that run past everyone's cards in turn order.
+pub fn turn_arrows(painter: &Painter, rect: Rect, time: f64) {
     const ARROWS: usize = 44;
-    let track = radius - Vec2::splat(rim / 2.0);
+    let (center, track) = (rect.center(), rect.size() / 2.0);
     for i in 0..ARROWS {
         let part = i as f32 / ARROWS as f32;
         // Clockwise on screen, the same way the turns go.
@@ -319,10 +306,9 @@ pub fn table(painter: &Painter, rect: Rect, turning: Option<f64>) {
         let along = (next - spot).normalized();
         let across = along.rot90();
         let wave = (part * 4.0 - time as f32 * 0.7).rem_euclid(1.0);
-        let color = blend(Color32::from_rgb(0x2B, 0x3A, 0x46), ACCENT, wave.powi(3));
-        let stroke = Stroke::new(3.0, color);
-        painter.line_segment([spot - along * 4.0 + across * 6.0, spot + along * 3.0], stroke);
-        painter.line_segment([spot - along * 4.0 - across * 6.0, spot + along * 3.0], stroke);
+        let stroke = Stroke::new(3.5, ACCENT.gamma_multiply(0.1 + 0.9 * wave.powi(3)));
+        painter.line_segment([spot - along * 5.0 + across * 7.0, spot + along * 3.0], stroke);
+        painter.line_segment([spot - along * 5.0 - across * 7.0, spot + along * 3.0], stroke);
     }
 }
 

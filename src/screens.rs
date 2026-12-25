@@ -349,8 +349,6 @@ pub fn lobby(ui: &mut Ui, session: &mut Session, view: &View, host: bool, addres
     let width = (area.height() * 0.17).min((area.width() - 60.0) / count - 18.0).min(130.0);
     let row = width * TALL + 46.0;
     room(ui.painter(), area);
-    let felt = Rect::from_min_max(area.min + vec2(24.0, 14.0 + width * TALL * 0.5), area.max + vec2(-24.0, 60.0));
-    table::table(ui.painter(), felt, None);
 
     for i in 0..count as usize {
         let middle = pos2(area.center().x + (i as f32 - (count - 1.0) / 2.0) * (width + 18.0), area.top() + 16.0 + width * TALL / 2.0);
@@ -524,11 +522,11 @@ pub fn playing(ui: &mut Ui, session: &mut Session, view: &View) {
     let seats = seats(around, others.len());
     let width = seats.cards.first().map_or(0.0, |c| c.width);
     room(ui.painter(), area);
-    let felt = Rect::from_min_max(
+    let track = Rect::from_min_max(
         around.min + vec2((width * 0.4).max(20.0), (width * TALL * 0.5).max(20.0)),
         pos2(around.right() - (width * 0.4).max(20.0), area.bottom() - DOCK * 0.45),
     );
-    table::table(ui.painter(), felt, Some(time));
+    table::turn_arrows(ui.painter(), track, time);
 
     // What's in the middle: a character's details, the questions, or the deck.
     let shown = session.board.focus.and_then(|f| view.players.iter().find(|p| p.id == f)).or(me);
@@ -884,7 +882,6 @@ fn question_row(ui: &mut Ui, text: &str, answer: Option<bool>, my_turn: bool) ->
 pub fn reveal(ui: &mut Ui, session: &mut Session, view: &View, host: bool) {
     let area = ui.max_rect();
     room(ui.painter(), area);
-    table::table(ui.painter(), area.shrink2(vec2(20.0, 16.0)), None);
     let last = view.round >= view.rounds;
     let bottom = Rect::from_min_max(pos2(area.left(), area.bottom() - 88.0), area.max);
     ui.scope_builder(UiBuilder::new().max_rect(bottom).layout(Layout::top_down(Align::Center)), |ui| {
@@ -964,7 +961,6 @@ pub fn reveal(ui: &mut Ui, session: &mut Session, view: &View, host: bool) {
 pub fn final_scores(ui: &mut Ui, session: &Session, view: &View, host: bool) {
     let area = ui.max_rect();
     room(ui.painter(), area);
-    table::table(ui.painter(), Rect::from_min_max(area.min + vec2(20.0, area.height() * 0.5), area.max + vec2(-20.0, 160.0)), None);
     let mut ranked = view.players.clone();
     ranked.sort_by_key(|p| std::cmp::Reverse(p.score));
     let best = ranked.first().map_or(0, |p| p.score);
