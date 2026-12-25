@@ -2,6 +2,7 @@
 
 use crate::app::{paint_portrait, primary, Setup, ACCENT, BG, CORAL, GOLD, GREEN, HOVER, MUTED, RAISED, TEXT};
 use crate::art::{art, heading, heavy, paint_icon, semibold};
+use crate::sound::{self, Effect, Track};
 use crate::table::{
     self, animate, bubble, card_back, card_turning, coin, confetti, ease, name_plate, plate_frame, progress, ribbon, room,
     seat_color, seats, turn_glow, Chunky, Face, Pose, BUBBLE_SECS, CONFETTI_SECS, TALL,
@@ -32,6 +33,8 @@ pub struct Session {
     turn_ends: Option<Instant>,
     /// The full length of this turn in seconds, for the timer ring.
     turn_length: f32,
+    /// The last second of my turn that ticked.
+    ticked: u32,
     /// Characters this player has been shown.
     pub cards: HashMap<usize, Character>,
     pub gallery: Gallery,
@@ -98,6 +101,7 @@ impl Session {
             view: None,
             turn_ends: None,
             turn_length: 0.0,
+            ticked: 0,
             cards: HashMap::new(),
             gallery: Gallery::default(),
             board: Board::default(),
@@ -107,10 +111,10 @@ impl Session {
         }
     }
 
-    /// Takes in the latest state. Returns true when it has just become this
-    /// player's turn.
-    pub fn update(&mut self, view: View, ctx: &egui::Context) -> bool {
+    /// Takes in the latest state.
+    pub fn update(&mut self, view: View, ctx: &egui::Context) {
         let old = self.view.take();
+        self.play_changes(old.as_ref(), &view);
         if view.phase == Phase::Playing
             && (view.round != self.board.round || old.as_ref().is_none_or(|v| matches!(v.phase, Phase::Lobby | Phase::Final)))
         {
@@ -141,7 +145,61 @@ impl Session {
         }
         self.turn_ends = view.turn_ms_left.map(|ms| Instant::now() + Duration::from_millis(ms));
         self.view = Some(view);
-        started
+    }
+
+    /// The music for this screen.
+    pub fn music(&self) -> Option<Track> {
+        match self.view.as_ref().map(|v| v.phase) {
+            Some(Phase::Playing | Phase::Reveal) => Some(Track::Game),
+            // Leaves the fanfare to itself.
+            Some(Phase::Final) if self.began.elapsed().as_secs_f32() < 4.6 => None,
+            _ => Some(Track::Menu),
+        }
+    }
+
+    /// Plays the sounds for whatever is different now.
+    fn play_changes(&self, old: Option<&View>, view: &View) {
+        let new_screen = old.is_none_or(|v| v.phase != view.phase || v.round != view.round);
+        if new_screen {
+            sound::cancel_waiting();
+            match view.phase {
+                Phase::Playing => {
+                    // In step with the dealing in `playing`.
+                    let others = others(view);
+                    let last = (others.len() as f32 - 1.0).max(1.0);
+                    for (i, p) in others.iter().enumerate() {
+                        let (wait, side) = (i as f32 * DEAL_GAP, i as f32 / last * 1.2 - 0.6);
+                        sound::play_at(Effect::Deal, wait + 0.1, 0.8, side);
+                        if view.mode == Mode::Voice && p.playing {
+                            sound::play_at(Effect::Flip, wait + 0.5, 0.6, side);
+                        }
+                    }
+                }
+                Phase::Reveal => {
+                    let cards = if view.mode == Mode::Computer { 1 } else { view.players.iter().filter(|p| p.playing).count() };
+                    for i in 0..cards {
+                        sound::play_at(Effect::Flip, REVEAL_WAIT + i as f32 * REVEAL_GAP + 0.1, 1.0, 0.0);
+                    }
+                }
+                Phase::Final => sound::play(Effect::Fanfare),
+                Phase::Lobby => {}
+            }
+        }
+        let Some(old) = old else { return };
+        if view.players.iter().any(|p| old.players.iter().all(|o| o.id != p.id)) {
+            sound::play(Effect::Join);
+        } else if old.players.iter().any(|o| view.players.iter().all(|p| p.id != o.id)) {
+            sound::play(Effect::Leave);
+        }
+        if view.phase == Phase::Playing && (new_screen || old.turn != view.turn) {
+            // After the deal, so the first turn isn't lost under it.
+            let wait = if new_screen { 0.9 + view.players.len() as f32 * DEAL_GAP } else { 0.0 };
+            if view.turn == Some(view.you) {
+                sound::play_at(Effect::Turn, wait, 1.0, 0.0);
+            } else if !new_screen {
+                sound::play(Effect::Pass);
+            }
+        }
     }
 
     /// Turns what just happened into speech bubbles.
@@ -157,8 +215,14 @@ impl Session {
                 Entry::Note(_) => continue,
             };
             let Some(player) = view.players.iter().find(|p| &p.name == name).map(|p| p.id) else { continue };
-            if matches!(entry, Entry::Solved { .. }) {
-                self.solved_at.insert(player, Instant::now());
+            let mine = player == view.you;
+            match entry {
+                Entry::Solved { .. } => {
+                    self.solved_at.insert(player, Instant::now());
+                    sound::play(if mine { Effect::Win } else { Effect::Solved });
+                }
+                Entry::Wrong { .. } => sound::play_at(Effect::Wrong, 0.0, if mine { 1.0 } else { 0.5 }, 0.0),
+                _ => {}
             }
             self.say(player, words, good);
         }
@@ -188,6 +252,12 @@ impl Session {
     }
 }
 
+/// Seconds between cards being dealt.
+const DEAL_GAP: f32 = 0.09;
+/// Seconds before the first card turns over in the results, and between cards.
+const REVEAL_WAIT: f32 = 0.35;
+const REVEAL_GAP: f32 = 0.25;
+
 /// Everyone else, in the order their turns come after this player's.
 fn others(view: &View) -> Vec<Player> {
     let me = view.players.iter().position(|p| p.id == view.you).unwrap_or(0);
@@ -213,9 +283,12 @@ fn host_menu(ui: &mut Ui, client: &Client, p: &Player, card: Pose) {
 /// Makes a card clickable and lifts it under the pointer.
 fn touch(ui: &Ui, card: Pose, name: &str, id: PlayerId) -> (Pose, bool) {
     let response = ui.interact(card.rect(), ui.scope_id().with(("card", id)), Sense::click());
-    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::Button, true, name));
+    response.widget_info(|| egui::WidgetInfo::labeled(egui::Role::ListItem, true, name));
     let lift = ui.ctx().animate_bool(response.id, response.hovered() || response.has_focus());
     let clicked = response.on_hover_cursor(egui::CursorIcon::PointingHand).clicked();
+    if clicked {
+        sound::play_at(Effect::Flip, 0.0, 0.7, 0.0);
+    }
     (Pose { center: card.center - vec2(0.0, 7.0 * lift), width: card.width * (1.0 + 0.04 * lift), ..card }, clicked)
 }
 
@@ -546,7 +619,7 @@ pub fn playing(ui: &mut Ui, session: &mut Session, view: &View) {
 
     let mut poses = HashMap::new();
     for (i, (p, seat)) in others.iter().zip(&seats.cards).enumerate() {
-        let wait = i as f32 * 0.09;
+        let wait = i as f32 * DEAL_GAP;
         let dealt = ease(progress(session.began, wait, 0.45));
         let asking = view.turn == Some(p.id);
         let (seat, clicked) = touch(ui, *seat, &p.name, p.id);
@@ -657,6 +730,11 @@ fn dock(ui: &mut Ui, session: &mut Session, view: &View, area: Rect, time: f64) 
                 if let Some(ends) = session.turn_ends {
                     let left = ends.saturating_duration_since(Instant::now()).as_secs_f32();
                     table::timer(ui, left, session.turn_length);
+                    let second = left.ceil() as u32;
+                    if my_turn && (1..=5).contains(&second) && second != session.ticked {
+                        sound::play(Effect::Tick);
+                    }
+                    session.ticked = second;
                 }
                 ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                     if my_turn {
@@ -930,7 +1008,7 @@ pub fn reveal(ui: &mut Ui, session: &mut Session, view: &View, host: bool) {
         let x = space.center().x + (place as f32 - (in_row as f32 - 1.0) / 2.0) * step;
         let y = space.top() + (row as f32 + 0.5) * space.height() / rows as f32 - under / 2.0;
         let (pose, clicked) = touch(ui, Pose::new(pos2(x, y), width), &p.name, p.id);
-        let turned = progress(session.began, 0.35 + i as f32 * 0.25, 0.5);
+        let turned = progress(session.began, REVEAL_WAIT + i as f32 * REVEAL_GAP, 0.5);
         if turned < 1.0 {
             animate(ui.ctx());
         }

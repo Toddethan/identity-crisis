@@ -3,7 +3,7 @@
 use crate::art::{self, art, heading, heavy, icon_button, paint_icon, pattern, semibold};
 use crate::pictures_screen::PicturesScreen;
 use crate::screens::{self, Session};
-use crate::sound;
+use crate::sound::{self, Effect, Track, Volume};
 use crate::table::{animate, drifting_cards, filling, initials, plate_frame, room, seat_color, Chunky};
 use eframe::egui::{
     self, vec2, Align, Align2, Button, Color32, CornerRadius, FontId, Frame, Layout, Margin, Rect, RichText, ScrollArea, Sense,
@@ -51,7 +51,6 @@ pub struct App {
     current_place: Option<String>,
     error: Option<String>,
     setup: Setup,
-    muted: bool,
     show_notes: bool,
     update: Option<Update>,
     /// How many characters in the chosen pack have a picture.
@@ -76,7 +75,6 @@ impl App {
             current_place: None,
             error: None,
             setup: Setup { pack: Pack::PopCulture, internet: true, mode: Mode::Voice, rounds: 5, turn_secs: 0 },
-            muted: false,
             show_notes: true,
             update: None,
             picture_count: (0, 0),
@@ -172,9 +170,7 @@ impl App {
             match news {
                 FromServer::Welcome(categories) => session.categories = categories,
                 FromServer::State(view) => {
-                    if session.update(*view, ctx) && !self.muted {
-                        sound::play_chime();
-                    }
+                    session.update(*view, ctx);
                 }
                 FromServer::Card { character, info } => {
                     session.cards.insert(character, info);
@@ -435,14 +431,7 @@ impl App {
                             }
                         });
                     }
-                    let label = if self.muted { "Chime off" } else { "Chime on" };
-                    let chime = icon_button(ui, &art().audio, label, vec2(122.0, 34.0), !self.muted);
-                    if chime.on_hover_text("The sound when it's your turn").clicked() {
-                        self.muted = !self.muted;
-                        if !self.muted {
-                            sound::play_chime();
-                        }
-                    }
+                    sound_button(ui);
                     if view.phase == Phase::Playing {
                         let text = if self.show_notes { "Hide notes" } else { "Show notes" };
                         if ui.button(text).clicked() {
@@ -536,9 +525,32 @@ fn scale(ctx: &egui::Context, on_menu: bool) {
 }
 
 impl eframe::App for App {
-    fn ui(&mut self, ui: &mut Ui, _frame: &mut eframe::Frame) {
+    fn ui(&mut self, ui: &mut Ui, frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
         self.read_network(&ctx);
+        self.screen(ui, frame);
+        sound::music(match &self.session {
+            Some(session) => session.music(),
+            None => Some(Track::Menu),
+        });
+        // Every button in the game clicks. Cards make their own sound.
+        let clicked = ctx.output(|o| {
+            o.events.iter().any(|event| match event {
+                egui::output::OutputEvent::Clicked(info) => {
+                    !matches!(info.role, egui::Role::Label | egui::Role::TextInput | egui::Role::MultilineTextInput | egui::Role::ListItem)
+                }
+                _ => false,
+            })
+        });
+        if clicked {
+            sound::play(Effect::Click);
+        }
+    }
+}
+
+impl App {
+    fn screen(&mut self, ui: &mut Ui, _frame: &mut eframe::Frame) {
+        let ctx = ui.ctx().clone();
         let on_menu = self.session.is_none() && self.pictures.is_none();
         scale(&ctx, on_menu);
         if self.session.is_some() {
@@ -556,6 +568,7 @@ impl eframe::App for App {
             }
             let Some(screen) = &mut self.pictures else {
                 self.home(ui);
+                egui::Area::new(egui::Id::unique("sound")).anchor(Align2::RIGHT_TOP, vec2(-16.0, 16.0)).show(&ctx, sound_button);
                 return self.update_corner(&ctx);
             };
             if screen.show(ui) {
@@ -565,6 +578,65 @@ impl eframe::App for App {
             }
         });
     }
+}
+
+/// Opens the volume sliders.
+fn sound_button(ui: &mut Ui) {
+    let mut volume = sound::volume();
+    let on = volume.music + volume.effects + volume.turn > 0.0;
+    let button = icon_button(ui, &art().audio, "Sound", vec2(98.0, 34.0), on);
+    egui::Popup::menu(&button).close_behavior(egui::PopupCloseBehavior::CloseOnClickOutside).frame(plate_frame()).show(|ui| {
+        ui.set_width(250.0);
+        let before = volume;
+        let mut done = false;
+        egui::Grid::new("volume").num_columns(2).spacing(vec2(12.0, 10.0)).show(ui, |ui| {
+            let rows = [
+                ("Music", &mut volume.music, None),
+                ("Sounds", &mut volume.effects, Some(Effect::Flip)),
+                ("Your turn", &mut volume.turn, Some(Effect::Turn)),
+            ];
+            for (name, level, sample) in rows {
+                ui.label(name);
+                let mut percent = (*level * 100.0).round() as u32;
+                let old = percent;
+                let slider = ui.add(egui::Slider::new(&mut percent, 0..=100).suffix("%"));
+                if percent != old {
+                    *level = percent as f32 / 100.0;
+                }
+                // Lets go: play it, so they hear what they chose.
+                if slider.drag_stopped() || (percent != old && !slider.dragged()) {
+                    done = true;
+                    if let Some(effect) = sample {
+                        sound::play_at(effect, 0.05, 1.0, 0.0);
+                    }
+                }
+                ui.end_row();
+            }
+        });
+        ui.add_space(6.0);
+        let text = if on { "Mute all" } else { "Unmute" };
+        let clicked = ui.horizontal(|ui| {
+            ui.spacing_mut().button_padding = vec2(14.0, 6.0);
+            ui.add(Button::new(text).fill(HOVER)).clicked()
+        });
+        if clicked.inner {
+            // Unmuting goes back to what it was.
+            let earlier = egui::Id::unique("volume before muting");
+            if on {
+                ui.data_mut(|d| d.insert_temp(earlier, volume));
+                volume = Volume { music: 0.0, effects: 0.0, turn: 0.0 };
+            } else {
+                volume = ui.data(|d| d.get_temp(earlier)).unwrap_or_default();
+            }
+            done = true;
+        }
+        if volume != before {
+            sound::set_volume(volume);
+        }
+        if done {
+            volume.save();
+        }
+    });
 }
 
 // ----------------------------------------------------------------- Pictures

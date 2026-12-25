@@ -41,6 +41,14 @@ Click **Test with bots** on the main menu. Three bots join a game only you can s
 They take turns, guess, and answer your suggested questions. **Peek at my card**
 shows your own character. You can add more bots in the lobby.
 
+## Sound
+
+**Sound** has separate volumes for the music, the sound effects and the bells that
+say it's your turn. The game remembers them.
+
+The music and sounds were composed for this game by
+`assets/sounds/make_sounds.py`, which rebuilds them after you change it.
+
 ## Add pictures
 
 Only the host needs pictures. Players get them automatically.

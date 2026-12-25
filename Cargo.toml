@@ -1,6 +1,6 @@
 [package]
 name = "identity-crisis"
-version = "3.2.1"
+version = "3.3.0"
 edition = "2021"
 rust-version = "1.95"
 description = "A multiplayer yes/no guessing game for local networks and the internet"
@@ -16,6 +16,8 @@ fastrand = "2"
 image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "webp", "gif", "bmp"] }
 # Internet play: encrypted connections that work through home routers.
 iroh = { version = "1.7", default-features = false, features = ["tls-ring", "portmapper"] }
+# Reads the music and sound files.
+lewton = "0.10"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 sha2 = "0.11.3"
@@ -29,12 +31,16 @@ iroh = { version = "1.7", default-features = false, features = ["tls-ring", "tes
 [target.'cfg(target_os = "linux")'.dependencies]
 eframe = { version = "0.38", default-features = false, features = ["x11", "wayland"] }
 
-# Windows only: plays the "your turn" chime and finds the mouse during a drag.
+# Windows only: plays sound, and finds the mouse during a drag.
 [target.'cfg(windows)'.dependencies]
+cpal = "0.17"
 rfd = { version = "0.18.0", default-features = false }
-windows-sys = { version = "0.61", features = ["Win32_Media_Audio", "Win32_UI_WindowsAndMessaging", "Win32_Foundation"] }
+windows-sys = { version = "0.61", features = ["Win32_UI_WindowsAndMessaging", "Win32_Foundation"] }
 
-# Keeps picture loading and lobby codes quick in debug builds.
+# Keeps loading pictures and music quick in debug builds.
+[profile.dev.package.lewton]
+opt-level = 3
+
 [profile.dev.package.argon2]
 opt-level = 3
 

@@ -5,11 +5,13 @@ mod app;
 mod art;
 mod pictures_screen;
 mod screens;
+#[cfg_attr(not(windows), allow(dead_code))] // Only Windows has speakers hooked up.
 mod sound;
 mod table;
 
 fn main() -> eframe::Result {
     identity_crisis::update::clean_up();
+    sound::start();
     let options = eframe::NativeOptions {
         renderer: eframe::Renderer::Glow,
         viewport: egui_viewport(),
