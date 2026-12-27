@@ -22,6 +22,11 @@ pub const VERSION: u32 = 3;
 pub const GAME_PORT: u16 = 7878;
 pub const FINDER_PORT: u16 = 7879;
 
+/// How many emotes there are. They're sent by number, counting from 0.
+pub const EMOTES: u8 = 8;
+/// The least time between one player's emotes, so nobody can flood the table.
+const EMOTE_GAP: Duration = Duration::from_millis(500);
+
 const PING_EVERY: Duration = Duration::from_secs(4);
 const GIVE_UP_AFTER: Duration = Duration::from_secs(15);
 const MAX_CONNECTIONS: usize = 40;
@@ -42,6 +47,9 @@ pub enum ToServer {
         /// Lets the other players add this one as a friend.
         #[serde(default)]
         friend: Option<String>,
+        /// Whether this copy understands emotes. Older ones would disconnect.
+        #[serde(default)]
+        emotes: bool,
     },
     /// `categories` has the choice for each round. `None` is random.
     Start { mode: Mode, rounds: u32, turn_secs: u32, categories: Vec<Option<String>> },
@@ -55,6 +63,8 @@ pub enum ToServer {
     /// Asks for the picture of a character this player has been shown. Players
     /// fetch them one at a time, so pictures never hold up the game.
     Picture(usize),
+    /// Shows everyone an emote. Only for hosts whose `View` says they have them.
+    Emote(u8),
     /// The host sends someone away.
     Remove(PlayerId),
     Next,
@@ -76,6 +86,8 @@ pub enum ToPlayer {
     Picture { character: usize, jpeg: Option<String> },
     /// A message for this player alone.
     Notice(String),
+    /// Someone used an emote.
+    Emote { player: PlayerId, emote: u8 },
     Ping,
 }
 
@@ -220,6 +232,9 @@ struct Connection {
     out: SyncSender<String>,
     stream: TcpStream,
     joined: bool,
+    /// Whether their copy understands emotes, and when they last used one.
+    emotes: bool,
+    emoted: Option<Instant>,
     device: u64,
     /// Characters this player has been shown.
     shown: HashSet<usize>,
@@ -254,7 +269,7 @@ fn run_game(
         let mut changed = game.tick(now);
         match event {
             Ok(Event::Connected { id, out, stream }) => {
-                connections.insert(id, Connection { out, stream, joined: false, device: 0, shown: HashSet::new(), waiting: HashSet::new() });
+                connections.insert(id, Connection { out, stream, joined: false, emotes: false, emoted: None, device: 0, shown: HashSet::new(), waiting: HashSet::new() });
             }
             Ok(Event::PictureReady { character, message }) => {
                 for c in connections.values_mut().filter(|c| c.waiting.contains(&character)) {
@@ -285,7 +300,7 @@ fn run_game(
                 let Some(connection) = connections.get_mut(&id) else { continue };
                 match (connection.joined, message) {
                     (_, ToServer::Ping) => {}
-                    (false, ToServer::Hello { version, name, host_key: key, device, friend }) => {
+                    (false, ToServer::Hello { version, name, host_key: key, device, friend, emotes }) => {
                         let result = if removed.contains(&device) && device != 0 {
                             Err("The host removed you from this game.".to_string())
                         } else if version == VERSION {
@@ -298,6 +313,7 @@ fn run_game(
                                 connection.joined = true;
                                 game.set_friend_code(id, friend);
                                 connection.device = device;
+                                connection.emotes = emotes;
                                 changed = true;
                                 let _ = connection.out.try_send(welcome.clone());
                             }
@@ -340,6 +356,17 @@ fn run_game(
                         }
                         changed = true;
                     }
+                    (true, ToServer::Emote(emote)) => {
+                        let ready = connection.emoted.is_none_or(|at| now.duration_since(at) >= EMOTE_GAP);
+                        if emote < EMOTES && ready {
+                            connection.emoted = Some(now);
+                            let message = encode(&ToPlayer::Emote { player: id, emote });
+                            for c in connections.values().filter(|c| c.joined && c.emotes) {
+                                // Not worth disconnecting anyone who's behind.
+                                let _ = c.out.try_send(message.clone());
+                            }
+                        }
+                    }
                     (true, ToServer::Remove(target)) => {
                         if game.may_remove(id, target) {
                             if let Some(c) = connections.remove(&target) {
@@ -367,6 +394,7 @@ fn run_game(
                             | ToServer::Guess(_)
                             | ToServer::Hint
                             | ToServer::Picture(_)
+                            | ToServer::Emote(_)
                             | ToServer::Remove(_)
                             | ToServer::Ping => {}
                         }
@@ -435,6 +463,7 @@ pub enum FromServer {
     Card { character: usize, info: Character },
     Picture { character: usize, jpeg: Option<String> },
     Notice(String),
+    Emote { player: PlayerId, emote: u8 },
     /// The connection is over, with a reason to show the player. `dropped` is
     /// true when a working connection failed, so rejoining makes sense.
     Closed { reason: String, dropped: bool },
@@ -506,7 +535,7 @@ impl Client {
     ) -> Self {
         let (out, lines) = mpsc::channel::<String>();
         let (news, inbox) = mpsc::channel();
-        let hello = ToServer::Hello { version: VERSION, name: me.name.clone(), host_key, device: me.device, friend: me.friend.clone() };
+        let hello = ToServer::Hello { version: VERSION, name: me.name.clone(), host_key, device: me.device, friend: me.friend.clone(), emotes: true };
         let _ = out.send(encode(&hello));
         let address = address.trim().to_string();
         thread::spawn(move || {
@@ -573,6 +602,7 @@ fn listen(
             Ok(ToPlayer::State(view)) => FromServer::State(view),
             Ok(ToPlayer::Card { character, info }) => FromServer::Card { character, info },
             Ok(ToPlayer::Notice(text)) => FromServer::Notice(text),
+            Ok(ToPlayer::Emote { player, emote }) => FromServer::Emote { player, emote },
             Ok(ToPlayer::Picture { character, jpeg }) => FromServer::Picture { character, jpeg },
             Ok(ToPlayer::Refused(reason)) => return (reason, false),
             Err(_) => return (LOST.into(), joined),

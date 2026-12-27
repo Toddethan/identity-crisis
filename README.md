@@ -37,6 +37,9 @@ are.
   **What I know**. **My notes** is for anything else.
 - Click a player's card to see their character. Click the picture to enlarge it, or
   **Show answer sheet** for quick yes/no answers.
+- Click the face by the **Next turn** button, or in the bottom right corner on other
+  screens, to pop an emote on your card for everyone to see. Keys 1 to 8 do the same
+  when you aren't typing.
 - If your connection drops, click **Rejoin** to get your score and character back.
 
 In **Computer answers** mode, everyone hunts the same hidden character and the
@@ -148,6 +151,7 @@ same version is built and tested but not published.
 | `src/online.rs` | Lobby codes and internet connections |
 | `src/pictures.rs` | Saves, finds and shrinks pictures |
 | `src/app.rs` | The window |
+| `src/emotes.rs` | The emotes, drawn by `assets/make_emotes.py` |
 | `src/pictures_screen.rs` | The Add pictures screen |
 | `src/art.rs` | Logo, icons, patterns and fonts from `assets/` |
 | `src/update.rs` | Checks GitHub for new versions and installs them |

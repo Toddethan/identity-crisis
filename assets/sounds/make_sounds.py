@@ -303,6 +303,14 @@ def effects():
         lay(x, at, whistle(note, length), 0.40)
         lay(x, at, vibes(note, length), 0.40, 0.25)
     made["fanfare"] = finish(airy(x, 0.12, 1.6), 0.90)
+
+    # An emote: a soft bubble popping up.
+    x = stereo(0.24)
+    t = times(0.12)
+    rise = TAU * np.cumsum(330 + 520 * (t / 0.12) ** 1.6) / RATE
+    lay(x, 0, fade_ends(np.sin(rise) * np.exp(-t * 16), 0.004), 1.0)
+    lay(x, 0.075, marimba("A5", 0.1), 0.35)
+    made["emote"] = finish(airy(x, 0.05, 0.3), 0.26)
     return made
 
 

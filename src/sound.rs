@@ -44,6 +44,8 @@ effects! {
     Tick "tick",
     /// Timed to the podium: steps at 0.2, 0.6 and 1 s, the winner at 1.6 s.
     Fanfare "fanfare",
+    /// Someone used an emote.
+    Emote "emote",
 }
 
 const TRACKS: [&[u8]; 2] = [include_bytes!("../assets/sounds/menu.ogg"), include_bytes!("../assets/sounds/game.ogg")];

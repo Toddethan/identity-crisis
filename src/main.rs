@@ -3,6 +3,7 @@
 
 mod app;
 mod art;
+mod emotes;
 mod friends_window;
 mod pictures_screen;
 mod screens;

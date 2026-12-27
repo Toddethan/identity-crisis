@@ -14,6 +14,7 @@ struct Tester {
     view: Option<Box<View>>,
     cards: HashMap<usize, Character>,
     notices: Vec<String>,
+    emotes: Vec<(u64, u8)>,
     closed: Option<(String, bool)>,
 }
 
@@ -27,7 +28,7 @@ impl Tester {
     fn connect(server: &Server, me: &Me, host: bool) -> Self {
         let address = format!("127.0.0.1:{}", server.port);
         let client = Client::connect(&address, me, host.then_some(server.host_key), || {});
-        Self { client, view: None, cards: HashMap::new(), notices: Vec::new(), closed: None }
+        Self { client, view: None, cards: HashMap::new(), notices: Vec::new(), emotes: Vec::new(), closed: None }
     }
 
     fn read(&mut self) {
@@ -37,6 +38,7 @@ impl Tester {
                 FromServer::State(v) => self.view = Some(v),
                 FromServer::Card { character, info } => drop(self.cards.insert(character, info)),
                 FromServer::Picture { .. } => {}
+                FromServer::Emote { player, emote } => self.emotes.push((player, emote)),
                 FromServer::Notice(text) => self.notices.push(text),
                 FromServer::Closed { reason, dropped } => self.closed = Some((reason, dropped)),
             }
@@ -150,6 +152,37 @@ fn the_host_can_remove_someone_for_good() {
     let mut again = Tester::connect(&server, &me, false);
     again.until("kept out", |t| t.closed.is_some());
     assert!(again.closed.unwrap().0.contains("removed"));
+}
+
+#[test]
+fn emotes_reach_everyone_who_can_show_them() {
+    let server = server();
+    let mut host = Tester::join(&server, "Host", true);
+    let mut guest = Tester::join(&server, "Guest", false);
+    // A copy from before emotes, which would disconnect if it got one.
+    let mut old = TcpStream::connect(("127.0.0.1", server.port)).unwrap();
+    old.write_all(format!("{{\"Hello\":{{\"version\":{VERSION},\"name\":\"Old\",\"host_key\":null}}}}\n").as_bytes()).unwrap();
+    host.until("all in", |t| t.view().players.len() == 3);
+    assert!(guest.view().emotes);
+
+    let you = guest.view().you;
+    guest.client.send(ToServer::Emote(200)); // no such emote
+    guest.client.send(ToServer::Emote(3));
+    for _ in 0..20 {
+        guest.client.send(ToServer::Emote(4)); // too soon
+    }
+    host.until("seen", |t| !t.emotes.is_empty());
+    guest.until("seen by the sender", |t| !t.emotes.is_empty());
+    std::thread::sleep(Duration::from_millis(600));
+    guest.client.send(ToServer::Emote(7));
+    host.until("seen again", |t| t.emotes.len() > 1);
+    assert_eq!(host.emotes, [(you, 3), (you, 7)]);
+
+    drop(server);
+    let mut heard = String::new();
+    old.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+    let _ = old.read_to_string(&mut heard);
+    assert!(heard.contains("State") && !heard.contains("Emote\""), "{heard}");
 }
 
 #[test]

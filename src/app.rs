@@ -1,6 +1,7 @@
 //! The game window.
 
 use crate::art::{self, art, heading, heavy, icon_button, paint_icon, pattern, semibold};
+use crate::emotes;
 use crate::friends_window::{self, FriendsWindow};
 use crate::pictures_screen::PicturesScreen;
 use crate::screens::{self, Session};
@@ -286,6 +287,7 @@ impl App {
                     session.gallery.busy = false;
                     session.gallery.ask_for_next(&session.client);
                 }
+                FromServer::Emote { player, emote } => session.emotes.show(player, emote),
                 FromServer::Notice(text) => session.board.notice = Some(text),
                 FromServer::Closed { reason, dropped } => {
                     self.error = Some(reason);
@@ -687,6 +689,7 @@ impl App {
         }
         egui::CentralPanel::default().frame(Frame::new().fill(BG)).show(ui, |ui| {
             ui.set_clip_rect(ui.max_rect());
+            session.emotes.spots.clear();
             match view.phase {
                 Phase::Lobby => {
                     let address = session.server.as_ref().map(|s| {
@@ -699,6 +702,7 @@ impl App {
                 Phase::Reveal => screens::reveal(ui, session, &view, host),
                 Phase::Final => screens::final_scores(ui, session, &view, host),
             }
+            emotes::layer(ui, session, &view);
         });
         if leave {
             self.back_to_menu();

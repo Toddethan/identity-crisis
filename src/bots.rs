@@ -5,8 +5,8 @@
 //! eventually guess right. It also lets them answer the real player's questions.
 
 use crate::characters::{Character, Database};
-use crate::game::{Mode, Phase, PlayerId, View};
-use crate::net::{Client, FromServer, Me, ToServer};
+use crate::game::{Entry, Mode, Phase, PlayerId, View};
+use crate::net::{Client, FromServer, Me, ToServer, EMOTES};
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::mpsc::RecvTimeoutError;
@@ -15,6 +15,9 @@ use std::thread;
 use std::time::{Duration, Instant};
 
 const NAMES: [&str; 11] = ["Ada", "Max", "Zoe", "Finn", "Ruby", "Hugo", "Ivy", "Theo", "Nell", "Otis", "Wren"];
+
+/// Ends every bot's name.
+const BOT: &str = " (bot)";
 
 type Seen = Arc<Mutex<HashMap<PlayerId, Character>>>;
 
@@ -42,7 +45,7 @@ impl Bots {
     }
 
     pub fn add(&mut self) {
-        let me = Me::new(&format!("{} (bot)", NAMES[self.count % NAMES.len()]));
+        let me = Me::new(&format!("{}{BOT}", NAMES[self.count % NAMES.len()]));
         self.count += 1;
         let client = Client::connect(&self.address, &me, None, || {});
         let (db, seen, stop, pace) = (self.db.clone(), self.seen.clone(), self.stop.clone(), self.pace);
@@ -78,6 +81,7 @@ fn play(client: &Client, db: &Database, seen: &Seen, stop: &AtomicBool, pace: f3
     let mut view: Option<View> = None;
     let mut plan: Option<(Instant, Step)> = None;
     let mut turns = 0;
+    let mut emote: Option<(Instant, u8)> = None;
     while !stop.load(Ordering::Relaxed) {
         match client.inbox.recv_timeout(Duration::from_millis(20)) {
             Ok(FromServer::Card { character, info }) => drop(cards.insert(character, info)),
@@ -98,10 +102,31 @@ fn play(client: &Client, db: &Database, seen: &Seen, stop: &AtomicBool, pace: f3
                         seen.insert(p.id, card.clone());
                     }
                 }
+                // Now and then, a reaction to a guess.
+                if let Some(old) = view.as_ref().filter(|v| v.round == new.round && new.phase != Phase::Lobby) {
+                    let faces: &[u8] = match new.log.get(old.log.len()..).unwrap_or_default().last() {
+                        Some(Entry::Solved { .. }) => &[2, 3, 5, 6],
+                        Some(Entry::Wrong { .. }) => &[0, 1, 4],
+                        _ => &[],
+                    };
+                    if let Some(face) = fastrand::choice(faces).filter(|_| fastrand::f32() < 0.2) {
+                        emote = Some((wait(0.4, 1.4), *face));
+                    }
+                }
                 view = Some(*new);
+            }
+            // Often answers a real player's emote. Bots ignore each other's.
+            Ok(FromServer::Emote { player, .. }) => {
+                let person = view.as_ref().is_some_and(|v| v.players.iter().any(|p| p.id == player && !p.name.ends_with(BOT)));
+                if person && fastrand::f32() < 0.5 {
+                    emote = Some((wait(0.5, 1.6), fastrand::u8(..EMOTES)));
+                }
             }
             Ok(FromServer::Closed { .. }) | Err(RecvTimeoutError::Disconnected) => return,
             Ok(_) | Err(RecvTimeoutError::Timeout) => {}
+        }
+        if let Some((_, face)) = emote.take_if(|(at, _)| Instant::now() >= *at) {
+            client.send(ToServer::Emote(face));
         }
         let (Some((at, step)), Some(v)) = (plan, &view) else { continue };
         if Instant::now() < at {

@@ -2,6 +2,7 @@
 
 use crate::app::{paint_portrait, primary, Setup, ACCENT, BG, CORAL, GOLD, GREEN, HOVER, MUTED, RAISED, TEXT};
 use crate::art::{art, heading, heavy, paint_icon, semibold};
+use crate::emotes::{self, Emotes};
 use crate::sound::{self, Effect, Track};
 use crate::table::{
     self, animate, bubble, card_back, card_turning, coin, confetti, ease, name_plate, plate_frame, progress, ribbon, room,
@@ -48,6 +49,7 @@ pub struct Session {
     pub cards: HashMap<usize, Character>,
     pub gallery: Gallery,
     pub board: Board,
+    pub emotes: Emotes,
     /// When the current screen or round began, for dealing and flipping.
     began: Instant,
     bubbles: Vec<Bubble>,
@@ -120,6 +122,7 @@ impl Session {
             cards: HashMap::new(),
             gallery: Gallery::default(),
             board: Board::default(),
+            emotes: Emotes::default(),
             began: Instant::now(),
             bubbles: Vec::new(),
             solved_at: HashMap::new(),
@@ -508,6 +511,7 @@ pub fn lobby(ui: &mut Ui, session: &mut Session, view: &View, host: bool, addres
             ui.painter().text(empty.center(), Align2::CENTER_CENTER, "Empty", semibold(14.0), MUTED);
             continue;
         };
+        session.emotes.spots.insert(p.id, pose);
         card_back(ui.painter(), pose);
         if p.host {
             ribbon(ui.painter(), pose, "Host", GOLD);
@@ -519,7 +523,7 @@ pub fn lobby(ui: &mut Ui, session: &mut Session, view: &View, host: bool, addres
         }
     }
 
-    let below = Rect::from_min_max(area.min + vec2(0.0, row + 14.0), area.max).shrink2(vec2(((area.width() - 980.0) / 2.0).max(20.0), 0.0));
+    let below = Rect::from_min_max(area.min + vec2(0.0, row + 14.0), area.max).shrink2(vec2(((area.width() - 980.0) / 2.0).max(66.0), 0.0));
     ui.scope_builder(UiBuilder::new().max_rect(below), |ui| {
         ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
             ui.set_width(ui.available_width() - 4.0);
@@ -787,6 +791,7 @@ pub fn playing(ui: &mut Ui, session: &mut Session, view: &View) {
 
     let mine = dock(ui, session, view, Rect::from_min_max(pos2(area.left(), area.bottom() - DOCK), area.max), time);
     poses.insert(view.you, mine);
+    session.emotes.spots.clone_from(&poses);
 
     session.bubbles.retain(|b| b.said.elapsed().as_secs_f32() < BUBBLE_SECS);
     for b in session.bubbles.iter().filter(|_| !session.board.enlarged) {
@@ -893,6 +898,7 @@ fn dock(ui: &mut Ui, session: &mut Session, view: &View, area: Rect, time: f64) 
                     } else if me.is_some_and(|p| p.host) && ui.button("Skip their turn").clicked() {
                         session.client.send(ToServer::EndTurn);
                     }
+                    emotes::button(ui, session, view);
                     ui.with_layout(Layout::left_to_right(Align::Center), |ui| {
                         let size = (ui.available_width() / 14.0).clamp(15.0, 25.0);
                         ui.add(egui::Label::new(RichText::new(headline).font(heavy(size)).color(color)).truncate());
@@ -1210,10 +1216,11 @@ pub fn reveal(ui: &mut Ui, session: &mut Session, view: &View, host: bool) {
         }
         let name = if p.id == view.you { "You" } else { &p.name };
         name_plate(ui.painter(), pose, name, seat_color(p.id), p.id == view.you);
+        session.emotes.spots.insert(p.id, pose);
     }
 }
 
-pub fn final_scores(ui: &mut Ui, session: &Session, view: &View, host: bool) {
+pub fn final_scores(ui: &mut Ui, session: &mut Session, view: &View, host: bool) {
     let area = ui.max_rect();
     room(ui.painter(), area);
     let mut ranked = view.players.clone();
@@ -1253,6 +1260,7 @@ pub fn final_scores(ui: &mut Ui, session: &Session, view: &View, host: bool) {
             painter.text(pos2(x, floor - 16.0), Align2::CENTER_CENTER, format!("{} points", p.score), semibold(16.0), TEXT);
         }
         let pose = Pose::new(pos2(x, top - 34.0 - card * TALL / 2.0), card);
+        session.emotes.spots.insert(p.id, pose);
         let face = Face { texture: None, name: &p.name, color: seat_color(p.id) };
         card_turning(painter, pose, face, progress(session.began, [1.5, 1.1, 0.7][slot], 0.4));
         if place == 1 && best > 0 && rise >= 1.0 {

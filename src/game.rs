@@ -81,6 +81,9 @@ pub struct View {
     /// Whether this host can give hints. Older ones can't.
     #[serde(default)]
     pub hints: bool,
+    /// Whether this host passes on emotes. Older ones would disconnect.
+    #[serde(default)]
+    pub emotes: bool,
 }
 
 pub struct Game {
@@ -389,6 +392,7 @@ impl Game {
             answers: self.answers.clone(),
             log: self.log.clone(),
             hints: true,
+            emotes: true,
         }
     }
 
