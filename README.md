@@ -118,6 +118,13 @@ The lobby code is new for each game. Anyone who has it can join, and players who
 connect directly can see each other's IP address, so share it with people you
 trust. The host can remove a player with the **...** button on their card.
 
+## Privacy and terms
+
+There are no accounts, ads or tracking. The [privacy policy](PRIVACY.md) says what the
+game keeps and what other players and services can see. The [terms of service](TERMS.md)
+are the rules for using the game. The game asks you to accept both the first time it
+opens, and doesn't go online until you do. You can read them again in **Settings**.
+
 ## Work on it in VS Code
 
 Open this folder in VS Code and install the **rust-analyzer** extension. Rust 1.95
@@ -163,6 +170,7 @@ same version is built and tested but not published.
 | `src/pictures.rs` | Saves, finds and shrinks pictures |
 | `src/app.rs` | The window |
 | `src/discord.rs` | The player's Discord picture |
+| `src/privacy.rs` | Shows `PRIVACY.md` and `TERMS.md` and asks people to accept them. Raise a `version` there to ask again |
 | `src/emotes.rs` | The emotes, drawn by `assets/make_emotes.py` |
 | `src/pictures_screen.rs` | The Add pictures screen |
 | `src/art.rs` | Logo, icons, patterns and fonts from `assets/` |

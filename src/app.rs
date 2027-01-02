@@ -4,6 +4,7 @@ use crate::art::{self, art, heading, heavy, icon_button, paint_icon, pattern, se
 use crate::emotes;
 use crate::friends_window::{self, FriendsWindow};
 use crate::pictures_screen::PicturesScreen;
+use crate::privacy;
 use crate::screens::{self, avatar_texture, Session};
 use crate::sound::{self, Effect, Track, Volume};
 use crate::table::{animate, drifting_cards, filling, initials, medal, plate_frame, room, seat_color, Chunky};
@@ -66,6 +67,8 @@ pub struct App {
     setup: Setup,
     /// The settings page is open.
     settings: bool,
+    /// The privacy policy or the terms, open over the settings page.
+    document: Option<&'static privacy::Document>,
     show_notes: bool,
     update: Option<Update>,
     /// How many characters have a picture.
@@ -84,15 +87,30 @@ pub struct App {
     my_ip: Option<String>,
 }
 
-impl App {
+/// Everything in the window. The game itself, which goes online as soon as it
+/// exists, isn't made until the player has accepted the privacy policy and terms.
+pub struct Root {
+    ask: privacy::Ask,
+    app: Option<App>,
+}
+
+impl Root {
     pub fn new(cc: &eframe::CreationContext<'_>) -> Self {
         art::load(&cc.egui_ctx);
         apply_theme(&cc.egui_ctx);
-        let friends = start_friends(&cc.egui_ctx);
+        let ask = privacy::Ask::new();
+        let app = ask.done().then(|| App::new(&cc.egui_ctx));
+        Self { ask, app }
+    }
+}
+
+impl App {
+    fn new(ctx: &egui::Context) -> Self {
+        let friends = start_friends(ctx);
         let mut me = Me::new(&friends.my_name());
         let naming = me.name.is_empty();
         me.friend = Some(friends.id());
-        let waker = cc.egui_ctx.clone();
+        let waker = ctx.clone();
         Self {
             me,
             discord: Discord::new(move || waker.request_repaint()),
@@ -117,6 +135,7 @@ impl App {
                 categories: vec![None; MAX_ROUNDS as usize],
             },
             settings: false,
+            document: None,
             show_notes: true,
             update: None,
             picture_count: (0, 0),
@@ -538,7 +557,7 @@ impl App {
         ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
             ui.vertical_centered(|ui| {
                 ui.set_max_width(620.0);
-                ui.add_space(((ui.available_height() - if self.discord.available() { 865.0 } else { 730.0 }) / 2.0).max(0.0));
+                ui.add_space(((ui.available_height() - if self.discord.available() { 911.0 } else { 776.0 }) / 2.0).max(0.0));
                 ui.label(RichText::new("Settings").font(heavy(40.0)).color(ACCENT));
                 ui.add_space(12.0);
                 if let Some(error) = &self.error {
@@ -564,8 +583,25 @@ impl App {
                 ui.add_space(12.0);
                 card(ui, |ui| self.update_settings(ui));
                 ui.add_space(12.0);
+                ui.allocate_ui_with_layout(vec2(308.0, 34.0), Layout::left_to_right(Align::Center), |ui| {
+                    ui.spacing_mut().item_spacing.x = 8.0;
+                    if ui.add(Button::new("Privacy policy").min_size(vec2(150.0, 34.0))).clicked() {
+                        self.document = Some(&privacy::PRIVACY);
+                    }
+                    if ui.add(Button::new("Terms of service").min_size(vec2(150.0, 34.0))).clicked() {
+                        self.document = Some(&privacy::TERMS);
+                    }
+                });
+                ui.add_space(12.0);
             });
         });
+        if let Some(document) = self.document {
+            // Escape closes this, not the page behind it.
+            if privacy::reader(&ctx, document) {
+                self.document = None;
+            }
+            return;
+        }
         // Stays put while the page scrolls.
         let back = egui::Area::new(egui::Id::unique("back")).anchor(Align2::LEFT_TOP, vec2(16.0, 16.0)).show(&ctx, |ui| {
             ui.add(primary("Back").min_size(vec2(110.0, 38.0))).clicked()
@@ -801,16 +837,18 @@ fn scale(ctx: &egui::Context, on_menu: bool) {
     }
 }
 
-impl eframe::App for App {
+impl eframe::App for Root {
     fn ui(&mut self, ui: &mut Ui, frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
-        self.read_network(&ctx);
-        self.screen(ui, frame);
-        self.friends_layer(&ctx);
-        sound::music(match &self.session {
-            Some(session) => session.music(),
-            None => Some(Track::Menu),
-        });
+        match &mut self.app {
+            Some(app) => app.show(ui, frame),
+            None => {
+                scale(&ctx, true);
+                if self.ask.show(ui) {
+                    self.app = Some(App::new(&ctx));
+                }
+            }
+        }
         // Every button in the game clicks. Cards make their own sound.
         let clicked = ctx.output(|o| {
             o.events.iter().any(|event| match event {
@@ -827,6 +865,17 @@ impl eframe::App for App {
 }
 
 impl App {
+    fn show(&mut self, ui: &mut Ui, frame: &mut eframe::Frame) {
+        let ctx = ui.ctx().clone();
+        self.read_network(&ctx);
+        self.screen(ui, frame);
+        self.friends_layer(&ctx);
+        sound::music(match &self.session {
+            Some(session) => session.music(),
+            None => Some(Track::Menu),
+        });
+    }
+
     fn screen(&mut self, ui: &mut Ui, _frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
         let on_menu = self.session.is_none() && self.pictures.is_none();

@@ -6,6 +6,7 @@ mod art;
 mod emotes;
 mod friends_window;
 mod pictures_screen;
+mod privacy;
 mod screens;
 #[cfg_attr(not(windows), allow(dead_code))] // Only Windows has speakers hooked up.
 mod sound;
@@ -19,7 +20,7 @@ fn main() -> eframe::Result {
         viewport: egui_viewport(),
         ..Default::default()
     };
-    eframe::run_native("Identity Crisis", options, Box::new(|cc| Ok(Box::new(app::App::new(cc)))))
+    eframe::run_native("Identity Crisis", options, Box::new(|cc| Ok(Box::new(app::Root::new(cc)))))
 }
 
 fn egui_viewport() -> eframe::egui::ViewportBuilder {
