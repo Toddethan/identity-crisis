@@ -140,7 +140,8 @@ fn play(client: &Client, db: &Database, seen: &Seen, stop: &AtomicBool, pace: f3
             }
             Step::Finish => {
                 client.send(ToServer::EndTurn);
-                plan = None;
+                // The last one left keeps the turn. Otherwise the next state clears this.
+                plan = Some((wait(2.5, 4.0), Step::Act));
             }
         }
     }

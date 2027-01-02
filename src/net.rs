@@ -3,7 +3,7 @@
 //! the same messages, carried by `online.rs`.
 
 use crate::characters::{Category, Character, Database};
-use crate::game::{Game, Mode, PlayerId, View};
+use crate::game::{Ending, Game, Mode, PlayerId, View};
 use crate::online::{self, Tunnel};
 use crate::pictures;
 use serde::{de::DeserializeOwned, Deserialize, Serialize};
@@ -52,7 +52,7 @@ pub enum ToServer {
         emotes: bool,
     },
     /// `categories` has the choice for each round. `None` is random.
-    Start { mode: Mode, rounds: u32, turn_secs: u32, categories: Vec<Option<String>> },
+    Start { mode: Mode, rounds: u32, turn_secs: u32, categories: Vec<Option<String>>, ending: Ending },
     /// Changes the category of a coming round.
     Choose { round: u32, category: Option<String> },
     Ask(usize),
@@ -380,9 +380,9 @@ fn run_game(
                     }
                     (true, message) => {
                         match message {
-                            ToServer::Start { mode, rounds, turn_secs, categories } => {
+                            ToServer::Start { mode, rounds, turn_secs, categories, ending } => {
                                 game.choose_all(id, &categories);
-                                game.start(id, mode, rounds, turn_secs, now);
+                                game.start(id, mode, rounds, turn_secs, ending, now);
                             }
                             ToServer::Choose { round, category } => game.choose(id, round, category.as_deref()),
                             ToServer::Ask(question) => game.ask(id, question, now),

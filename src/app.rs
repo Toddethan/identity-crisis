@@ -14,7 +14,7 @@ use eframe::egui::{
 use identity_crisis::bots::Bots;
 use identity_crisis::characters::Database;
 use identity_crisis::friends::{self, Friends, Overview, Place};
-use identity_crisis::game::{Mode, Phase, MAX_NAME, MAX_PLAYERS, MAX_ROUNDS};
+use identity_crisis::game::{Ending, Mode, Phase, MAX_NAME, MAX_PLAYERS, MAX_ROUNDS};
 use identity_crisis::net::{self, Client, Finder, FoundGame, FromServer, Me, Server, ToServer};
 use identity_crisis::online::{self, Invite};
 use identity_crisis::pictures;
@@ -40,6 +40,8 @@ pub struct Setup {
     pub mode: Mode,
     pub rounds: u32,
     pub turn_secs: u32,
+    /// Who has to guess right before a round ends.
+    pub ending: Ending,
     /// Whether the host picks categories. Otherwise they're all random.
     pub choosing: bool,
     /// The category picked for each round. `None` is random.
@@ -103,6 +105,7 @@ impl App {
                 mode: Mode::Voice,
                 rounds: 5,
                 turn_secs: 0,
+                ending: Ending::default(),
                 choosing: false,
                 categories: vec![None; MAX_ROUNDS as usize],
             },

@@ -7,7 +7,7 @@ use iroh::{endpoint::presets, Endpoint, RelayMode};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
 use identity_crisis::characters::{Database, Pack};
-use identity_crisis::game::{Mode, Phase, View};
+use identity_crisis::game::{Ending, Mode, Phase, View};
 use identity_crisis::net::{Client, FromServer, Me, Server, ToServer};
 use identity_crisis::online::{Code, Invite, Network, Status};
 
@@ -61,7 +61,7 @@ fn friends_join_by_code_through_a_relay() {
 
     let friend = Client::join_online(code.clone(), &Me::new("Friend"), network.clone(), || {});
     view_where(&host, "friend joined", |v| v.players.len() == 2);
-    host.send(ToServer::Start { mode: Mode::Voice, rounds: 1, turn_secs: 0, categories: vec![] });
+    host.send(ToServer::Start { mode: Mode::Voice, rounds: 1, turn_secs: 0, categories: vec![], ending: Ending::default() });
     view_where(&friend, "round began", |v| v.phase == Phase::Playing);
     host.send(ToServer::EndTurn);
     view_where(&friend, "friend's turn", |v| v.turn == Some(v.you));

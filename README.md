@@ -29,8 +29,11 @@ are.
   Press **Next turn** when you're done.
 - Wrong guesses cost nothing. Small typos and nicknames are fine.
 - You earn 100 points for each player you beat. With four players that is 300,
-  200, 100 and 0. The round ends when only one player is left.
-- **Hint** gives you one true fact about your character. You get one each round, at
+  200, 100 and 0.
+- The host picks who has to guess it before a round ends: **Only the first**, **All but
+  the last**, or **Everyone**. Points work the same way in all three.
+- **Hint** answers one or two yes/no questions about your character. Hints are picked
+  to be about as strong for everyone, and never leave just one answer. You get one each round, at
   any time, and it takes 10 points off what you earn for that character. Everyone
   sees that you used it, but not what it said.
 - **Suggest a question** pops up an idea. Press Yes or No to save the answer under

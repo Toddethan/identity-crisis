@@ -10,9 +10,11 @@ pub const MAX_PLAYERS: usize = 12;
 pub const MAX_NAME: usize = 18;
 pub const MAX_ROUNDS: u32 = 20;
 const MAX_GUESS: usize = 60;
-/// Points for each rival you beat to the answer.
+/// A hint leaves at least this many characters it could be, when it can.
+const HINT_LEAVES: f32 = 4.0;
 /// Taken off what a player earns for a character once they've had a hint.
 pub const HINT_COST: u32 = 10;
+/// Points for each rival you beat to the answer.
 pub const POINTS_PER_RIVAL: u32 = 100;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -30,6 +32,17 @@ pub enum Mode {
     Voice,
     /// Everyone hunts the same hidden character, and the computer answers.
     Computer,
+}
+
+/// Who has to name their character before a round ends.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub enum Ending {
+    /// The first person to get it ends the round.
+    First,
+    /// The round ends when one person is left.
+    #[default]
+    AllButLast,
+    Everyone,
 }
 
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -91,6 +104,7 @@ pub struct Game {
     players: Vec<Player>,
     phase: Phase,
     mode: Mode,
+    ending: Ending,
     round: u32,
     rounds: u32,
     turn_time: Option<Duration>,
@@ -121,6 +135,7 @@ impl Game {
             players: Vec::new(),
             phase: Phase::Lobby,
             mode: Mode::Voice,
+            ending: Ending::default(),
             round: 0,
             rounds: 5,
             turn_time: None,
@@ -198,7 +213,7 @@ impl Game {
 
     // ---- Host controls ----
 
-    pub fn start(&mut self, id: PlayerId, mode: Mode, rounds: u32, turn_secs: u32, now: Instant) {
+    pub fn start(&mut self, id: PlayerId, mode: Mode, rounds: u32, turn_secs: u32, ending: Ending, now: Instant) {
         if !self.is_host(id) || !matches!(self.phase, Phase::Lobby | Phase::Final) {
             return;
         }
@@ -206,6 +221,7 @@ impl Game {
             return; // nobody to answer the questions
         }
         self.mode = mode;
+        self.ending = ending;
         self.rounds = rounds.clamp(1, MAX_ROUNDS);
         self.turn_time = (turn_secs > 0).then(|| Duration::from_secs(turn_secs.clamp(10, 600).into()));
         self.round = 0;
@@ -293,22 +309,12 @@ impl Game {
         }
     }
 
-    /// Checks a typed guess. A wrong one costs nothing and the turn goes on.
-    /// Returns a message for the guesser alone.
     /// Gives a player their one hint for the round, whoever's turn it is.
     /// Returns a message if there isn't one to give.
     pub fn hint(&mut self, id: PlayerId) -> Option<String> {
         let ready = |p: &&Player| p.playing && p.solved.is_none() && p.hint.is_none();
         let character = self.player(id).filter(ready).filter(|_| self.phase == Phase::Playing)?.character?;
-        let rivals = self.group.map_or_else(|| self.db.everyone(false), |g| self.members_of(g));
-        let hint = self.db.hints(character, &rivals).into_iter().next().or_else(|| {
-            // Custom characters may have no facts, so answers one of the questions.
-            let questions: Vec<&Question> = self.questions.iter().filter_map(|&n| self.db.questions().nth(n)).collect();
-            let is_yes = |q: &&&Question| self.db.characters[character].has(&q.id);
-            let q = questions.iter().find(is_yes).or(questions.first())?;
-            let answer = if self.db.characters[character].has(&q.id) { "Yes" } else { "No" };
-            Some(format!("{} {answer}", q.say.as_ref().unwrap_or(&q.text)))
-        });
+        let hint = self.hint_for(id, character);
         let Some(hint) = hint else { return Some("There's no hint for this character, so it cost you nothing.".into()) };
         let name = self.name_of(id);
         if let Some(p) = self.players.iter_mut().find(|p| p.id == id) {
@@ -318,6 +324,8 @@ impl Game {
         None
     }
 
+    /// Checks a typed guess. A wrong one costs nothing and the turn goes on.
+    /// Returns a message for the guesser alone.
     pub fn guess(&mut self, id: PlayerId, text: &str, now: Instant) -> Option<String> {
         if self.phase != Phase::Playing || self.turn != Some(id) || text.trim().is_empty() {
             return None;
@@ -424,6 +432,11 @@ impl Game {
             let name = &self.db.groups[small].name;
             self.log.push(Entry::Note(format!("{name} doesn't have enough characters for everyone, so this round is random")));
         }
+        match self.ending {
+            Ending::First => self.log.push(Entry::Note("The first right guess ends the round".into())),
+            Ending::AllButLast => {}
+            Ending::Everyone => self.log.push(Entry::Note("The round ends when everyone has guessed right".into())),
+        }
         self.starters = self.players.len() as u32;
         for (i, p) in self.players.iter_mut().enumerate() {
             p.playing = true;
@@ -490,6 +503,54 @@ impl Game {
         ranked.into_iter().map(|(_, number)| number).collect()
     }
 
+    /// Answers to one or two of this round's questions, chosen so that every
+    /// hint is about as strong: it leaves a small part of the category, and
+    /// always a few characters to tell apart.
+    fn hint_for(&self, id: PlayerId, character: usize) -> Option<String> {
+        let mut pool = self.group.map_or_else(|| self.db.everyone(false), |g| self.members_of(g));
+        if self.mode == Mode::Voice {
+            // They can see these, so they already know they aren't one.
+            let seen: Vec<usize> = self.players.iter().filter(|p| p.id != id).filter_map(|p| p.character).collect();
+            pool.retain(|c| *c == character || !seen.contains(c));
+        }
+        let all: Vec<&Question> = self.db.questions().collect();
+        // For each question, the characters with the same answer as theirs.
+        let facts: Vec<(&Question, bool, Vec<bool>)> = self
+            .questions
+            .iter()
+            .filter(|n| !self.answers.contains_key(n))
+            .map(|&n| {
+                let yes = self.db.characters[character].has(&all[n].id);
+                (all[n], yes, pool.iter().map(|&c| self.db.characters[c].has(&all[n].id) == yes).collect())
+            })
+            .collect();
+        let size = pool.len() as f32;
+        let (low, high) = ((size * 0.12).max(HINT_LEAVES), (size * 0.3).max(HINT_LEAVES + 2.0));
+        let mut best: Option<(f32, String)> = None;
+        for (i, (q, yes, same)) in facts.iter().enumerate() {
+            let alone = same.iter().filter(|s| **s).count() as f32;
+            let say = |q: &Question, yes: bool| format!("{} {}", q.say.as_ref().unwrap_or(&q.text), if yes { "Yes" } else { "No" });
+            let mut consider = |left: f32, noes: u8, text: &dyn Fn() -> String| {
+                // Too strong is much worse than too weak. "Yes" is nicer to hear.
+                let off = (low - left).max(0.0) * 100.0 + (left - high).max(0.0);
+                let cost = off + f32::from(noes) * 0.6 + fastrand::f32();
+                if best.as_ref().is_none_or(|(least, _)| cost < *least) {
+                    best = Some((cost, text()));
+                }
+            };
+            consider(alone, u8::from(!yes), &|| say(q, *yes));
+            for (other, other_yes, also) in &facts[i + 1..] {
+                let left = same.iter().zip(also).filter(|(a, b)| **a && **b).count() as f32;
+                // Each half has to add something.
+                let smaller = alone.min(also.iter().filter(|s| **s).count() as f32);
+                if left <= smaller * 0.8 {
+                    consider(left, u8::from(!yes) + u8::from(!other_yes), &|| format!("{}\n{}", say(q, *yes), say(other, *other_yes)));
+                }
+            }
+        }
+        best.map(|(_, text)| text)
+    }
+
     fn restart_clock(&mut self, now: Instant) {
         self.deadline = self.turn.and(self.turn_time).map(|t| now + t);
     }
@@ -509,11 +570,14 @@ impl Game {
         self.log.iter().filter(|e| matches!(e, Entry::Solved { .. })).count() as u32
     }
 
-    /// The last player without the answer scores nothing, so once everyone
-    /// else has it there is nothing left to play for.
     fn end_round_if_settled(&mut self) {
         let waiting = self.players.iter().filter(|p| p.playing && p.solved.is_none()).count();
-        if waiting == 0 || (waiting == 1 && self.solved_count() > 0) {
+        let enough = match self.ending {
+            Ending::First => true,
+            Ending::AllButLast => waiting <= 1,
+            Ending::Everyone => false,
+        };
+        if waiting == 0 || (enough && self.solved_count() > 0) {
             self.finish_round();
         }
     }
@@ -557,7 +621,7 @@ mod tests {
         for id in 1..=players {
             g.join(id, &format!("P{id}"), id == 1).unwrap();
         }
-        g.start(1, mode, 20, 30, now);
+        g.start(1, mode, 20, 30, Ending::default(), now);
         (g, now)
     }
 
@@ -631,7 +695,7 @@ mod tests {
         db.groups.truncate(1);
         let mut g = Game::new(db);
         g.join(1, "A", true).unwrap();
-        g.start(1, Mode::Computer, 3, 0, now);
+        g.start(1, Mode::Computer, 3, 0, Ending::default(), now);
         for _ in 0..3 {
             assert_eq!(g.group, Some(0));
             g.end_round(1);
@@ -653,7 +717,7 @@ mod tests {
         g.choose_all(2, &[pick("Memes")]); // not the host
         assert!(g.plan.is_empty());
         g.choose_all(1, &[pick("Green"), None, pick("Rulers and leaders"), pick("No such thing")]);
-        g.start(1, Mode::Voice, 20, 0, now);
+        g.start(1, Mode::Voice, 20, 0, Ending::default(), now);
         assert_eq!(name(&g), "Green");
         g.choose(1, 1, Some("Memes")); // already under way
         g.choose(2, 5, Some("Red")); // not the host
@@ -689,7 +753,7 @@ mod tests {
             g.join(id, "P", id == 1).unwrap();
         }
         g.choose_all(1, &[Some(g.db.groups[0].name.clone())]);
-        g.start(1, Mode::Voice, 1, 0, now);
+        g.start(1, Mode::Voice, 1, 0, Ending::default(), now);
         assert_ne!(g.group, Some(0));
         assert!(matches!(&g.log[0], Entry::Note(n) if n.contains("random")));
     }
@@ -703,7 +767,7 @@ mod tests {
         }
         assert_eq!(g.hint(1), None);
         assert!(g.players[0].hint.is_none(), "not in the lobby");
-        g.start(1, Mode::Voice, 2, 0, now);
+        g.start(1, Mode::Voice, 2, 0, Ending::default(), now);
         // Out of turn is fine, and asking again gives nothing new.
         g.hint(3);
         let hint = g.players[2].hint.clone().expect("a hint");
@@ -731,6 +795,93 @@ mod tests {
         assert_eq!(g.phase, Phase::Reveal);
         g.next(1, now);
         assert!(g.players.iter().all(|p| p.hint.is_none()), "a new hint each round");
+    }
+
+    #[test]
+    fn hints_are_about_as_strong_for_everyone() {
+        let now = Instant::now();
+        let mut g = Game::new(Database::load_all().unwrap());
+        for id in 1..=4 {
+            g.join(id, &format!("P{id}"), id == 1).unwrap();
+        }
+        let groups: Vec<String> = g.db.groups.iter().map(|g| g.name.clone()).collect();
+        let (mut shares, mut few) = (Vec::new(), 0);
+        for name in &groups {
+            g.choose_all(1, &[Some(name.clone())]);
+            g.start(1, Mode::Voice, 1, 0, Ending::default(), now);
+            let pool = g.members_of(g.group.unwrap());
+            for &character in &pool {
+                let others: Vec<usize> = pool.iter().copied().filter(|c| *c != character).take(3).collect();
+                g.players[0].character = Some(character);
+                for (p, c) in g.players[1..].iter_mut().zip(&others) {
+                    p.character = Some(*c);
+                }
+                let hint = g.hint_for(1, character).expect("a hint");
+                let fits = |c: usize| {
+                    hint.lines().all(|line| {
+                        let (ask, answer) = line.rsplit_once(' ').unwrap();
+                        let q = g.db.questions().enumerate().find(|(n, q)| g.questions.contains(n) && q.say.as_deref() == Some(ask)).unwrap().1;
+                        g.db.characters[c].has(&q.id) == (answer == "Yes")
+                    })
+                };
+                assert!(fits(character), "{hint} isn't true");
+                let left = pool.iter().filter(|c| !others.contains(c) && fits(**c)).count();
+                if left < 4 {
+                    few += 1;
+                }
+                assert!(left >= 2, "{name}: {} is given away by {hint}", g.db.characters[character].name);
+                let share = left as f32 / (pool.len() - 3) as f32;
+                if std::env::var_os("SHOW_HINTS").is_some() {
+                    println!("{name}\t{}\t{left} of {}\t{}", g.db.characters[character].name, pool.len() - 3, hint.replace('\n', " / "));
+                }
+                shares.push(share);
+            }
+            g.end_round(1);
+            g.next(1, now);
+        }
+        assert_eq!(few, 0, "of {}", shares.len());
+        let fair = shares.iter().filter(|s| (0.1..=0.6).contains(*s)).count();
+        assert!(fair * 100 >= shares.len() * 97, "{fair} of {}", shares.len());
+    }
+
+    #[test]
+    fn the_host_picks_how_many_have_to_guess() {
+        let now = Instant::now();
+        let play = |ending: Ending| {
+            let mut g = Game::new(Database::built_in(Pack::PopCulture));
+            for id in 1..=4 {
+                g.join(id, &format!("P{id}"), id == 1).unwrap();
+            }
+            g.start(1, Mode::Voice, 1, 0, ending, now);
+            let mut right = 0;
+            while g.phase == Phase::Playing {
+                let id = g.turn.expect("someone's turn");
+                solve(&mut g, id, now);
+                right += 1;
+            }
+            (right, [1, 2, 3, 4].map(|id| score(&g, id)))
+        };
+        assert_eq!(play(Ending::First), (1, [300, 0, 0, 0]));
+        assert_eq!(play(Ending::AllButLast), (3, [300, 200, 100, 0]));
+        assert_eq!(play(Ending::Everyone), (4, [300, 200, 100, 0]));
+    }
+
+    #[test]
+    fn the_last_player_keeps_the_turn_until_they_get_it() {
+        let now = Instant::now();
+        let mut g = Game::new(Database::built_in(Pack::PopCulture));
+        for id in 1..=3 {
+            g.join(id, &format!("P{id}"), id == 1).unwrap();
+        }
+        g.start(1, Mode::Voice, 1, 30, Ending::Everyone, now);
+        solve(&mut g, 1, now);
+        solve(&mut g, 2, now);
+        g.end_turn(3, now);
+        assert!(g.tick(now + Duration::from_secs(30)));
+        assert_eq!((g.turn, g.phase), (Some(3), Phase::Playing));
+        // Nobody is left to wait for.
+        g.leave(3, now);
+        assert_eq!(g.phase, Phase::Reveal);
     }
 
     #[test]

@@ -15,7 +15,7 @@ use eframe::egui::{
 use identity_crisis::bots::Bots;
 use identity_crisis::friends::Friends;
 use identity_crisis::characters::{Category, Character, Group, Question};
-use identity_crisis::game::{Entry, Mode, Phase, Player, PlayerId, View, HINT_COST};
+use identity_crisis::game::{Ending, Entry, Mode, Phase, Player, PlayerId, View, HINT_COST};
 use identity_crisis::net::{Client, Server, ToServer};
 use identity_crisis::online::{Invite, Status};
 use std::collections::{HashMap, HashSet, VecDeque};
@@ -429,7 +429,9 @@ fn hint_popup(ctx: &egui::Context, session: &mut Session, hint: &str, above: egu
         plate_frame().fill(BG).stroke(Stroke::new(3.0, GOLD)).show(ui, |ui| {
             ui.set_width(330.0);
             heading(ui, &art().clue, "Your hint");
-            ui.label(RichText::new(hint).size(20.0));
+            for line in hint.lines() {
+                ui.label(RichText::new(line).size(20.0));
+            }
             ui.add_space(6.0);
             ui.horizontal(|ui| {
                 if ui.add(Button::new("Close").min_size(vec2(70.0, 34.0))).clicked() {
@@ -545,6 +547,8 @@ pub fn lobby(ui: &mut Ui, session: &mut Session, view: &View, host: bool, addres
                 }
                 if host {
                     plate(&mut col[1], |ui| category_panel(ui, &session.groups, setup));
+                    col[1].add_space(8.0);
+                    plate(&mut col[1], |ui| modifier_panel(ui, setup));
                     col[1].add_space(8.0);
                 }
                 plate(&mut col[1], |ui| how_to_play(ui, host, setup));
@@ -676,11 +680,27 @@ fn settings_panel(ui: &mut Ui, session: &mut Session, view: &View, setup: &mut S
         let mut categories = if setup.choosing { setup.categories.clone() } else { Vec::new() };
         categories.resize(setup.rounds as usize, None);
         session.plan = categories.clone();
-        session.client.send(ToServer::Start { mode: setup.mode, rounds: setup.rounds, turn_secs: setup.turn_secs, categories });
+        session.client.send(ToServer::Start { mode: setup.mode, rounds: setup.rounds, turn_secs: setup.turn_secs, categories, ending: setup.ending });
     }
     if !ready {
         ui.label(RichText::new("Waiting for another player").color(MUTED));
     }
+}
+
+/// How many people have to get it before a round ends.
+fn modifier_panel(ui: &mut Ui, setup: &mut Setup) {
+    heading(ui, &art().rank, "Who has to guess it");
+    ui.horizontal(|ui| {
+        for (ending, label) in [(Ending::First, "Only the first"), (Ending::AllButLast, "All but the last"), (Ending::Everyone, "Everyone")] {
+            ui.selectable_value(&mut setup.ending, ending, label);
+        }
+    });
+    let text = match setup.ending {
+        Ending::First => "The first right guess ends the round, and only they score.",
+        Ending::AllButLast => "The round ends when one person is left. They score nothing.",
+        Ending::Everyone => "The round goes on until everyone gets it. The last still scores nothing.",
+    };
+    ui.label(RichText::new(text).color(MUTED));
 }
 
 fn how_to_play(ui: &mut Ui, host: bool, setup: &Setup) {
@@ -690,14 +710,14 @@ fn how_to_play(ui: &mut Ui, host: bool, setup: &Setup) {
             "Everyone gets a secret character. You see everyone's except your own.",
             "On your turn, ask yes or no questions out loud and type who you think you are.",
             "Press Next turn when you're done. Wrong guesses cost nothing.",
-            "The first to get it scores the most, and the last scores nothing. One hint a round costs 10 points.",
+            "The sooner you get it, the more you score. One hint a round costs 10 points.",
         ]
     } else {
         [
             "Everyone hunts the same hidden character.",
             "On your turn, click a question for the computer to answer, or type a guess.",
             "Wrong guesses cost nothing.",
-            "The first to get it scores the most, and the last scores nothing. One hint a round costs 10 points.",
+            "The sooner you get it, the more you score. One hint a round costs 10 points.",
         ]
     };
     for (i, step) in steps.into_iter().enumerate() {

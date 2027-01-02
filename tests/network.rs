@@ -6,7 +6,7 @@ use std::net::TcpStream;
 use std::time::{Duration, Instant};
 use identity_crisis::bots::Bots;
 use identity_crisis::characters::{Character, Database, Pack};
-use identity_crisis::game::{Mode, Phase, View};
+use identity_crisis::game::{Ending, Mode, Phase, View};
 use identity_crisis::net::{Client, FromServer, Me, Server, ToServer, VERSION};
 
 struct Tester {
@@ -69,8 +69,8 @@ fn four_friends_play_a_voice_match() {
     let mut players: Vec<Tester> =
         ["Ana", "Ben", "Cy", "Di"].iter().enumerate().map(|(i, n)| Tester::join(&server, n, i == 0)).collect();
     players[0].until("everyone in", |t| t.view().players.len() == 4);
-    players[1].client.send(ToServer::Start { mode: Mode::Voice, rounds: 9, turn_secs: 0, categories: vec![] }); // not the host
-    players[0].client.send(ToServer::Start { mode: Mode::Voice, rounds: 2, turn_secs: 0, categories: vec![] });
+    players[1].client.send(ToServer::Start { mode: Mode::Voice, rounds: 9, turn_secs: 0, categories: vec![], ending: Ending::default() }); // not the host
+    players[0].client.send(ToServer::Start { mode: Mode::Voice, rounds: 2, turn_secs: 0, categories: vec![], ending: Ending::default() });
 
     for round in 1..=2 {
         for p in &mut players {
@@ -124,7 +124,7 @@ fn bad_traffic_and_departures_do_not_stop_the_game() {
     let mut guest = Tester::join(&server, "Guest", false);
     let third = Tester::join(&server, "Third", false);
     host.until("guests in", |t| t.view().players.len() == 3);
-    host.client.send(ToServer::Start { mode: Mode::Voice, rounds: 1, turn_secs: 0, categories: vec![] });
+    host.client.send(ToServer::Start { mode: Mode::Voice, rounds: 1, turn_secs: 0, categories: vec![], ending: Ending::default() });
     host.until("playing", |t| t.view().phase == Phase::Playing);
     drop(third);
     host.until("third gone", |t| t.view().players.len() == 2);
@@ -231,7 +231,7 @@ fn bots_play_a_whole_match_and_answer_questions() {
         bots.add();
     }
     host.until("bots in", |t| t.view().players.len() == 4);
-    host.client.send(ToServer::Start { mode: Mode::Voice, rounds: 2, turn_secs: 0, categories: vec![] });
+    host.client.send(ToServer::Start { mode: Mode::Voice, rounds: 2, turn_secs: 0, categories: vec![], ending: Ending::default() });
     host.until("started", |t| t.view().phase == Phase::Playing);
 
     let you = host.view().you;
@@ -256,4 +256,24 @@ fn bots_play_a_whole_match_and_answer_questions() {
         }
         std::thread::sleep(Duration::from_millis(1));
     }
+}
+
+#[test]
+fn everyone_has_to_guess_when_the_host_says_so() {
+    let db = Database::built_in(Pack::PopCulture);
+    let server = Server::start_private(db.clone()).unwrap();
+    let mut host = Tester::join(&server, "Me", true);
+    let mut bots = Bots::new(server.port, db, 0.01);
+    for _ in 0..3 {
+        bots.add();
+    }
+    host.until("bots in", |t| t.view().players.len() == 4);
+    host.client.send(ToServer::Start { mode: Mode::Voice, rounds: 1, turn_secs: 0, categories: vec![], ending: Ending::Everyone });
+    host.until("my turn", |t| t.view().phase == Phase::Playing && t.view().turn == Some(t.view().you));
+    std::thread::sleep(Duration::from_millis(200));
+    let you = host.view().you;
+    host.client.send(ToServer::Guess(bots.peek(you).expect("the bots can see me")));
+    // The last bot keeps the turn, and has to keep trying on its own.
+    host.until("everyone done", |t| t.view().phase == Phase::Reveal);
+    assert!(host.view().players.iter().all(|p| p.solved.is_some()));
 }
