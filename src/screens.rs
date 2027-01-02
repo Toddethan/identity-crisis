@@ -5,7 +5,7 @@ use crate::art::{art, heading, heavy, paint_icon, semibold};
 use crate::emotes::{self, Emotes};
 use crate::sound::{self, Effect, Track};
 use crate::table::{
-    self, animate, bubble, card_back, card_turning, coin, confetti, ease, name_plate, plate_frame, progress, ribbon, room,
+    self, animate, bubble, card_back, card_back_of, card_turning, coin, confetti, ease, name_plate, plate_frame, progress, ribbon, room,
     seat_color, seats, turn_glow, Chunky, Face, Pose, BUBBLE_SECS, CONFETTI_SECS, TALL,
 };
 use eframe::egui::{
@@ -16,8 +16,9 @@ use identity_crisis::bots::Bots;
 use identity_crisis::friends::Friends;
 use identity_crisis::characters::{Category, Character, Group, Question};
 use identity_crisis::game::{Ending, Entry, Mode, Phase, Player, PlayerId, View, HINT_COST};
-use identity_crisis::net::{Client, Server, ToServer};
+use identity_crisis::net::{Client, Server, ToServer, AVATAR_GAP};
 use identity_crisis::online::{Invite, Status};
+use identity_crisis::pictures;
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::Arc;
 use std::time::{Duration, Instant};
@@ -50,6 +51,10 @@ pub struct Session {
     pub gallery: Gallery,
     pub board: Board,
     pub emotes: Emotes,
+    /// Players' own pictures.
+    pub avatars: HashMap<PlayerId, TextureHandle>,
+    /// The picture last sent to the host, and when.
+    shared: (Option<String>, Option<Instant>),
     /// When the current screen or round began, for dealing and flipping.
     began: Instant,
     bubbles: Vec<Bubble>,
@@ -123,6 +128,8 @@ impl Session {
             gallery: Gallery::default(),
             board: Board::default(),
             emotes: Emotes::default(),
+            avatars: HashMap::new(),
+            shared: (None, None),
             began: Instant::now(),
             bubbles: Vec::new(),
             solved_at: HashMap::new(),
@@ -177,6 +184,29 @@ impl Session {
         }
         self.turn_ends = view.turn_ms_left.map(|ms| Instant::now() + Duration::from_millis(ms));
         self.view = Some(view);
+    }
+
+    /// Keeps the host up to date with this player's own picture.
+    pub fn share_avatar(&mut self, picture: Option<String>, ctx: &egui::Context) {
+        if picture == self.shared.0 || !self.view.as_ref().is_some_and(|v| v.avatars) {
+            return;
+        }
+        // A little longer than the host's limit, so the last change always counts.
+        let gap = AVATAR_GAP + Duration::from_millis(500);
+        match self.shared.1.map(|at| at.elapsed()).filter(|age| *age < gap) {
+            Some(age) => ctx.request_repaint_after(gap - age),
+            None => {
+                self.client.send(ToServer::Avatar(picture.clone()));
+                self.shared = (picture, Some(Instant::now()));
+            }
+        }
+    }
+
+    pub fn show_avatar(&mut self, player: PlayerId, jpeg: Option<String>, ctx: &egui::Context) {
+        match jpeg.and_then(|j| avatar_texture(ctx, &j)) {
+            Some(texture) => drop(self.avatars.insert(player, texture)),
+            None => drop(self.avatars.remove(&player)),
+        }
     }
 
     /// The music for this screen.
@@ -282,6 +312,13 @@ impl Session {
         let character = player.character.filter(|c| player.playing && self.cards.contains_key(c))?;
         Some(Face { texture: self.picture(character), name: self.name(character), color: seat_color(player.id) })
     }
+}
+
+pub fn avatar_texture(ctx: &egui::Context, jpeg: &str) -> Option<TextureHandle> {
+    let picture = pictures::decode_avatar(jpeg)?;
+    let image = egui::ColorImage::from_rgba_unmultiplied([picture.width() as usize, picture.height() as usize], &picture);
+    let options = egui::TextureOptions::LINEAR.with_mipmap_mode(Some(egui::TextureFilter::Linear));
+    Some(ctx.load_texture("avatar", image, options))
 }
 
 /// Seconds between cards being dealt.
@@ -514,12 +551,12 @@ pub fn lobby(ui: &mut Ui, session: &mut Session, view: &View, host: bool, addres
             continue;
         };
         session.emotes.spots.insert(p.id, pose);
-        card_back(ui.painter(), pose);
+        card_back_of(ui.painter(), pose, session.avatars.get(&p.id));
         if p.host {
             ribbon(ui.painter(), pose, "Host", GOLD);
         }
         let name = if p.id == view.you { "You".to_string() } else { p.name.clone() };
-        name_plate(ui.painter(), pose, &name, seat_color(p.id), p.id == view.you);
+        name_plate(ui.painter(), pose, &name, None, seat_color(p.id), p.id == view.you);
         if p.id != view.you {
             card_menu(ui, session, p, pose, host);
         }
@@ -800,7 +837,7 @@ pub fn playing(ui: &mut Ui, session: &mut Session, view: &View) {
                 None => {}
             }
             coin(ui.painter(), pose, p.score);
-            name_plate(ui.painter(), pose, &p.name, seat_color(p.id), asking);
+            name_plate(ui.painter(), pose, &p.name, session.avatars.get(&p.id), seat_color(p.id), asking);
             card_menu(ui, session, p, pose, host);
         }
         if clicked && p.playing {
@@ -1235,7 +1272,7 @@ pub fn reveal(ui: &mut Ui, session: &mut Session, view: &View, host: bool) {
             }
         }
         let name = if p.id == view.you { "You" } else { &p.name };
-        name_plate(ui.painter(), pose, name, seat_color(p.id), p.id == view.you);
+        name_plate(ui.painter(), pose, name, session.avatars.get(&p.id), seat_color(p.id), p.id == view.you);
         session.emotes.spots.insert(p.id, pose);
     }
 }
@@ -1281,7 +1318,7 @@ pub fn final_scores(ui: &mut Ui, session: &mut Session, view: &View, host: bool)
         }
         let pose = Pose::new(pos2(x, top - 34.0 - card * TALL / 2.0), card);
         session.emotes.spots.insert(p.id, pose);
-        let face = Face { texture: None, name: &p.name, color: seat_color(p.id) };
+        let face = Face { texture: session.avatars.get(&p.id), name: &p.name, color: seat_color(p.id) };
         card_turning(painter, pose, face, progress(session.began, [1.5, 1.1, 0.7][slot], 0.4));
         if place == 1 && best > 0 && rise >= 1.0 {
             let cup = Rect::from_center_size(pose.rect().right_top() + vec2(-2.0, 8.0), vec2(58.0, 58.0));

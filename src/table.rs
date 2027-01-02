@@ -365,16 +365,40 @@ pub fn seats(area: Rect, count: usize) -> Seats {
 }
 
 /// The name under a card.
-pub fn name_plate(painter: &Painter, card: Pose, name: &str, color: Color32, lit: bool) {
+/// A picture cut to a circle, with a ring around it.
+pub fn medal(painter: &Painter, center: Pos2, side: f32, picture: &TextureHandle, ring: Color32) {
+    let pose = Pose::new(center, side);
+    let area = Rect::from_center_size(Pos2::ZERO, Vec2::splat(side));
+    pose.image(painter, area, side / 2.0, picture.id(), Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)));
+    painter.circle_stroke(center, side / 2.0, Stroke::new(2.0, ring));
+}
+
+/// A card back with a player's own picture in place of the logo.
+pub fn card_back_of(painter: &Painter, pose: Pose, picture: Option<&TextureHandle>) {
+    card_back(painter, pose);
+    if let Some(picture) = picture {
+        let side = pose.width * 0.7;
+        let area = Rect::from_center_size(Pos2::ZERO, Vec2::splat(side));
+        pose.image(painter, area, side / 2.0, picture.id(), Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)));
+        pose.block(painter, area, side / 2.0, Color32::TRANSPARENT, Stroke::new((pose.width * 0.025).max(1.5), ACCENT));
+    }
+}
+
+pub fn name_plate(painter: &Painter, card: Pose, name: &str, picture: Option<&TextureHandle>, color: Color32, lit: bool) {
     let rect = card.rect();
     let size = vec2((card.width + 12.0).max(76.0), 24.0);
     let plate = Rect::from_center_size(pos2(rect.center().x, rect.bottom() + 6.0 + size.y / 2.0), size);
     let (fill, text) = if lit { (ACCENT, BG) } else { (Color32::from_rgb(0x10, 0x18, 0x1F), TEXT) };
     painter.rect(plate, CornerRadius::same(12), fill, Stroke::new(2.0, if lit { ACCENT } else { color }), StrokeKind::Inside);
     let mut job = egui::text::LayoutJob::simple_singleline(name.to_string(), semibold(13.0), text);
-    job.wrap = egui::text::TextWrapping::truncate_at_width(size.x - 16.0);
+    // The picture takes the left end, and the name centers in what's left.
+    let taken = if picture.is_some() { 22.0 } else { 0.0 };
+    job.wrap = egui::text::TextWrapping::truncate_at_width(size.x - 16.0 - taken);
     let galley = painter.layout_job(job);
-    painter.galley(plate.center() - galley.size() / 2.0, galley, text);
+    painter.galley(plate.center() + vec2(taken / 2.0, 0.0) - galley.size() / 2.0, galley, text);
+    if let Some(picture) = picture {
+        medal(painter, plate.left_center() + vec2(11.0, 0.0), 34.0, picture, if lit { ACCENT } else { color });
+    }
 }
 
 /// A player's score, as a gold coin on the card's corner.

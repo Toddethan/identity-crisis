@@ -27,6 +27,11 @@ pub const EMOTES: u8 = 8;
 /// The least time between one player's emotes, so nobody can flood the table.
 const EMOTE_GAP: Duration = Duration::from_millis(500);
 
+/// The least time between one player's changes of picture.
+pub const AVATAR_GAP: Duration = Duration::from_secs(2);
+/// The longest line a player can send. Their own picture is the longest.
+const MAX_LINE: u64 = pictures::AVATAR_LETTERS as u64 + 100;
+
 const PING_EVERY: Duration = Duration::from_secs(4);
 const GIVE_UP_AFTER: Duration = Duration::from_secs(15);
 const MAX_CONNECTIONS: usize = 40;
@@ -50,6 +55,9 @@ pub enum ToServer {
         /// Whether this copy understands emotes. Older ones would disconnect.
         #[serde(default)]
         emotes: bool,
+        /// Whether it understands players' own pictures, in the same way.
+        #[serde(default)]
+        avatars: bool,
     },
     /// `categories` has the choice for each round. `None` is random.
     Start { mode: Mode, rounds: u32, turn_secs: u32, categories: Vec<Option<String>>, ending: Ending },
@@ -65,6 +73,9 @@ pub enum ToServer {
     Picture(usize),
     /// Shows everyone an emote. Only for hosts whose `View` says they have them.
     Emote(u8),
+    /// This player's own picture, or `None` to take it down. Only for hosts
+    /// whose `View` says they pass them on.
+    Avatar(Option<String>),
     /// The host sends someone away.
     Remove(PlayerId),
     Next,
@@ -88,6 +99,8 @@ pub enum ToPlayer {
     Notice(String),
     /// Someone used an emote.
     Emote { player: PlayerId, emote: u8 },
+    /// A player's own picture, or `None` once they've taken it down.
+    Avatar { player: PlayerId, jpeg: Option<String> },
     Ping,
 }
 
@@ -206,7 +219,7 @@ fn serve_player(id: PlayerId, stream: TcpStream, events: &Sender<Event>) -> io::
     let _ = events.send(Event::Connected { id, out, stream: stream.try_clone()? });
     let mut reader = BufReader::new(stream);
     loop {
-        let message = read_message(&mut reader, 4096)?;
+        let message = read_message(&mut reader, MAX_LINE)?;
         if events.send(Event::Message { id, message }).is_err() {
             return Ok(());
         }
@@ -235,6 +248,11 @@ struct Connection {
     /// Whether their copy understands emotes, and when they last used one.
     emotes: bool,
     emoted: Option<Instant>,
+    /// Whether their copy understands players' own pictures, when they last
+    /// changed theirs, and the message that shows it.
+    avatars: bool,
+    pictured: Option<Instant>,
+    avatar: Option<String>,
     device: u64,
     /// Characters this player has been shown.
     shown: HashSet<usize>,
@@ -269,7 +287,7 @@ fn run_game(
         let mut changed = game.tick(now);
         match event {
             Ok(Event::Connected { id, out, stream }) => {
-                connections.insert(id, Connection { out, stream, joined: false, emotes: false, emoted: None, device: 0, shown: HashSet::new(), waiting: HashSet::new() });
+                connections.insert(id, Connection { out, stream, joined: false, emotes: false, emoted: None, avatars: false, pictured: None, avatar: None, device: 0, shown: HashSet::new(), waiting: HashSet::new() });
             }
             Ok(Event::PictureReady { character, message }) => {
                 for c in connections.values_mut().filter(|c| c.waiting.contains(&character)) {
@@ -300,7 +318,7 @@ fn run_game(
                 let Some(connection) = connections.get_mut(&id) else { continue };
                 match (connection.joined, message) {
                     (_, ToServer::Ping) => {}
-                    (false, ToServer::Hello { version, name, host_key: key, device, friend, emotes }) => {
+                    (false, ToServer::Hello { version, name, host_key: key, device, friend, emotes, avatars }) => {
                         let result = if removed.contains(&device) && device != 0 {
                             Err("The host removed you from this game.".to_string())
                         } else if version == VERSION {
@@ -314,8 +332,15 @@ fn run_game(
                                 game.set_friend_code(id, friend);
                                 connection.device = device;
                                 connection.emotes = emotes;
+                                connection.avatars = avatars;
                                 changed = true;
-                                let _ = connection.out.try_send(welcome.clone());
+                                let out = connection.out.clone();
+                                let _ = out.try_send(welcome.clone());
+                                if avatars {
+                                    for avatar in connections.values().filter_map(|c| c.avatar.clone()) {
+                                        let _ = out.try_send(avatar);
+                                    }
+                                }
                             }
                             Err(reason) => {
                                 let _ = connection.out.try_send(encode(&ToPlayer::Refused(reason)));
@@ -367,6 +392,19 @@ fn run_game(
                             }
                         }
                     }
+                    (true, ToServer::Avatar(jpeg)) => {
+                        let ready = connection.pictured.is_none_or(|at| now.duration_since(at) >= AVATAR_GAP);
+                        // Nobody is sent a picture that doesn't open.
+                        if ready && jpeg.as_ref().is_none_or(|j| pictures::decode_avatar(j).is_some()) {
+                            connection.pictured = Some(now);
+                            let shown = jpeg.is_some();
+                            let message = encode(&ToPlayer::Avatar { player: id, jpeg });
+                            connection.avatar = shown.then(|| message.clone());
+                            for c in connections.values().filter(|c| c.joined && c.avatars) {
+                                let _ = c.out.try_send(message.clone());
+                            }
+                        }
+                    }
                     (true, ToServer::Remove(target)) => {
                         if game.may_remove(id, target) {
                             if let Some(c) = connections.remove(&target) {
@@ -395,6 +433,7 @@ fn run_game(
                             | ToServer::Hint
                             | ToServer::Picture(_)
                             | ToServer::Emote(_)
+                            | ToServer::Avatar(_)
                             | ToServer::Remove(_)
                             | ToServer::Ping => {}
                         }
@@ -464,6 +503,7 @@ pub enum FromServer {
     Picture { character: usize, jpeg: Option<String> },
     Notice(String),
     Emote { player: PlayerId, emote: u8 },
+    Avatar { player: PlayerId, jpeg: Option<String> },
     /// The connection is over, with a reason to show the player. `dropped` is
     /// true when a working connection failed, so rejoining makes sense.
     Closed { reason: String, dropped: bool },
@@ -535,7 +575,7 @@ impl Client {
     ) -> Self {
         let (out, lines) = mpsc::channel::<String>();
         let (news, inbox) = mpsc::channel();
-        let hello = ToServer::Hello { version: VERSION, name: me.name.clone(), host_key, device: me.device, friend: me.friend.clone(), emotes: true };
+        let hello = ToServer::Hello { version: VERSION, name: me.name.clone(), host_key, device: me.device, friend: me.friend.clone(), emotes: true, avatars: true };
         let _ = out.send(encode(&hello));
         let address = address.trim().to_string();
         thread::spawn(move || {
@@ -603,6 +643,7 @@ fn listen(
             Ok(ToPlayer::Card { character, info }) => FromServer::Card { character, info },
             Ok(ToPlayer::Notice(text)) => FromServer::Notice(text),
             Ok(ToPlayer::Emote { player, emote }) => FromServer::Emote { player, emote },
+            Ok(ToPlayer::Avatar { player, jpeg }) => FromServer::Avatar { player, jpeg },
             Ok(ToPlayer::Picture { character, jpeg }) => FromServer::Picture { character, jpeg },
             Ok(ToPlayer::Refused(reason)) => return (reason, false),
             Err(_) => return (LOST.into(), joined),

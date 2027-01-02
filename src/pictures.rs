@@ -221,13 +221,48 @@ pub fn encode(path: &Path) -> Option<String> {
     Some(BASE64_STANDARD.encode(jpeg))
 }
 
+/// The width and height of a player's own picture.
+pub const AVATAR: u32 = 160;
+/// The most letters a player's picture can take to send.
+pub const AVATAR_LETTERS: usize = 24_000;
+
+/// Shrinks a player's own picture to a small square and encodes it for sending.
+pub fn encode_avatar(bytes: &[u8]) -> Option<String> {
+    let mut reader = ImageReader::new(Cursor::new(bytes)).with_guessed_format().ok()?;
+    let mut limits = Limits::default();
+    limits.max_image_width = Some(4096);
+    limits.max_image_height = Some(4096);
+    reader.limits(limits);
+    let small = reader.decode().ok()?.resize_to_fill(AVATAR, AVATAR, image::imageops::FilterType::Triangle).to_rgba8();
+    let mut flat = image::RgbImage::new(AVATAR, AVATAR);
+    for (to, from) in flat.pixels_mut().zip(small.pixels()) {
+        for i in 0..3 {
+            to[i] = ((u32::from(from[i]) * u32::from(from[3]) + 0x2B * (255 - u32::from(from[3]))) / 255) as u8;
+        }
+    }
+    [88, 75, 55, 35].into_iter().find_map(|quality| {
+        let mut jpeg = Vec::new();
+        JpegEncoder::new_with_quality(&mut jpeg, quality).encode_image(&flat).ok()?;
+        Some(BASE64_STANDARD.encode(jpeg)).filter(|text| text.len() <= AVATAR_LETTERS)
+    })
+}
+
+/// Opens another player's picture, refusing anything oversized.
+pub fn decode_avatar(text: &str) -> Option<RgbaImage> {
+    if text.len() > AVATAR_LETTERS { None } else { decode_within(text, AVATAR) }
+}
+
 /// Opens a picture received from a host, refusing anything oversized.
 pub fn decode(text: &str) -> Option<RgbaImage> {
+    decode_within(text, SIZE)
+}
+
+fn decode_within(text: &str, side: u32) -> Option<RgbaImage> {
     let bytes = BASE64_STANDARD.decode(text).ok()?;
     let mut reader = ImageReader::with_format(Cursor::new(bytes), image::ImageFormat::Jpeg);
     let mut limits = Limits::default();
-    limits.max_image_width = Some(SIZE);
-    limits.max_image_height = Some(SIZE);
+    limits.max_image_width = Some(side);
+    limits.max_image_height = Some(side);
     reader.limits(limits);
     Some(reader.decode().ok()?.to_rgba8())
 }
@@ -235,6 +270,21 @@ pub fn decode(text: &str) -> Option<RgbaImage> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_busy_avatar_still_fits() {
+        let mut noise = RgbaImage::new(300, 200);
+        noise.pixels_mut().for_each(|p| *p = image::Rgba([fastrand::u8(..), fastrand::u8(..), fastrand::u8(..), 255]));
+        let mut png = Vec::new();
+        noise.write_to(&mut Cursor::new(&mut png), image::ImageFormat::Png).unwrap();
+        let sent = encode_avatar(&png).unwrap();
+        assert_eq!(decode_avatar(&sent).unwrap().dimensions(), (AVATAR, AVATAR));
+        assert!(encode_avatar(b"nope").is_none());
+        // A bigger picture than any copy of the game would send.
+        let mut jpeg = Vec::new();
+        JpegEncoder::new_with_quality(&mut jpeg, 20).encode_image(&image::RgbImage::new(400, 400)).unwrap();
+        assert!(decode_avatar(&BASE64_STANDARD.encode(jpeg)).is_none());
+    }
 
     #[test]
     fn a_picture_survives_the_trip() {

@@ -163,7 +163,7 @@ pub fn layer(ui: &mut Ui, session: &mut Session, view: &View) {
             None => {
                 let card = Pose::new(pos2(area.left() + 70.0 + loose, area.bottom() - 170.0), 84.0);
                 loose += 112.0;
-                name_plate(&painter, card, &player.name, seat_color(player.id), player.id == view.you);
+                name_plate(&painter, card, &player.name, session.avatars.get(&player.id), seat_color(player.id), player.id == view.you);
                 (card.center + vec2(0.0, 14.0), 84.0)
             }
         };

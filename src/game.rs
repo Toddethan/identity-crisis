@@ -97,6 +97,9 @@ pub struct View {
     /// Whether this host passes on emotes. Older ones would disconnect.
     #[serde(default)]
     pub emotes: bool,
+    /// Whether it passes on players' own pictures, in the same way.
+    #[serde(default)]
+    pub avatars: bool,
 }
 
 pub struct Game {
@@ -401,6 +404,7 @@ impl Game {
             log: self.log.clone(),
             hints: true,
             emotes: true,
+            avatars: true,
         }
     }
 

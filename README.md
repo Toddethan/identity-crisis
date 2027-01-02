@@ -79,6 +79,14 @@ in `%APPDATA%\identity-crisis\friends.json`, which also holds the key that prove
 you're you, so don't share that file. Friends can see when you're online and can
 join any internet game you're in. Removing one stops both.
 
+## Discord picture
+
+Click **Use my picture** under **Discord picture** in **Settings** to show it by your name in
+every game. The Discord app has to be open and signed in on the same computer. There's
+no login, and the game can't read your messages or change your account. Other players
+get a small copy of the picture, not your Discord name or ID. It's off until you turn
+it on.
+
 ## Add pictures
 
 Only the host needs pictures. Players get them automatically.
@@ -154,6 +162,7 @@ same version is built and tested but not published.
 | `src/online.rs` | Lobby codes and internet connections |
 | `src/pictures.rs` | Saves, finds and shrinks pictures |
 | `src/app.rs` | The window |
+| `src/discord.rs` | The player's Discord picture |
 | `src/emotes.rs` | The emotes, drawn by `assets/make_emotes.py` |
 | `src/pictures_screen.rs` | The Add pictures screen |
 | `src/art.rs` | Logo, icons, patterns and fonts from `assets/` |

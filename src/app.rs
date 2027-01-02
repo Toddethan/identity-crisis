@@ -4,15 +4,16 @@ use crate::art::{self, art, heading, heavy, icon_button, paint_icon, pattern, se
 use crate::emotes;
 use crate::friends_window::{self, FriendsWindow};
 use crate::pictures_screen::PicturesScreen;
-use crate::screens::{self, Session};
+use crate::screens::{self, avatar_texture, Session};
 use crate::sound::{self, Effect, Track, Volume};
-use crate::table::{animate, drifting_cards, filling, initials, plate_frame, room, seat_color, Chunky};
+use crate::table::{animate, drifting_cards, filling, initials, medal, plate_frame, room, seat_color, Chunky};
 use eframe::egui::{
     self, vec2, Align, Align2, Button, Color32, CornerRadius, FontId, Frame, Layout, Margin, Rect, RichText, ScrollArea, Sense,
     Stroke, TextEdit, TextureHandle, Ui,
 };
 use identity_crisis::bots::Bots;
 use identity_crisis::characters::Database;
+use identity_crisis::discord::{self, Discord};
 use identity_crisis::friends::{self, Friends, Overview, Place};
 use identity_crisis::game::{Ending, Mode, Phase, MAX_NAME, MAX_PLAYERS, MAX_ROUNDS};
 use identity_crisis::net::{self, Client, Finder, FoundGame, FromServer, Me, Server, ToServer};
@@ -72,6 +73,9 @@ pub struct App {
     picture_check: Option<Instant>,
     pictures: Option<PicturesScreen>,
     session: Option<Session>,
+    /// The player's Discord picture, and how it looks in Settings.
+    discord: Discord,
+    discord_preview: Option<(String, Option<egui::TextureHandle>)>,
     friends: Arc<Friends>,
     friends_window: FriendsWindow,
     friends_tried: Instant,
@@ -88,8 +92,11 @@ impl App {
         let mut me = Me::new(&friends.my_name());
         let naming = me.name.is_empty();
         me.friend = Some(friends.id());
+        let waker = cc.egui_ctx.clone();
         Self {
             me,
+            discord: Discord::new(move || waker.request_repaint()),
+            discord_preview: None,
             friends,
             friends_tried: Instant::now(),
             friends_window: FriendsWindow::default(),
@@ -268,6 +275,7 @@ impl App {
             }
         }
         let Some(session) = &mut self.session else { return };
+        session.share_avatar(self.discord.picture(), ctx);
         while let Ok(news) = session.client.inbox.try_recv() {
             match news {
                 FromServer::Welcome(categories) => session.categories = categories,
@@ -291,6 +299,7 @@ impl App {
                     session.gallery.ask_for_next(&session.client);
                 }
                 FromServer::Emote { player, emote } => session.emotes.show(player, emote),
+                FromServer::Avatar { player, jpeg } => session.show_avatar(player, jpeg, ctx),
                 FromServer::Notice(text) => session.board.notice = Some(text),
                 FromServer::Closed { reason, dropped } => {
                     self.error = Some(reason);
@@ -419,6 +428,53 @@ impl App {
         ui.label(RichText::new("The game remembers this until you change it here.").color(MUTED));
     }
 
+    fn discord_settings(&mut self, ui: &mut Ui) {
+        heading(ui, &art().lobby, "Discord picture");
+        let state = self.discord.state();
+        match state {
+            discord::State::Off => {
+                ui.label(RichText::new("Everyone in your games will see it by your name. They won't see your Discord account.").color(MUTED));
+                ui.add_space(6.0);
+                if ui.add(Chunky::new("Use my picture", seat_color(5)).min_size(vec2(170.0, 42.0))).clicked() {
+                    self.discord.set(true);
+                }
+                return;
+            }
+            discord::State::Looking => {
+                ui.horizontal(|ui| {
+                    ui.spinner();
+                    ui.label(RichText::new("Asking Discord").color(MUTED));
+                });
+            }
+            discord::State::Waiting(why) => {
+                ui.label(RichText::new(why).color(CORAL));
+            }
+            discord::State::Ready { name, picture } => {
+                if self.discord_preview.as_ref().is_none_or(|(p, _)| *p != picture) {
+                    let texture = avatar_texture(ui.ctx(), &picture);
+                    self.discord_preview = Some((picture, texture));
+                }
+                ui.horizontal(|ui| {
+                    if let Some((_, Some(texture))) = &self.discord_preview {
+                        let (rect, _) = ui.allocate_exact_size(vec2(54.0, 54.0), egui::Sense::hover());
+                        medal(ui.painter(), rect.center(), 48.0, texture, ACCENT);
+                    }
+                    ui.label(RichText::new(format!("Signed in to Discord as {name}")).color(GREEN));
+                });
+            }
+        }
+        ui.add_space(6.0);
+        ui.horizontal(|ui| {
+            if ui.button("Turn off").clicked() {
+                self.discord.set(false);
+            }
+            let ready = self.discord.picture().is_some();
+            if ready && ui.button("Refresh").on_hover_text("Get it again after changing it on Discord").clicked() {
+                self.discord.search();
+            }
+        });
+    }
+
     /// Restarts into a new version once it has been installed.
     fn finish_update(&mut self, ctx: &egui::Context) {
         if let Some(Progress::Ready(program)) = self.update.as_ref().map(Update::progress) {
@@ -482,7 +538,7 @@ impl App {
         ScrollArea::vertical().auto_shrink(false).show(ui, |ui| {
             ui.vertical_centered(|ui| {
                 ui.set_max_width(620.0);
-                ui.add_space(((ui.available_height() - 730.0) / 2.0).max(0.0));
+                ui.add_space(((ui.available_height() - if self.discord.available() { 865.0 } else { 730.0 }) / 2.0).max(0.0));
                 ui.label(RichText::new("Settings").font(heavy(40.0)).color(ACCENT));
                 ui.add_space(12.0);
                 if let Some(error) = &self.error {
@@ -491,6 +547,10 @@ impl App {
                 }
                 card(ui, |ui| self.name_settings(ui));
                 ui.add_space(12.0);
+                if self.discord.available() {
+                    card(ui, |ui| self.discord_settings(ui));
+                    ui.add_space(12.0);
+                }
                 card(ui, |ui| self.picture_settings(ui, &ctx));
                 ui.add_space(12.0);
                 card(ui, |ui| {

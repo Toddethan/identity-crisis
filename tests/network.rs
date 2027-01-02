@@ -7,7 +7,8 @@ use std::time::{Duration, Instant};
 use identity_crisis::bots::Bots;
 use identity_crisis::characters::{Character, Database, Pack};
 use identity_crisis::game::{Ending, Mode, Phase, View};
-use identity_crisis::net::{Client, FromServer, Me, Server, ToServer, VERSION};
+use identity_crisis::net::{Client, FromServer, Me, Server, ToServer, AVATAR_GAP, VERSION};
+use identity_crisis::pictures;
 
 struct Tester {
     client: Client,
@@ -15,6 +16,7 @@ struct Tester {
     cards: HashMap<usize, Character>,
     notices: Vec<String>,
     emotes: Vec<(u64, u8)>,
+    avatars: HashMap<u64, Option<String>>,
     closed: Option<(String, bool)>,
 }
 
@@ -28,7 +30,7 @@ impl Tester {
     fn connect(server: &Server, me: &Me, host: bool) -> Self {
         let address = format!("127.0.0.1:{}", server.port);
         let client = Client::connect(&address, me, host.then_some(server.host_key), || {});
-        Self { client, view: None, cards: HashMap::new(), notices: Vec::new(), emotes: Vec::new(), closed: None }
+        Self { client, view: None, cards: HashMap::new(), notices: Vec::new(), emotes: Vec::new(), avatars: HashMap::new(), closed: None }
     }
 
     fn read(&mut self) {
@@ -39,6 +41,7 @@ impl Tester {
                 FromServer::Card { character, info } => drop(self.cards.insert(character, info)),
                 FromServer::Picture { .. } => {}
                 FromServer::Emote { player, emote } => self.emotes.push((player, emote)),
+                FromServer::Avatar { player, jpeg } => drop(self.avatars.insert(player, jpeg)),
                 FromServer::Notice(text) => self.notices.push(text),
                 FromServer::Closed { reason, dropped } => self.closed = Some((reason, dropped)),
             }
@@ -152,6 +155,44 @@ fn the_host_can_remove_someone_for_good() {
     let mut again = Tester::connect(&server, &me, false);
     again.until("kept out", |t| t.closed.is_some());
     assert!(again.closed.unwrap().0.contains("removed"));
+}
+
+#[test]
+fn player_pictures_reach_everyone_who_can_show_them() {
+    let mut png = Vec::new();
+    image::RgbaImage::from_pixel(64, 64, image::Rgba([9, 200, 90, 255])).write_to(&mut std::io::Cursor::new(&mut png), image::ImageFormat::Png).unwrap();
+    let picture = pictures::encode_avatar(&png).unwrap();
+
+    let server = server();
+    let mut host = Tester::join(&server, "Host", true);
+    let guest = Tester::join(&server, "Guest", false);
+    let mut old = TcpStream::connect(("127.0.0.1", server.port)).unwrap();
+    old.write_all(format!("{{\"Hello\":{{\"version\":{VERSION},\"name\":\"Old\",\"host_key\":null}}}}\n").as_bytes()).unwrap();
+    host.until("all in", |t| t.view().players.len() == 3);
+    assert!(guest.view().avatars);
+
+    let you = guest.view().you;
+    guest.client.send(ToServer::Avatar(Some("not a picture".into())));
+    guest.client.send(ToServer::Avatar(Some(picture.clone())));
+    host.until("the picture", |t| !t.avatars.is_empty());
+    assert_eq!(host.avatars[&you], Some(picture.clone()));
+    // Someone who joins later gets it too.
+    let mut late = Tester::join(&server, "Late", false);
+    late.until("the picture", |t| t.avatars.get(&you) == Some(&Some(picture.clone())));
+
+    std::thread::sleep(AVATAR_GAP + Duration::from_millis(50));
+    guest.client.send(ToServer::Avatar(None));
+    host.until("taken down", |t| t.avatars[&you].is_none());
+    let mut later = Tester::join(&server, "Later", false);
+    std::thread::sleep(Duration::from_millis(50));
+    later.read();
+    assert!(later.avatars.is_empty());
+
+    drop(server);
+    let mut heard = String::new();
+    old.set_read_timeout(Some(Duration::from_secs(5))).unwrap();
+    let _ = old.read_to_string(&mut heard);
+    assert!(heard.contains("State") && !heard.contains("{\"Avatar\""), "{heard}");
 }
 
 #[test]
