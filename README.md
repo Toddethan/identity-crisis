@@ -171,6 +171,7 @@ same version is built and tested but not published.
 | `src/app.rs` | The window |
 | `src/discord.rs` | The player's Discord picture |
 | `src/privacy.rs` | Shows `PRIVACY.md` and `TERMS.md` and asks people to accept them. Raise a `version` there to ask again |
+| `src/splash.rs` | The studio logo at the start, `assets/studio.webp`, which bursts into wood chips. `assets/make_wood.py` draws the wood |
 | `src/emotes.rs` | The emotes, drawn by `assets/make_emotes.py` |
 | `src/pictures_screen.rs` | The Add pictures screen |
 | `src/art.rs` | Logo, icons, patterns and fonts from `assets/` |

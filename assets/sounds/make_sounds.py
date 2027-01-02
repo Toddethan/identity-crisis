@@ -206,6 +206,135 @@ def paper(vel, low=1800, decay=120):
     return filt("bandpass", (low, 9000), rng.normal(size=t.size)) * np.exp(-t * decay) * vel
 
 
+def resonate(x, tracks):
+    """Runs a sound through resonances whose pitch and width can move."""
+    out = np.zeros(x.size)
+    for freq, width, gain in tracks:
+        freq, width = np.broadcast_to(freq, x.shape), np.broadcast_to(width, x.shape)
+        r = np.exp(-np.pi * width / RATE)
+        a1, a2, b = 2 * r * np.cos(TAU * freq / RATE), -r * r, (1 - r * r) * 0.5
+        y1 = y2 = 0.0
+        x2 = np.concatenate([[0, 0], x[:-2]])
+        part = np.empty(x.size)
+        for n, (p1, p2, pb, now) in enumerate(zip(a1.tolist(), a2.tolist(), b.tolist(), (x - x2).tolist())):
+            y = pb * now + p1 * y1 + p2 * y2
+            part[n] = y
+            y2, y1 = y1, y
+        out += part * gain
+    return out
+
+
+def quack(pitch=212, length=0.27):
+    """A duck. Its voice is a rough buzz, shaped by a bill that opens and shuts."""
+    t = times(length)
+    part = t / length
+    drift = filt("lowpass", 90, rng.normal(size=t.size)) * 0.10
+    f = pitch * np.interp(part, [0, 0.10, 0.34, 0.75, 1], [0.84, 1.07, 1.12, 0.97, 0.76]) * (1 + drift)
+    phase = np.cumsum(f) / RATE
+    # Each puff of air is a sharp pulse. Every other one is weaker, and no two
+    # are quite alike, which is where the rasp comes from.
+    puff = np.floor(phase).astype(int)
+    strength = (1 - 0.34 * (np.arange(puff[-1] + 2) % 2)) * rng.normal(1, 0.10, puff[-1] + 2)
+    into = phase % 1
+    pulse = np.where(into < 0.26, np.sin(np.pi * into / 0.26) ** 2, 0) * strength[puff]
+    source = np.diff(pulse, n=2, prepend=[0, 0]) * 260
+    breath = filt("highpass", 900, rng.normal(size=t.size)) * (0.03 + 0.15 * pulse)
+    bill = np.interp(part, [0, 0.16, 0.5, 0.86, 1], [0.1, 0.85, 1.0, 0.55, 0.0])
+    voice = resonate(source + breath * 0.55, [
+        (700 + 480 * bill, 130, 1.0),
+        (1480 + 460 * bill, 150, 4.6),
+        (2500 + 330 * bill, 220, 7.0),
+        (3420, 380, 4.5),
+        (4700, 600, 2.6),
+    ])
+    env = np.interp(part, [0, 0.035, 0.18, 0.7, 0.9, 1], [0, 0.8, 1, 0.86, 0.45, 0])
+    voice = np.tanh(voice * env / np.abs(voice).max() * 2.1)
+    return fade_ends(filt("highpass", 260, voice), 0.002, 0.012)
+
+
+def wood(size, length=0.3, ring=1.0):
+    """How a piece of wood answers a knock. 1 is a log, and smaller is higher."""
+    t = times(length)
+    x = np.zeros(t.size)
+    for k, (ratio, amp) in enumerate(((1, 1.0), (1.83, 0.8), (2.71, 0.72), (4.15, 0.5), (5.9, 0.4), (8.3, 0.28), (11.7, 0.16))):
+        f = 205 / size * ratio * rng.uniform(0.96, 1.04)
+        if f < 15000:
+            x += amp * np.sin(TAU * f * t + rng.uniform(0, 0.6)) * np.exp(-t * (20 + 15 * k + 13 / size) / ring)
+    return x
+
+
+def snap(size, vel=1.0):
+    """A piece of wood breaking: a few splinters let go, then it rings."""
+    hits = np.zeros(int(0.035 * RATE))
+    for _ in range(rng.integers(3, 8)):
+        hits[int(rng.exponential(0.006) * RATE) % hits.size] += rng.uniform(0.3, 1) * rng.choice([-1, 1])
+    body = fftconvolve(hits, wood(size, 0.2, 0.7))
+    t = times(0.05)
+    crack = filt("bandpass", (1800, 9000), rng.normal(size=t.size)) * np.exp(-t * 130) * 0.9
+    body[: crack.size] += crack
+    return fade_ends(body, 0.0006) * vel
+
+
+def gnaw(length, vel=1.0, log=1.0):
+    """One pull of a beaver's teeth: they catch and slip on the grain, hundreds
+    of times a second, and the log rings under them."""
+    n = int(length * RATE)
+    slips = np.zeros(n)
+    at = 0.0
+    while at < length:
+        part = at / length
+        press = np.sin(np.pi * part ** 0.75) ** 0.8
+        slips[int(at * RATE)] += press * rng.gamma(2.2, 0.45) * rng.choice([1, 1, -1])
+        at += rng.gamma(5, 1 / 5) / np.interp(part, [0, 0.4, 1], [230, 520, 360])
+    body = fftconvolve(slips, wood(log, 0.16, 0.45))[: n + int(0.07 * RATE)]
+    shaving = np.zeros(body.size)
+    grit = fftconvolve(slips, filt("bandpass", (2200, 8800), rng.normal(size=260)) * np.exp(-np.arange(260) / 46))[:n]
+    shaving[:n] = grit
+    # The teeth landing.
+    tooth = wood(0.34, 0.05, 0.5) * 0.7
+    body[: tooth.size] += tooth
+    return fade_ends(body * 0.55 + shaving * 0.62, 0.001, 0.03) * vel
+
+
+def tail_slap():
+    """A beaver's big flat tail coming down."""
+    t = times(0.5)
+    deep = np.sin(TAU * np.cumsum(58 + 95 * np.exp(-t * 34)) / RATE) * np.exp(-t * 11)
+    slap = filt("bandpass", (380, 3600), rng.normal(size=t.size)) * (np.exp(-t * 58) + 0.5 * np.exp(-np.maximum(0, t - 0.011) * 75) * (t > 0.011))
+    x = deep * 1.1 + slap * 0.9
+    x[: int(0.3 * RATE)] += wood(0.9, 0.3, 0.8) * 0.22
+    return fade_ends(x, 0.0008, 0.05)
+
+
+def grunt(pitch, length):
+    """A small, contented beaver noise through a closed mouth."""
+    t = times(length)
+    part = t / length
+    phase = np.cumsum(pitch * np.interp(part, [0, 0.4, 1], [0.9, 1.14, 0.82]) * (1 + filt("lowpass", 60, rng.normal(size=t.size)) * 0.12)) / RATE
+    source = np.maximum(0, np.sin(TAU * phase)) ** 3 - 0.25 + filt("bandpass", (300, 2500), rng.normal(size=t.size)) * 0.12
+    return fade_ends(resonate(source, [(330, 90, 1.0), (980, 160, 0.35), (2200, 300, 0.10)]) * np.sin(np.pi * part) ** 0.7, 0.01, 0.03)
+
+
+def small_room(x, amount):
+    """A few early echoes and a short, warm tail, different in each ear."""
+    wet = np.zeros_like(x)
+    t = times(0.55)
+    for side in range(2):
+        echo = filt("lowpass", 5200, rng.normal(size=t.size)) * np.exp(-t * 11) * np.minimum(1, t / 0.012) * 0.045
+        for _ in range(9):
+            echo[int(rng.uniform(0.006, 0.05) * RATE)] += rng.uniform(0.12, 0.34) * rng.choice([-1, 1])
+        wet[side] = fftconvolve(x[side], echo)[: x.shape[1]]
+    return x + filt("highpass", 180, wet) * amount
+
+
+def polish(x, peak):
+    """Evens out the loudest moments the way a mastering engineer would."""
+    level = np.sqrt(filt("lowpass", 18, np.maximum(0, (x**2).mean(0)), 1).clip(1e-9))
+    loud = np.maximum(1, level / (np.percentile(level, 88) + 1e-9)) ** -0.45
+    x = np.tanh(x * loud / np.abs(x * loud).max() * 1.5)
+    return x / np.abs(x).max() * peak
+
+
 def effects():
     made = {}
 
@@ -311,6 +440,32 @@ def effects():
     lay(x, 0, fade_ends(np.sin(rise) * np.exp(-t * 16), 0.004), 1.0)
     lay(x, 0.075, marimba("A5", 0.1), 0.35)
     made["emote"] = finish(airy(x, 0.05, 0.3), 0.26)
+
+    # The studio logo. Its tail slaps down, a beaver gnaws at it, it bursts
+    # into chips, and the duck half gets the last word. The times match
+    # src/splash.rs, which takes a bite out of the logo with every gnaw.
+    x = stereo(4.3)
+    lay(x, 0.13, tail_slap(), 0.95)
+    for start, gap, hard in ((0.62, 0.100, 0.70), (1.36, 0.090, 0.95)):
+        for i in range(6):
+            pull = i % 2 == 0
+            lay(x, start + i * gap, gnaw(0.082 if pull else 0.064, hard * (1.0 if pull else 0.72), 1.0 if pull else 0.8), 0.62, -0.35)
+            lay(x, start + i * gap + 0.05, snap(rng.uniform(0.10, 0.2), 0.16), 1.0, rng.uniform(-0.7, 0))
+    lay(x, 1.235, grunt(150, 0.12), 0.9, -0.1)
+    # The break runs across it, from the bites on the left to the far side.
+    lay(x, 1.99, snap(1.25, 1.0), 1.15, -0.3)
+    lay(x, 2.0, kick(1.0), 0.75)
+    for at in np.sort(2.0 + 0.66 * rng.beta(1.1, 1.5, 120)):
+        across = (at - 2.0) / 0.66
+        lay(x, at, snap(np.exp(rng.uniform(np.log(0.13), np.log(0.85)))), rng.uniform(0.10, 0.42) * (1 - 0.45 * across), np.clip(-0.7 + 1.4 * across + rng.normal(0, 0.25), -1, 1))
+    # Chips raining down and bouncing.
+    for at in 2.35 + rng.gamma(2.2, 0.27, 120):
+        if at < 3.9:
+            size, side, loud = rng.uniform(0.07, 0.19), rng.uniform(-0.9, 0.9), rng.uniform(0.07, 0.24)
+            lay(x, at, fade_ends(wood(size, 0.12, 0.8), 0.0006), loud, side)
+            lay(x, at + rng.uniform(0.04, 0.09), fade_ends(wood(size * 0.97, 0.1, 0.7), 0.0006), loud * 0.45, side)
+    lay(x, 3.16, quack(), 1.0)
+    made["studio"] = polish(small_room(x, 0.5), 0.74)
     return made
 
 

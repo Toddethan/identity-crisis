@@ -6,6 +6,7 @@ use crate::friends_window::{self, FriendsWindow};
 use crate::pictures_screen::PicturesScreen;
 use crate::privacy;
 use crate::screens::{self, avatar_texture, Session};
+use crate::splash::Splash;
 use crate::sound::{self, Effect, Track, Volume};
 use crate::table::{animate, drifting_cards, filling, initials, medal, plate_frame, room, seat_color, Chunky};
 use eframe::egui::{
@@ -90,6 +91,8 @@ pub struct App {
 /// Everything in the window. The game itself, which goes online as soon as it
 /// exists, isn't made until the player has accepted the privacy policy and terms.
 pub struct Root {
+    /// The studio logo, until it has played.
+    splash: Option<Splash>,
     ask: privacy::Ask,
     app: Option<App>,
 }
@@ -100,7 +103,7 @@ impl Root {
         apply_theme(&cc.egui_ctx);
         let ask = privacy::Ask::new();
         let app = ask.done().then(|| App::new(&cc.egui_ctx));
-        Self { ask, app }
+        Self { splash: Some(Splash::new(&cc.egui_ctx)), ask, app }
     }
 }
 
@@ -840,6 +843,11 @@ fn scale(ctx: &egui::Context, on_menu: bool) {
 impl eframe::App for Root {
     fn ui(&mut self, ui: &mut Ui, frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
+        if self.splash.as_mut().is_some_and(|s| s.covers(&ctx)) {
+            scale(&ctx, true);
+            self.ask.wait();
+            return;
+        }
         match &mut self.app {
             Some(app) => app.show(ui, frame),
             None => {
@@ -849,6 +857,8 @@ impl eframe::App for Root {
                 }
             }
         }
+        // The last chips fall past the menu.
+        self.splash.take_if(|s| s.finish(&ctx));
         // Every button in the game clicks. Cards make their own sound.
         let clicked = ctx.output(|o| {
             o.events.iter().any(|event| match event {

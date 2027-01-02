@@ -94,6 +94,12 @@ impl Ask {
         Self { steps: left.len(), left, reading: false, since: Instant::now() }
     }
 
+    /// Called while something else is on screen, so a click meant for that
+    /// isn't taken as accepting.
+    pub fn wait(&mut self) {
+        self.since = Instant::now();
+    }
+
     pub fn done(&self) -> bool {
         self.left.is_empty()
     }

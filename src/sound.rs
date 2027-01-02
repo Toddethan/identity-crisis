@@ -4,6 +4,7 @@
 //! makes the rest. Everything is mixed here, and handed to the speakers by a thread of its own.
 
 use std::path::PathBuf;
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, LazyLock, Mutex, MutexGuard};
 use std::thread;
 
@@ -46,6 +47,8 @@ effects! {
     Fanfare "fanfare",
     /// Someone used an emote.
     Emote "emote",
+    /// The studio logo being gnawed to chips. `splash.rs` is timed to it.
+    Studio "studio",
 }
 
 const TRACKS: [&[u8]; 2] = [include_bytes!("../assets/sounds/menu.ogg"), include_bytes!("../assets/sounds/game.ogg")];
@@ -132,6 +135,8 @@ struct Voice {
     at: f64,
     left: f32,
     right: f32,
+    /// Being cut short, quickly but without a click.
+    fading: bool,
 }
 
 #[derive(Default)]
@@ -211,7 +216,11 @@ impl Mixer {
             out[0] += s[0] * voice.left * level * level * 1.6;
             out[1] += s[1] * voice.right * level * level * 1.6;
             voice.at += step;
-            true
+            if voice.fading {
+                let keep = (-25.0 / rate).exp() as f32;
+                (voice.left, voice.right) = (voice.left * keep, voice.right * keep);
+            }
+            voice.left.max(voice.right) > 0.001
         });
         // Rounds off the very loudest moments instead of crackling.
         out.map(|s| s * self.all_now * self.all_now).map(|s| if s.abs() < 0.7 { s } else { s.signum() * (0.7 + 0.3 * ((s.abs() - 0.7) / 0.3).tanh()) })
@@ -222,10 +231,13 @@ impl Mixer {
         if self.voices.len() < 40 {
             let angle = (side.clamp(-1.0, 1.0) + 1.0) * std::f32::consts::FRAC_PI_4;
             let at = -f64::from(delay) * RATE;
-            self.voices.push(Voice { effect, at, left: angle.cos() * gain * 1.414, right: angle.sin() * gain * 1.414 });
+            self.voices.push(Voice { effect, at, left: angle.cos() * gain * 1.414, right: angle.sin() * gain * 1.414, fading: false });
         }
     }
 }
+
+/// The speakers have been opened, or there aren't any.
+static TRIED: AtomicBool = AtomicBool::new(false);
 
 static MIXER: LazyLock<Mutex<Mixer>> = LazyLock::new(Mutex::default);
 
@@ -259,6 +271,18 @@ pub fn play(effect: Effect) {
 /// Plays a sound after `delay` seconds. `side` runs from -1, left, to 1, right.
 pub fn play_at(effect: Effect, delay: f32, gain: f32, side: f32) {
     mixer().play(effect, delay, gain, side);
+}
+
+/// Cuts a sound short.
+pub fn stop(effect: Effect) {
+    let mut mixer = mixer();
+    mixer.voices.retain(|v| v.effect != effect || v.at >= 0.0);
+    mixer.voices.iter_mut().filter(|v| v.effect == effect).for_each(|v| v.fading = true);
+}
+
+/// Whether the effects are loaded and the speakers have been opened, or tried.
+pub fn ready() -> bool {
+    (cfg!(not(windows)) || TRIED.load(Ordering::Relaxed)) && !mixer().effects.is_empty()
 }
 
 /// Drops sounds that haven't started yet, when the screen they belong to is gone.
@@ -303,6 +327,7 @@ mod speakers {
             if playing.is_none() {
                 playing = device.and_then(|d| open(&d, &broken)).map(|stream| (stream, id));
             }
+            super::TRIED.store(true, Ordering::Relaxed);
             std::thread::sleep(Duration::from_secs(2));
         }
     }
@@ -390,6 +415,18 @@ mod tests {
             assert!(loudest(&run(&mut mixer, 6.0, 48_000.0)) > 0.05, "{effect:?} is heard");
             assert!(mixer.voices.is_empty(), "{effect:?} ends");
         }
+    }
+
+    #[test]
+    fn a_sound_can_be_cut_short_without_a_click() {
+        let mut mixer = loaded();
+        mixer.play(Effect::Studio, 0.0, 1.0, 0.0);
+        run(&mut mixer, 1.8, 48_000.0);
+        mixer.voices[0].fading = true;
+        run(&mut mixer, 0.15, 48_000.0);
+        assert!(loudest(&run(&mut mixer, 0.05, 48_000.0)) < 0.02);
+        run(&mut mixer, 0.3, 48_000.0);
+        assert!(mixer.voices.is_empty());
     }
 
     #[test]

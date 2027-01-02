@@ -10,6 +10,7 @@ mod privacy;
 mod screens;
 #[cfg_attr(not(windows), allow(dead_code))] // Only Windows has speakers hooked up.
 mod sound;
+mod splash;
 mod table;
 
 fn main() -> eframe::Result {
